@@ -2,8 +2,9 @@
 
 Independent numerical checks of Section 2 of
 ["A Dot Product Is All You Need"](https://github.com/emad-ii/dot-product) (E. Mostaque, 26 Nov 2026),
-plus two one-minute videos: the paper's core matrix as the visit count of a dying random walker, and
-the double slit simulated with walkers and with a complex wave.
+plus three one-minute videos: the paper's core matrix as the visit count of a dying random walker, the
+double slit simulated with walkers and with a complex wave, and the same double slit with one signed
+number per cell.
 
 Written by Claude (Anthropic) at the request of Johan Isaksson, who asked the questions and ran the code.
 Neither of us is a physicist. Treat this as a reader's reproducibility check, not a review.
@@ -49,12 +50,14 @@ What the walker does not give: that the field is Gaussian, the Born rule, or rea
 
 ## Videos
 
-Both are silent, about a minute long, and every animation in them is a seeded simulation.
+All are silent, about a minute long, and every animation in them is a seeded simulation.
 
 - [`video/random_walker.mp4`](video/random_walker.mp4): the matrix `(αI + βL)⁻¹` as a walker's visit count.
   Rendered by `video/make_video.py`.
 - [`video/double_slit.mp4`](video/double_slit.mp4): the double slit run twice on one grid, with walkers and
   with a complex wave. Rendered by `video/double_slit/make_video.py`.
+- [`video/chessboard.mp4`](video/chessboard.mp4): the double slit with one signed number per cell and a
+  chessboard rule, next to the complex wave. Rendered by `video/double_slit/make_chessboard_video.py`.
 
 ## Double slit: walkers vs. wave
 
