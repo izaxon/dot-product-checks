@@ -90,8 +90,9 @@ Code in `video/double_slit/`: `signed.py`, `three.py`, `fig_antiwalkers.py`.
 
 ![Walkers and anti-walkers on the double slit](video/double_slit/antiwalkers.png)
 
-**One plus plane and one minus plane is not enough.** Hopping never changes a walker's sign, so no
-negative walkers ever appear and the pattern is the same lump. Starting plus walkers in one place and
+**One plus plane and one minus plane is not enough if the walkers hop.** Hopping never changes a
+walker's sign, so no negative walkers ever appear and the pattern is the same lump. (With a different
+rule the same two planes do suffice; see the chessboard version below.) Starting plus walkers in one place and
 minus walkers in another gives exactly one dark line on the screen, not fringes.
 
 **Two such pairs in a cycle of four works.** Planes A and B, each with plus and minus. Walkers do not
@@ -131,3 +132,45 @@ What this is and is not:
   is new; it is a re-encoding anyone familiar with both parts would see, and it is worse in practice
   than the four-plane version.
 
+
+## The compact form: one number per cell and a chessboard
+
+`video/double_slit/chessboard.py`. Colour the grid like a chessboard and keep one signed number per cell:
+
+```
+white -= dt * (sum of the black neighbours)
+black += dt * (sum of the white neighbours)
+```
+
+As walkers: every walker breeds one child on each neighbouring cell; a child born on a white cell gets
+the opposite sign of its parent, a child born on a black cell the same sign; plus and minus on the same
+cell cancel.
+
+This is `dψ/dt = i A ψ`, with `A` the grid's neighbour matrix, where the white cells carry the real part
+of `ψ` and the black cells the imaginary part. Neighbours always have opposite colours, so that half of
+`ψ` never needs the other half. The chessboard does the job of `i`, and the sign of the number is the
+plus plane and the minus plane.
+
+| | Fringe contrast |
+| --- | --- |
+| real numbers | 0.91 (complex wave: 0.91, same peak rows, profile within 1.3%) |
+| 1 million walkers | 0.11 |
+| 10 million | 0.77 |
+| 100 million | 0.89 |
+| 1 billion | 0.91 |
+
+That is roughly ten times fewer walkers than the four-plane version for the same contrast.
+
+Conditions and caveats:
+
+- The grid must be two-colourable (a square grid is, a triangular one is not).
+- The "number of neighbours" term of `L` is dropped. In the open grid that only removes an overall
+  rotation; at the wall it gives a hard wall instead of the earlier boundary. The fringes land on the
+  same rows.
+- The Born rule is unchanged: the screen value is a white cell squared plus a neighbouring black cell
+  squared.
+- Relatives of this are standard: Visscher's staggered-time algorithm keeps the real and imaginary
+  parts at alternate times, and splitting the Schrödinger equation into two real equations is common.
+  The trick rests on the sublattice symmetry of two-colourable lattices. Two quick searches did not turn
+  up this exact "real part on white, imaginary part on black, drop the rest" form, which again is not
+  evidence that it is new.
