@@ -73,7 +73,7 @@ Checks behind the pictures (`video/double_slit/exact.py` for the walker ones):
 - 7.16% of the simulated walkers reach the screen; the exact absorbing-chain solution gives 7.12%, and the
   hit histogram matches the exact distribution (χ²/dof = 0.81).
 - With both slits open the walkers' hit distribution has the same shape as the sum of one slit at a time
-  (ratio constant to 0.2% across the screen). Probabilities only add.
+  (ratio constant to within 0.3% across the screen). Probabilities only add.
 - The wave's fringe spacing is 29.5 cells against 27.9 from `L·tan(asin(λ/d))`. The grid is coarse (8 cells
   per wavelength), which is the likely reason for the difference.
 
