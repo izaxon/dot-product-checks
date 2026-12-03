@@ -82,3 +82,52 @@ Born rule. That rule is put in by hand. The wave is evolved as a whole; there ar
 walkers". Colour scaling, the speed-up of the walk and the turning arrow in the third scene are
 presentation. This is a lattice toy model, not a model of a real electron experiment, and the two sources
 differ: the walkers start in one cell, the wave starts as a broad packet.
+
+## Walkers and anti-walkers
+
+A second follow-up: can counting alone, with no complex numbers in the code, produce the fringes?
+Code in `video/double_slit/`: `signed.py`, `three.py`, `fig_antiwalkers.py`.
+
+![Walkers and anti-walkers on the double slit](video/double_slit/antiwalkers.png)
+
+**One plus plane and one minus plane is not enough.** Hopping never changes a walker's sign, so no
+negative walkers ever appear and the pattern is the same lump. Starting plus walkers in one place and
+minus walkers in another gives exactly one dark line on the screen, not fringes.
+
+**Two such pairs in a cycle of four works.** Planes A and B, each with plus and minus. Walkers do not
+hop; they breed children in the next plane of the cycle `+A → −B → −A → +B → +A`, children on a
+neighbouring cell get the opposite sign, and plus and minus on the same cell cancel. With real numbers
+in place of counts this reproduces the complex wave (screen profile within 0.3%).
+
+| Walkers at the start | Fringe contrast |
+| --- | --- |
+| 1 million | none (noise) |
+| 10 million | 0.35 |
+| 100 million | 0.83 |
+| 10 billion | 0.91 |
+| complex wave | 0.91 |
+
+The plain walkers needed 60,000 for a clean lump. Without the cancellation step the walker count
+doubles every 0.087 time units.
+
+**Three kinds with no minus sign also works.** Three kinds of walker stand for three directions 120°
+apart, `1`, `ω`, `ω²` with `ω = e^(2πi/3)`. Since `1 + ω + ω² = 0`, one walker of each kind on the same
+cell cancels. Every count stays non-negative throughout. It is noisier than four planes: contrast 0.58
+at 100 million walkers, 0.88 at one billion, 0.91 at ten billion.
+
+What this is and is not:
+
+- It is bookkeeping. Four planes are a complex number written as two signed integers (a Gaussian
+  integer); three kinds are the same number in three-phase coordinates (an Eisenstein integer). Nothing
+  deeper than the complex wave has been found.
+- The screen pattern is still the squared net count, i.e. the Born rule put in by hand.
+- The four-plane version is standard: quantum Monte Carlo methods use walkers with signs
+  `{1, −1, i, −i}` and annihilation ([arXiv:2502.18929](https://arxiv.org/abs/2502.18929),
+  [arXiv:1703.05558](https://arxiv.org/abs/1703.05558)). Writing a complex number as three components
+  120° apart is the space vector of three-phase power engineering (Clarke, 1937–38), and the reaction
+  `A + B + C → 0` is a known reaction-diffusion model.
+- A short web search (six queries) found those ingredients separately but not three kinds of walker
+  with three-way cancellation used to simulate the Schrödinger equation. That is not evidence that it
+  is new; it is a re-encoding anyone familiar with both parts would see, and it is worse in practice
+  than the four-plane version.
+
