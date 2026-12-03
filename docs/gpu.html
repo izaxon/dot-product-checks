@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The chessboard on the graphics card</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* One visual world, dark by choice: the field colours are designed for a dark bench.
+   Layout: a single column, the live board first, controls directly under it, reading text after. */
+:root {
+  color-scheme: dark;
+  --bench: #0e1116;      /* page background */
+  --panel: #181d25;      /* raised surfaces */
+  --line: #2b3340;       /* borders */
+  --ink: #e6edf3;        /* text */
+  --muted: #8f9aa8;      /* secondary text */
+  --plus: #f2a33a;       /* positive numbers */
+  --minus: #58a6ff;      /* negative numbers */
+  --strength: #2dd4bf;   /* intensity and the accent for controls */
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bench); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.5; }
+main { max-width: 980px; margin: 0 auto; padding: 24px 16px 56px; display: flex; flex-direction: column; gap: 20px; }
+h1 { font-size: 1.75rem; line-height: 1.2; font-weight: 600; margin: 0; text-wrap: balance; }
+h2 { font-size: 1.05rem; font-weight: 600; margin: 0 0 6px; text-wrap: balance; }
+p { margin: 0; max-width: 65ch; }
+.lede { color: var(--muted); }
+header { display: flex; flex-direction: column; gap: 6px; }
+.rule { font-family: var(--font-mono); font-size: 0.84rem; background: var(--panel); border: 1px solid var(--line);
+  border-radius: 8px; padding: 12px 14px; overflow-x: auto; white-space: pre-wrap; line-height: 1.7; }
+.rule b { font-weight: 500; color: var(--strength); }
+.board { position: relative; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--panel); }
+canvas { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; }
+canvas.drawing { touch-action: none; cursor: crosshair; }
+.notice { padding: 14px; border: 1px solid var(--plus); border-radius: 8px; color: var(--ink); }
+.notice[hidden] { display: none; }
+.stats { display: flex; flex-wrap: wrap; gap: 6px 18px; font-family: var(--font-mono); font-size: 0.82rem; color: var(--muted);
+  font-variant-numeric: tabular-nums; min-height: 1.3em; }
+.stats b { color: var(--ink); font-weight: 500; }
+.controls { display: flex; flex-direction: column; gap: 12px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.row > .label { flex: 0 0 5.2rem; color: var(--muted); font-size: 0.86rem; }
+button { font: inherit; font-size: 0.9rem; color: var(--ink); background: var(--panel); border: 1px solid var(--line);
+  border-radius: 999px; padding: 7px 14px; cursor: pointer; }
+button:hover { border-color: var(--muted); }
+button[aria-pressed="true"] { background: var(--strength); border-color: var(--strength); color: #06231f; font-weight: 500; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+input[type="range"] { accent-color: var(--strength); flex: 1 1 160px; max-width: 260px; }
+.readout { font-family: var(--font-mono); font-size: 0.82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.82rem; color: var(--muted); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+section { display: flex; flex-direction: column; gap: 6px; }
+ul { margin: 0; padding-left: 1.15rem; max-width: 65ch; display: flex; flex-direction: column; gap: 4px; }
+a { color: var(--strength); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>The chessboard on the graphics card</h1>
+    <p class="lede">The same rule as the <a href="./">processor version</a>, but each half-step is computed by the graphics card for all cells of one colour at once.</p>
+  </header>
+
+  <div class="rule" aria-label="The rule"><b>white</b> −= dt · sum(black neighbours)
+<b>black</b> += dt · sum(white neighbours)</div>
+
+  <p class="notice" id="notice" hidden>This browser lacks WebGL 2 with floating-point textures, so the graphics-card version cannot run here. The <a href="./">processor version</a> works everywhere.</p>
+
+  <div class="board">
+    <canvas id="board" aria-label="Simulation of the double slit"></canvas>
+  </div>
+  <div class="stats" id="stats" aria-live="off"></div>
+  <div class="legend" id="legend"></div>
+
+  <div class="controls">
+    <div class="row">
+      <span class="label">Run</span>
+      <button id="play" type="button">Pause</button>
+      <button id="restart" type="button">Restart</button>
+    </div>
+    <div class="row" role="group" aria-label="Board">
+      <span class="label">Board</span>
+      <button type="button" data-size="2" aria-pressed="false">480 × 320</button>
+      <button type="button" data-size="4" aria-pressed="true">960 × 640</button>
+      <button type="button" data-size="8" aria-pressed="false">1920 × 1280</button>
+    </div>
+    <div class="row" role="group" aria-label="Zoom">
+      <span class="label">Zoom</span>
+      <button type="button" data-zoom="1" aria-pressed="true">Whole board</button>
+      <button type="button" data-zoom="2" aria-pressed="false">2×</button>
+      <button type="button" data-zoom="4" aria-pressed="false">4×</button>
+    </div>
+    <div class="row" role="group" aria-label="Source">
+      <span class="label">Source</span>
+      <button type="button" data-source="cont" aria-pressed="true">Continuous</button>
+      <button type="button" data-source="pulse" aria-pressed="false">Pulse</button>
+    </div>
+    <div class="row" role="group" aria-label="Slits">
+      <span class="label">Slits</span>
+      <button type="button" data-slits="2" aria-pressed="true">Two</button>
+      <button type="button" data-slits="1" aria-pressed="false">One</button>
+      <button type="button" data-slits="3" aria-pressed="false">Three</button>
+      <button type="button" data-slits="0" aria-pressed="false">No wall</button>
+    </div>
+    <div class="row" role="group" aria-label="View">
+      <span class="label">View</span>
+      <button type="button" data-view="strength" aria-pressed="true">Strength</button>
+      <button type="button" data-view="number" aria-pressed="false">Numbers</button>
+    </div>
+    <div class="row" role="group" aria-label="Draw">
+      <span class="label">Draw</span>
+      <button type="button" data-draw="off" aria-pressed="true">Off</button>
+      <button type="button" data-draw="wall" aria-pressed="false">Wall</button>
+      <button type="button" data-draw="erase" aria-pressed="false">Erase</button>
+    </div>
+    <div class="row">
+      <label class="label" for="speed">Speed</label>
+      <input id="speed" type="range" min="1" max="64" step="1" value="10">
+      <span class="readout" id="speedval"></span>
+    </div>
+  </div>
+
+  <section>
+    <h2>What is different</h2>
+    <ul>
+      <li>The board is up to 1920 × 1280 cells, 64 times more than in the processor version.</li>
+      <li>The wavelength is still 8 cells. A larger board therefore holds more wavelengths, and the fringes on the screen become more numerous and finer.</li>
+      <li>The wave needs longer to reach the screen on a large board. Raise the speed, or zoom in behind the slits.</li>
+      <li>The figure under the board shows how many cells are actually updated per second on your device.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Caveats</h2>
+    <ul>
+      <li>Strength is white cells squared plus their black neighbours squared. Reading that as a probability is the Born rule, and it is put in by hand.</li>
+      <li>In the Numbers view the wave crests appear to move backwards. That comes from the bookkeeping and does not affect the pattern on the screen.</li>
+      <li>When the board has more cells than pixels, only a sample of the cells is shown. Zoom in to see every cell.</li>
+      <li>Code, checks and videos are at <a href="https://github.com/izaxon/dot-product-checks">github.com/izaxon/dot-product-checks</a>.</li>
+    </ul>
+  </section>
+</main>
+
+<script>
+(() => {
+  "use strict";
+  const canvas = document.getElementById("board");
+  const gl = canvas.getContext("webgl2", { antialias: false, alpha: false, preserveDrawingBuffer: false });
+  if (!gl || !gl.getExtension("EXT_color_buffer_float")) {
+    document.getElementById("notice").hidden = false;
+    canvas.parentElement.hidden = true;
+    return;
+  }
+
+  // ---------------------------------------------------------------- shaders
+  const VERT = `#version 300 es
+  void main() { vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2)); gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }`;
+  const HEAD = `#version 300 es
+  precision highp float; precision highp int; precision highp sampler2D;
+  uniform sampler2D uState; uniform sampler2D uMask;
+  uniform vec2 uSize;        // board size in cells
+  uniform float uScale;      // cells per unit of the 240 x 160 reference board
+  out vec4 o;
+  const float K = 0.7853981633974483;
+  float SRC() { return 20.0 * uScale; } float WALL() { return 84.0 * uScale; } float SCREEN() { return 204.0 * uScale; } float EDGE() { return 12.0 * uScale; }
+  float cell(ivec2 p) { return texelFetch(uState, p, 0).r; }`;
+
+  // One half-step. uParity 0: white cells (uC = -dt). uParity 1: black cells (uC = +dt).
+  const STEP = HEAD + `
+  uniform int uParity; uniform float uC; uniform float uDrive;   // uDrive: source term for this colour this step
+  void main() {
+    ivec2 p = ivec2(gl_FragCoord.xy);
+    if (texelFetch(uMask, p, 0).r < 0.5) { o = vec4(0.0); return; }
+    float v = cell(p);
+    if (((p.x + p.y) & 1) == uParity) {
+      v += uC * (cell(p + ivec2(1, 0)) + cell(p - ivec2(1, 0)) + cell(p + ivec2(0, 1)) + cell(p - ivec2(0, 1)));
+      float x = float(p.x), y = float(p.y), E = EDGE();
+      if (p.x == int(SRC()) && y >= E && y < uSize.y - E) {
+        float d = (y + 0.5 - uSize.y * 0.5) / (42.0 * uScale);
+        v += uDrive * exp(-0.5 * d * d);
+      }
+      float a = max(0.0, (E - x) / E), b = max(0.0, (E - y) / E), c = max(0.0, (y - (uSize.y - 1.0 - E)) / E);
+      float r0 = SCREEN() + 3.0 * uScale, r = max(0.0, (x - r0) / (uSize.x - 1.0 - r0));
+      v *= exp(-0.6 * (a * a + b * b + c * c + r * r) * abs(uC) / uScale);
+    }
+    o = vec4(v, 0.0, 0.0, 1.0);
+  }`;
+
+  // Starting field. uMode 0: empty. 1: a plane wave already on its way from the source to the wall. 2: one pulse.
+  const INIT = HEAD + `
+  uniform int uMode; uniform float uAmp;
+  void main() {
+    ivec2 p = ivec2(gl_FragCoord.xy);
+    float x = float(p.x), y = float(p.y), v = 0.0;
+    bool white = ((p.x + p.y) & 1) == 0;
+    float dy = y + 0.5 - uSize.y * 0.5;
+    if (uMode == 1 && x >= SRC() && x < WALL()) {
+      float ph = K * (x - SRC()), d = dy / (42.0 * uScale);
+      v = uAmp * exp(-0.5 * d * d) * (white ? cos(ph) : sin(ph));
+    } else if (uMode == 2) {
+      float sx = 10.0 * uScale, sy = 34.0 * uScale, dx = x - 44.0 * uScale;
+      v = exp(-dx * dx / (4.0 * sx * sx) - dy * dy / (4.0 * sy * sy)) * (white ? cos(K * x) : sin(K * x));
+    }
+    if (texelFetch(uMask, p, 0).r < 0.5) v = 0.0;
+    o = vec4(v, 0.0, 0.0, 1.0);
+  }`;
+
+  // What reaches the screen, one value per row (target is 1 x NY).
+  const HIST = HEAD + `
+  uniform sampler2D uHist; uniform float uFade; uniform float uDt;
+  void main() {
+    int y = int(gl_FragCoord.y), sx = int(SCREEN());
+    int y1 = min(y + 1, int(uSize.y) - 1);
+    float a = cell(ivec2(sx, y)), b = cell(ivec2(sx - 1, y)), c = cell(ivec2(sx, y1)), e = cell(ivec2(sx - 1, y1));
+    float v = 0.5 * (a * a + b * b + c * c + e * e);
+    float old = texelFetch(uHist, ivec2(0, y), 0).r;
+    o = vec4(uFade > 0.0 ? old + uFade * (v - old) : old + v * uDt, 0.0, 0.0, 1.0);
+  }`;
+
+  // Largest value between the wall and the screen, for the colour scale (target is 16 x 16).
+  const PROBE = HEAD + `
+  void main() {
+    vec2 lo = vec2(WALL() + 10.0 * uScale, EDGE()), span = vec2(SCREEN() - lo.x, uSize.y - 2.0 * EDGE());
+    float m = 0.0;
+    for (int j = 0; j < 8; j++) for (int i = 0; i < 8; i++) {
+      vec2 q = lo + (floor(gl_FragCoord.xy) + (vec2(float(i), float(j)) + 0.5) / 8.0) / 16.0 * span;
+      ivec2 p = ivec2(q);
+      m = max(m, max(abs(cell(p)), abs(cell(p + ivec2(1, 0)))));
+    }
+    o = vec4(m, 0.0, 0.0, 1.0);
+  }`;
+
+  const SHOW = HEAD + `
+  uniform sampler2D uHist; uniform vec2 uCanvas; uniform vec4 uView; uniform float uRef; uniform float uHmax; uniform int uNumber;
+  const vec3 PANEL = vec3(24.0, 29.0, 37.0) / 255.0, WALLC = vec3(96.0, 106.0, 120.0) / 255.0, DET = vec3(14.0, 17.0, 22.0) / 255.0;
+  const vec3 SCR = vec3(150.0, 160.0, 172.0) / 255.0, PLUS = vec3(242.0, 163.0, 58.0) / 255.0, MINUS = vec3(88.0, 166.0, 255.0) / 255.0;
+  const vec3 STRENGTH = vec3(45.0, 212.0, 191.0) / 255.0;
+  void main() {
+    vec2 f = vec2(gl_FragCoord.x, uCanvas.y - gl_FragCoord.y) / uCanvas;
+    vec2 q = uView.xy + f * uView.zw;
+    ivec2 p = clamp(ivec2(floor(q)), ivec2(0), ivec2(uSize) - 2);
+    float sx = SCREEN();
+    vec3 col;
+    if (q.x >= sx + uScale) {
+      float h = texelFetch(uHist, ivec2(0, p.y), 0).r / uHmax;
+      float len = (uSize.x - sx - 4.0 * uScale) * h;
+      col = (q.x - sx - 2.0 * uScale < len && q.x > sx + 2.0 * uScale) ? STRENGTH : DET;
+    } else if (q.x >= sx) col = SCR;
+    else if (texelFetch(uMask, p, 0).r < 0.5) col = WALLC;
+    else if (uNumber == 1) {
+      float v = cell(p) / uRef;
+      col = mix(PANEL, v > 0.0 ? PLUS : MINUS, min(1.0, sqrt(abs(v))));
+    } else {
+      float a = cell(p), b = cell(p + ivec2(1, 0)), c = cell(p + ivec2(0, 1)), e = cell(p + ivec2(1, 1));
+      float v = (a * a + b * b + c * c + e * e) / (2.0 * uRef * uRef);
+      col = mix(PANEL, STRENGTH, min(1.0, sqrt(v) * 0.9));
+    }
+    o = vec4(col, 1.0);
+  }`;
+
+  function program(fragSrc) {
+    const prog = gl.createProgram();
+    for (const [type, src] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, fragSrc]]) {
+      const sh = gl.createShader(type);
+      gl.shaderSource(sh, src); gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
+      gl.attachShader(prog, sh);
+    }
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+    const uni = {};
+    for (let i = 0, n = gl.getProgramParameter(prog, gl.ACTIVE_UNIFORMS); i < n; i++) {
+      const name = gl.getActiveUniform(prog, i).name;
+      uni[name] = gl.getUniformLocation(prog, name);
+    }
+    return { prog, uni };
+  }
+  const P = { step: program(STEP), init: program(INIT), hist: program(HIST), probe: program(PROBE), show: program(SHOW) };
+  gl.bindVertexArray(gl.createVertexArray());
+
+  function texture(w, h, internal, format, type, data) {
+    const t = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, internal, w, h, 0, format, type, data || null);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    return t;
+  }
+  function target(tex) {
+    const f = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    return f;
+  }
+
+  // ---------------------------------------------------------------- the board
+  const DT = 0.2, K = Math.PI / 4, OMEGA = 2 * (Math.cos(K) + 1), AMP = 0.25;
+  const state = { scale: 4, zoom: 1, source: "cont", slits: 2, view: "strength", draw: "off", playing: true, steps: 10, t: 0, ref: 0.05, hmax: 1e-9 };
+  let NX, NY, mask, T = null;
+
+  function buildWall() {
+    const s = state.scale;
+    mask.fill(255);
+    for (let x = 0; x < NX; x++) { mask[x] = 0; mask[(NY - 1) * NX + x] = 0; }
+    for (let y = 0; y < NY; y++) { mask[y * NX] = 0; mask[y * NX + NX - 1] = 0; }
+    if (state.slits === 0) return;
+    const c = state.slits === 1 ? [NY / 2] : state.slits === 2 ? [NY / 2 - 14 * s, NY / 2 + 14 * s] : [NY / 2 - 22 * s, NY / 2, NY / 2 + 22 * s];
+    for (let y = 1; y < NY - 1; y++) {
+      if (c.some(v => Math.abs(y + 0.5 - v) <= 3 * s)) continue;
+      mask.fill(0, y * NX + 84 * s, y * NX + 87 * s);
+    }
+  }
+  function uploadMask() {
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    gl.bindTexture(gl.TEXTURE_2D, T.mask);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, NX, NY, gl.RED, gl.UNSIGNED_BYTE, mask);
+  }
+  function allocate() {
+    if (T) { [...T.state, T.mask, ...T.hist, T.probe].forEach(t => gl.deleteTexture(t)); [...T.fb, ...T.hfb, T.pfb].forEach(f => gl.deleteFramebuffer(f)); }
+    NX = 240 * state.scale; NY = 160 * state.scale;
+    mask = new Uint8Array(NX * NY);
+    T = { state: [0, 1].map(() => texture(NX, NY, gl.R32F, gl.RED, gl.FLOAT)), mask: texture(NX, NY, gl.R8, gl.RED, gl.UNSIGNED_BYTE),
+          hist: [0, 1].map(() => texture(1, NY, gl.RGBA32F, gl.RGBA, gl.FLOAT)), probe: texture(16, 16, gl.RGBA32F, gl.RGBA, gl.FLOAT), cur: 0, hcur: 0 };
+    T.fb = T.state.map(target); T.hfb = T.hist.map(target); T.pfb = target(T.probe);
+    T.histBuf = new Float32Array(NY * 4); T.probeBuf = new Float32Array(16 * 16 * 4);
+    buildWall(); uploadMask(); restart();
+  }
+  function use(p, w, h, fb) {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, w, h); gl.useProgram(p.prog);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T.state[T.cur]); gl.uniform1i(p.uni.uState, 0);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, T.mask); gl.uniform1i(p.uni.uMask, 1);
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, T.hist[T.hcur]); if (p.uni.uHist) gl.uniform1i(p.uni.uHist, 2);
+    gl.uniform2f(p.uni.uSize, NX, NY); gl.uniform1f(p.uni.uScale, state.scale);
+  }
+  const draw = () => gl.drawArrays(gl.TRIANGLES, 0, 3);
+  function restart() {
+    const cont = state.source === "cont";
+    use(P.init, NX, NY, T.fb[1 - T.cur]);
+    gl.uniform1i(P.init.uni.uMode, cont ? 1 : 2); gl.uniform1f(P.init.uni.uAmp, AMP / (2 * Math.sin(K)));
+    draw(); T.cur = 1 - T.cur;
+    for (const f of T.hfb) { gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
+    state.t = 4 * 2 * Math.PI / OMEGA;            // a whole number of periods, so the source continues the starting wave in phase
+    state.hmax = 1e-9; state.ref = cont ? 0.05 : 0.2;
+  }
+  function half(parity, c, drive) {
+    use(P.step, NX, NY, T.fb[1 - T.cur]);
+    gl.uniform1i(P.step.uni.uParity, parity); gl.uniform1f(P.step.uni.uC, c); gl.uniform1f(P.step.uni.uDrive, drive);
+    draw(); T.cur = 1 - T.cur;
+  }
+  function step() {
+    const cont = state.source === "cont", a = cont ? AMP * DT : 0;
+    half(0, -DT, a * Math.cos(OMEGA * state.t));   // white  -= dt * sum of black neighbours
+    half(1, +DT, a * Math.sin(OMEGA * state.t));   // black  += dt * sum of white neighbours
+    state.t += DT;
+    use(P.hist, 1, NY, T.hfb[1 - T.hcur]);
+    gl.uniform1f(P.hist.uni.uFade, cont ? 0.004 * 2 / state.scale : 0); gl.uniform1f(P.hist.uni.uDt, DT);
+    draw(); T.hcur = 1 - T.hcur;
+  }
+  function measure() {                              // two small read-backs per frame: screen bars and colour scale
+    gl.bindFramebuffer(gl.FRAMEBUFFER, T.hfb[T.hcur]);
+    gl.readPixels(0, 0, 1, NY, gl.RGBA, gl.FLOAT, T.histBuf);
+    let h = 1e-12; for (let y = 0; y < NY; y++) if (T.histBuf[y * 4] > h) h = T.histBuf[y * 4];
+    state.hmax = h;
+    use(P.probe, 16, 16, T.pfb); draw();
+    gl.readPixels(0, 0, 16, 16, gl.RGBA, gl.FLOAT, T.probeBuf);
+    let m = 0; for (let i = 0; i < 256; i++) if (T.probeBuf[i * 4] > m) m = T.probeBuf[i * 4];
+    state.ref = Math.max(m, state.ref * 0.99, 1e-6);
+  }
+  function viewRect() {
+    const w = NX / state.zoom, h = NY / state.zoom, s = state.scale;
+    const x0 = state.zoom === 1 ? 0 : Math.min(NX - w, Math.max(0, 84 * s - 0.12 * w));
+    return [x0, (NY - h) / 2, w, h];
+  }
+  function show() {
+    const r = canvas.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.width * dpr * 2 / 3));
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    use(P.show, w, h, null);
+    gl.uniform2f(P.show.uni.uCanvas, w, h); gl.uniform4f(P.show.uni.uView, ...viewRect());
+    gl.uniform1f(P.show.uni.uRef, state.ref); gl.uniform1f(P.show.uni.uHmax, state.hmax); gl.uniform1i(P.show.uni.uNumber, state.view === "number" ? 1 : 0);
+    draw();
+  }
+
+  // ---------------------------------------------------------------- running
+  const stats = document.getElementById("stats");
+  let frames = 0, stepsDone = 0, last = performance.now();
+  function frame(now) {
+    if (state.playing) { for (let s = 0; s < state.steps; s++) step(); stepsDone += state.steps; }
+    if (frames % 4 === 0) measure();                 // read-backs stall the GPU, so not every frame
+    show(); frames++;
+    if (now - last >= 1000) {
+      const sec = (now - last) / 1000, rate = stepsDone * NX * NY / sec;
+      stats.innerHTML = `<span><b>${rate >= 1e9 ? (rate / 1e9).toFixed(1) + " billion" : (rate / 1e6).toFixed(0) + " million"}</b> cells per second</span>` +
+        `<span><b>${(frames / sec).toFixed(0)}</b> frames per second</span><span><b>${(NX * NY / 1e6).toFixed(2)}</b> million cells</span>`;
+      frames = 0; stepsDone = 0; last = now;
+    }
+    requestAnimationFrame(frame);
+  }
+
+  // ---------------------------------------------------------------- controls
+  function group(attr, apply) {
+    const buttons = [...document.querySelectorAll(`button[data-${attr}]`)];
+    buttons.forEach(b => b.addEventListener("click", () => {
+      buttons.forEach(o => o.setAttribute("aria-pressed", String(o === b)));
+      apply(b.dataset[attr]);
+    }));
+  }
+  const legend = document.getElementById("legend");
+  function setLegend() {
+    legend.innerHTML = state.view === "number"
+      ? '<span><i style="background:var(--plus)"></i>plus</span><span><i style="background:var(--minus)"></i>minus</span><span>one number per cell</span>'
+      : '<span><i style="background:var(--strength)"></i>strength: white cells squared plus black neighbours squared</span>';
+  }
+  group("size", v => { state.scale = Number(v); allocate(); });
+  group("zoom", v => { state.zoom = Number(v); });
+  group("source", v => { state.source = v; restart(); });
+  group("slits", v => { state.slits = Number(v); buildWall(); uploadMask(); restart(); });
+  group("view", v => { state.view = v; setLegend(); });
+  group("draw", v => { state.draw = v; canvas.classList.toggle("drawing", v !== "off"); });
+  const play = document.getElementById("play");
+  play.addEventListener("click", () => { state.playing = !state.playing; play.textContent = state.playing ? "Pause" : "Play"; });
+  document.getElementById("restart").addEventListener("click", restart);
+  const speed = document.getElementById("speed"), speedval = document.getElementById("speedval");
+  function setSpeed() { state.steps = Number(speed.value); speedval.textContent = state.steps + " steps per frame"; }
+  speed.addEventListener("input", setSpeed);
+
+  function paint(ev) {
+    const r = canvas.getBoundingClientRect(), [vx, vy, vw, vh] = viewRect(), s = state.scale;
+    const cx = Math.floor(vx + (ev.clientX - r.left) / r.width * vw), cy = Math.floor(vy + (ev.clientY - r.top) / r.height * vh);
+    const rad = Math.max(2, Math.round(2.2 * s / state.zoom));
+    for (let dy = -rad; dy <= rad; dy++) for (let dx = -rad; dx <= rad; dx++) {
+      const x = cx + dx, y = cy + dy;
+      if (x < 2 || y < 2 || x >= 204 * s - 1 || y >= NY - 2 || dx * dx + dy * dy > rad * rad) continue;
+      mask[y * NX + x] = state.draw === "wall" ? 0 : 255;
+    }
+    uploadMask();
+  }
+  let painting = false;
+  canvas.addEventListener("pointerdown", ev => { if (state.draw === "off") return; painting = true; canvas.setPointerCapture(ev.pointerId); paint(ev); ev.preventDefault(); });
+  canvas.addEventListener("pointermove", ev => { if (painting) { paint(ev); ev.preventDefault(); } });
+  ["pointerup", "pointercancel"].forEach(n => canvas.addEventListener(n, () => { painting = false; }));
+
+  // ---------------------------------------------------------------- start in a working state
+  setLegend(); setSpeed(); allocate();
+  for (let s = 0; s < 300; s++) step();              // the wave has reached the slits in the first frame
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { state.playing = false; play.textContent = "Play"; }
+  window.__board = { state, step, measure, hist: () => { measure(); return Array.from({ length: NY }, (_, y) => T.histBuf[y * 4]); } };
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

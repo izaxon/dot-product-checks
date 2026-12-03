@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The chessboard double slit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* One visual world, dark by choice: the field colours are designed for a dark bench.
+   Layout: a single column, the live board first, controls directly under it, reading text after. */
+:root {
+  color-scheme: dark;
+  --bench: #0e1116;      /* page background */
+  --panel: #181d25;      /* raised surfaces */
+  --line: #2b3340;       /* borders */
+  --ink: #e6edf3;        /* text */
+  --muted: #8f9aa8;      /* secondary text */
+  --plus: #f2a33a;       /* positive numbers */
+  --minus: #58a6ff;      /* negative numbers */
+  --strength: #2dd4bf;   /* intensity and the accent for controls */
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bench); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.5; }
+main { max-width: 860px; margin: 0 auto; padding: 24px 16px 56px; display: flex; flex-direction: column; gap: 20px; }
+h1 { font-size: 1.75rem; line-height: 1.2; font-weight: 600; margin: 0; text-wrap: balance; }
+h2 { font-size: 1.05rem; font-weight: 600; margin: 0 0 6px; text-wrap: balance; }
+p { margin: 0; max-width: 65ch; }
+.lede { color: var(--muted); }
+header { display: flex; flex-direction: column; gap: 6px; }
+
+.rule { font-family: var(--font-mono); font-size: 0.84rem; background: var(--panel); border: 1px solid var(--line);
+  border-radius: 8px; padding: 12px 14px; overflow-x: auto; white-space: pre-wrap; line-height: 1.7; }
+.rule b { font-weight: 500; color: var(--strength); }
+
+.board { position: relative; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--panel); }
+canvas { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; image-rendering: pixelated; image-rendering: crisp-edges; }
+canvas.drawing { touch-action: none; cursor: crosshair; }
+.tags { position: absolute; left: 0; right: 0; bottom: 6px; pointer-events: none; font-size: 0.72rem; color: var(--muted); }
+.tags span { position: absolute; bottom: 0; transform: translateX(-50%); background: rgba(14,17,22,0.72); padding: 1px 6px; border-radius: 4px; }
+
+.controls { display: flex; flex-direction: column; gap: 12px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.row > .label { flex: 0 0 5.2rem; color: var(--muted); font-size: 0.86rem; }
+button { font: inherit; font-size: 0.9rem; color: var(--ink); background: var(--panel); border: 1px solid var(--line);
+  border-radius: 999px; padding: 7px 14px; cursor: pointer; }
+button:hover { border-color: var(--muted); }
+button[aria-pressed="true"] { background: var(--strength); border-color: var(--strength); color: #06231f; font-weight: 500; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+input[type="range"] { accent-color: var(--strength); flex: 1 1 160px; max-width: 260px; }
+.readout { font-family: var(--font-mono); font-size: 0.82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.82rem; color: var(--muted); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: baseline; }
+section { display: flex; flex-direction: column; gap: 6px; }
+ul { margin: 0; padding-left: 1.15rem; max-width: 65ch; display: flex; flex-direction: column; gap: 4px; }
+a { color: var(--strength); }
+code { font-family: var(--font-mono); font-size: 0.9em; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>The chessboard double slit</h1>
+    <p class="lede">One number per cell, updated with the rule below. It runs live in your browser. There is also a <a href="gpu.html">larger board on the graphics card</a>.</p>
+  </header>
+
+  <div class="rule" aria-label="The rule"><b>white</b> −= dt · sum(black neighbours)
+<b>black</b> += dt · sum(white neighbours)</div>
+
+  <div class="board">
+    <canvas id="board" width="240" height="160" aria-label="Simulation of the double slit"></canvas>
+    <div class="tags" aria-hidden="true">
+      <span style="left:8.5%">source</span><span style="left:35.5%">wall</span><span style="left:80%">screen</span>
+    </div>
+  </div>
+
+  <div class="legend" id="legend"></div>
+
+  <div class="controls">
+    <div class="row">
+      <span class="label">Run</span>
+      <button id="play" type="button">Pause</button>
+      <button id="restart" type="button">Restart</button>
+      <span class="readout" id="rate" aria-live="off"></span>
+    </div>
+    <div class="row" role="group" aria-label="Source">
+      <span class="label">Source</span>
+      <button type="button" data-source="cont" aria-pressed="true">Continuous</button>
+      <button type="button" data-source="pulse" aria-pressed="false">Pulse</button>
+    </div>
+    <div class="row" role="group" aria-label="Slits">
+      <span class="label">Slits</span>
+      <button type="button" data-slits="2" aria-pressed="true">Two</button>
+      <button type="button" data-slits="1" aria-pressed="false">One</button>
+      <button type="button" data-slits="3" aria-pressed="false">Three</button>
+      <button type="button" data-slits="0" aria-pressed="false">No wall</button>
+    </div>
+    <div class="row" role="group" aria-label="View">
+      <span class="label">View</span>
+      <button type="button" data-view="strength" aria-pressed="true">Strength</button>
+      <button type="button" data-view="number" aria-pressed="false">Numbers</button>
+    </div>
+    <div class="row" role="group" aria-label="Draw">
+      <span class="label">Draw</span>
+      <button type="button" data-draw="off" aria-pressed="true">Off</button>
+      <button type="button" data-draw="wall" aria-pressed="false">Wall</button>
+      <button type="button" data-draw="erase" aria-pressed="false">Erase</button>
+    </div>
+    <div class="row">
+      <label class="label" for="speed">Speed</label>
+      <input id="speed" type="range" min="1" max="24" step="1" value="8">
+      <span class="readout" id="speedval"></span>
+    </div>
+  </div>
+
+  <section>
+    <h2>What you see</h2>
+    <ul>
+      <li>A wave travels from the source on the left, through the slits in the wall, to the screen on the right.</li>
+      <li>The bars at the far right show how much reaches the screen on each row. With two slits you get fringes.</li>
+      <li>Every cell holds one ordinary signed number. There are no complex numbers in the code.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Try</h2>
+    <ul>
+      <li>Choose one slit. The fringes disappear and a single broad lump is left.</li>
+      <li>Turn on Draw and drag to build your own wall, or erase a new opening. Two parallel walls make a waveguide.</li>
+      <li>Switch to Numbers to see the numbers themselves: amber is plus and blue is minus. The wave crests then appear to move backwards. That comes from the bookkeeping and does not affect the pattern on the screen.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Caveats</h2>
+    <ul>
+      <li>Strength is white cells squared plus their black neighbours squared. Reading that as a probability is the Born rule, and it is put in by hand.</li>
+      <li>This is a toy model on a grid, not a model of a real experiment.</li>
+      <li>The rule is a known rewriting of the Schrödinger equation on a two-coloured lattice. Code, checks and videos are at <a href="https://github.com/izaxon/dot-product-checks">github.com/izaxon/dot-product-checks</a>.</li>
+    </ul>
+  </section>
+</main>
+
+<script>
+(() => {
+  "use strict";
+  // ---------------------------------------------------------------- the board
+  const NX = 240, NY = 160, N = NX * NY;
+  const SRC_X = 20, WALL_X = 84, WALL_T = 3, SCREEN_X = 204, EDGE = 12;
+  const DT = 0.1, K = Math.PI / 4, OMEGA = 2 * (Math.cos(K) + 1);
+  const phi = new Float32Array(N);        // one signed number per cell
+  const open = new Uint8Array(N);         // 0 = wall
+  const keep = new Float32Array(N);       // absorbing layers at the edges
+  const hist = new Float64Array(NY);      // what reaches the screen, per row
+  const state = { source: "cont", slits: 2, view: "strength", draw: "off", playing: true, steps: 8, t: 0, ref: 1e-6 };
+
+  function buildAbsorber() {
+    for (let y = 0; y < NY; y++) for (let x = 0; x < NX; x++) {
+      const a = Math.max(0, (EDGE - x) / EDGE), b = Math.max(0, (EDGE - y) / EDGE), c = Math.max(0, (y - (NY - 1 - EDGE)) / EDGE);
+      const r = Math.max(0, (x - (SCREEN_X + 3)) / (NX - 1 - (SCREEN_X + 3)));
+      keep[y * NX + x] = Math.exp(-0.6 * (a * a + b * b + c * c + r * r) * DT);
+    }
+  }
+  function buildWall(slits) {
+    open.fill(1);
+    for (let x = 0; x < NX; x++) { open[x] = 0; open[(NY - 1) * NX + x] = 0; }
+    for (let y = 0; y < NY; y++) { open[y * NX] = 0; open[y * NX + NX - 1] = 0; }
+    if (slits === 0) return;
+    const centres = slits === 1 ? [NY / 2] : slits === 2 ? [NY / 2 - 14, NY / 2 + 14] : [NY / 2 - 22, NY / 2, NY / 2 + 22];
+    for (let y = 1; y < NY - 1; y++) {
+      const gap = centres.some(c => Math.abs(y + 0.5 - c) <= 3);
+      if (!gap) for (let x = WALL_X; x < WALL_X + WALL_T; x++) open[y * NX + x] = 0;
+    }
+  }
+  function clearField() { phi.fill(0); hist.fill(0); state.t = 0; state.ref = 1e-6; }
+  function launchPulse() {
+    for (let y = 1; y < NY - 1; y++) for (let x = 1; x < NX - 1; x++) {
+      const i = y * NX + x;
+      if (!open[i]) continue;
+      const g = Math.exp(-((x - 44) ** 2) / (4 * 10 * 10) - ((y - NY / 2 + 0.5) ** 2) / (4 * 34 * 34));
+      phi[i] = ((x + y) & 1) === 0 ? g * Math.cos(K * x) : g * Math.sin(K * x);   // white: real part, black: imaginary part
+    }
+  }
+
+  // ---------------------------------------------------------------- the rule
+  function half(parity, c) {                      // parity 0 = white cells, 1 = black cells
+    for (let y = 1; y < NY - 1; y++) {
+      const row = y * NX;
+      for (let x = 1 + ((y + parity + 1) & 1); x < NX - 1; x += 2) {
+        const i = row + x;
+        if (open[i]) phi[i] = (phi[i] + c * (phi[i - 1] + phi[i + 1] + phi[i - NX] + phi[i + NX])) * keep[i];
+      }
+    }
+  }
+  function step() {
+    half(0, -DT);                                  // white  -= dt * sum of black neighbours
+    half(1, +DT);                                  // black  += dt * sum of white neighbours
+    state.t += DT;
+    if (state.source === "cont") {
+      const amp = 0.25 * Math.min(1, state.t / 6) * DT, co = Math.cos(OMEGA * state.t), si = Math.sin(OMEGA * state.t);
+      for (let y = EDGE; y < NY - EDGE; y++) {
+        const i = y * NX + SRC_X;
+        if (!open[i]) continue;
+        const g = Math.exp(-((y - NY / 2 + 0.5) ** 2) / (2 * 42 * 42));
+        phi[i] += amp * g * (((SRC_X + y) & 1) === 0 ? co : si);
+      }
+    }
+    const fade = state.source === "cont" ? 0.004 : 0;
+    for (let y = 1; y < NY - 1; y++) {
+      const i = y * NX + SCREEN_X, j = i + NX;
+      const v = (phi[i] * phi[i] + phi[i - 1] * phi[i - 1] + phi[j] * phi[j] + phi[j - 1] * phi[j - 1]) / 2;
+      hist[y] = fade ? hist[y] + fade * (v - hist[y]) : hist[y] + v * DT;
+    }
+  }
+
+  // ---------------------------------------------------------------- drawing the board
+  const canvas = document.getElementById("board"), ctx = canvas.getContext("2d");
+  const image = ctx.createImageData(NX, NY), px = image.data;
+  const PANEL = [24, 29, 37], WALL = [96, 106, 120], DET = [14, 17, 22], SCREEN = [150, 160, 172];
+  const PLUS = [242, 163, 58], MINUS = [88, 166, 255], STRENGTH = [45, 212, 191];
+  function put(i, base, col, a) {
+    const o = i * 4;
+    px[o] = base[0] + (col[0] - base[0]) * a; px[o + 1] = base[1] + (col[1] - base[1]) * a; px[o + 2] = base[2] + (col[2] - base[2]) * a; px[o + 3] = 255;
+  }
+  function render() {
+    let peak = 0;
+    for (let y = EDGE; y < NY - EDGE; y += 2) for (let x = WALL_X + 10; x < SCREEN_X; x += 2) { const v = Math.abs(phi[y * NX + x]); if (v > peak) peak = v; }
+    if (state.slits === 0 || peak < 1e-9) for (let i = 0; i < N; i += 7) { const v = Math.abs(phi[i]); if (v > peak) peak = v; }
+    state.ref = Math.max(peak, state.ref * 0.995, 1e-6);
+    const ref = state.ref;
+    let hmax = 1e-12;
+    for (let y = 1; y < NY - 1; y++) if (hist[y] > hmax) hmax = hist[y];
+    for (let y = 0; y < NY; y++) for (let x = 0; x < NX; x++) {
+      const i = y * NX + x;
+      if (x > SCREEN_X) {                                             // the screen's bars
+        const len = (NX - SCREEN_X - 4) * hist[y] / hmax;
+        put(i, DET, STRENGTH, x - SCREEN_X - 2 < len && x > SCREEN_X + 1 ? 1 : 0);
+      } else if (x === SCREEN_X) put(i, SCREEN, SCREEN, 0);
+      else if (!open[i]) put(i, WALL, WALL, 0);
+      else if (state.view === "number") {
+        const v = phi[i] / ref;
+        put(i, PANEL, v > 0 ? PLUS : MINUS, Math.min(1, Math.sqrt(Math.abs(v))));
+      } else {
+        const j = y < NY - 1 ? i + NX : i;                               // a 2x2 block: two white cells, two black
+        const v = (phi[i] * phi[i] + phi[i + 1] * phi[i + 1] + phi[j] * phi[j] + phi[j + 1] * phi[j + 1]) / (2 * ref * ref);
+        put(i, PANEL, STRENGTH, Math.min(1, Math.sqrt(v) * 0.9));
+      }
+    }
+    ctx.putImageData(image, 0, 0);
+  }
+
+  // ---------------------------------------------------------------- running
+  const rateEl = document.getElementById("rate");
+  let spent = 0, done = 0, lastReport = 0;
+  function frame(now) {
+    if (state.playing) {
+      const t0 = performance.now();
+      for (let s = 0; s < state.steps; s++) step();
+      spent += performance.now() - t0; done += state.steps;
+      if (now - lastReport > 1000 && spent > 0) {
+        rateEl.textContent = (done * N / spent / 1000).toFixed(0) + " million cells per second";
+        spent = 0; done = 0; lastReport = now;
+      }
+    }
+    render();
+    requestAnimationFrame(frame);
+  }
+  function restart() {
+    clearField();
+    if (state.source === "pulse") launchPulse();
+  }
+
+  // ---------------------------------------------------------------- controls
+  function group(attr, apply) {
+    const buttons = [...document.querySelectorAll(`button[data-${attr}]`)];
+    buttons.forEach(b => b.addEventListener("click", () => {
+      buttons.forEach(o => o.setAttribute("aria-pressed", String(o === b)));
+      apply(b.dataset[attr]);
+    }));
+  }
+  const legend = document.getElementById("legend");
+  function setLegend() {
+    legend.innerHTML = state.view === "number"
+      ? '<span><i style="background:var(--plus)"></i>plus</span><span><i style="background:var(--minus)"></i>minus</span><span>one number per cell</span>'
+      : '<span><i style="background:var(--strength)"></i>strength: white cells squared plus black neighbours squared</span>';
+  }
+  group("source", v => { state.source = v; restart(); });
+  group("slits", v => { state.slits = Number(v); buildWall(state.slits); restart(); });
+  group("view", v => { state.view = v; setLegend(); });
+  group("draw", v => { state.draw = v; canvas.classList.toggle("drawing", v !== "off"); });
+  const play = document.getElementById("play");
+  play.addEventListener("click", () => {
+    state.playing = !state.playing;
+    play.textContent = state.playing ? "Pause" : "Play";
+  });
+  document.getElementById("restart").addEventListener("click", restart);
+  const speed = document.getElementById("speed"), speedval = document.getElementById("speedval");
+  function setSpeed() { state.steps = Number(speed.value); speedval.textContent = state.steps + " steps per frame"; }
+  speed.addEventListener("input", setSpeed);
+
+  function paint(ev) {
+    const r = canvas.getBoundingClientRect();
+    const cx = Math.floor((ev.clientX - r.left) / r.width * NX), cy = Math.floor((ev.clientY - r.top) / r.height * NY);
+    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+      const x = cx + dx, y = cy + dy;
+      if (x < 2 || y < 2 || x >= SCREEN_X - 1 || y >= NY - 2 || dx * dx + dy * dy > 5) continue;
+      const i = y * NX + x;
+      if (state.draw === "wall") { open[i] = 0; phi[i] = 0; } else open[i] = 1;
+    }
+  }
+  let painting = false;
+  canvas.addEventListener("pointerdown", ev => { if (state.draw === "off") return; painting = true; canvas.setPointerCapture(ev.pointerId); paint(ev); ev.preventDefault(); });
+  canvas.addEventListener("pointermove", ev => { if (painting) { paint(ev); ev.preventDefault(); } });
+  ["pointerup", "pointercancel"].forEach(n => canvas.addEventListener(n, () => { painting = false; }));
+
+  // ---------------------------------------------------------------- start in a working state
+  buildAbsorber(); buildWall(2); setLegend(); setSpeed();
+  for (let s = 0; s < 2200; s++) step();          // the first frame already shows the pattern
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    state.playing = false; play.textContent = "Play";
+  }
+  window.__board = { phi, hist, state, step };    // for inspection in the console
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

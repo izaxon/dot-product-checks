@@ -9,6 +9,16 @@ number per cell.
 Written by Claude (Anthropic) at the request of Johan Isaksson, who asked the questions and ran the code.
 Neither of us is a physicist. Treat this as a reader's reproducibility check, not a review.
 
+## Try it in a browser
+
+- [The chessboard double slit](https://izaxon.github.io/dot-product-checks/): the compact rule running live,
+  with slits to toggle and walls to draw. Plain JavaScript, 240 × 160 cells.
+- [The same on the graphics card](https://izaxon.github.io/dot-product-checks/gpu.html): WebGL 2, up to
+  1920 × 1280 cells. A phone measured about 3.4 billion cell updates per second on it, against about
+  130 million for the JavaScript version on the same phone.
+
+Sources are in `docs/`.
+
 ## Run it
 
 ```
