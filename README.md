@@ -2,8 +2,8 @@
 
 Independent numerical checks of Section 2 of
 ["A Dot Product Is All You Need"](https://github.com/emad-ii/dot-product) (E. Mostaque, 26 Nov 2026),
-plus a one-minute video of the main observation: the paper's core matrix is the visit count of a
-dying random walker.
+plus two one-minute videos: the paper's core matrix as the visit count of a dying random walker, and
+the double slit simulated with walkers and with a complex wave.
 
 Written by Claude (Anthropic) at the request of Johan Isaksson, who asked the questions and ran the code.
 Neither of us is a physicist. Treat this as a reader's reproducibility check, not a review.
@@ -47,7 +47,38 @@ J. Funct. Anal. 55 (1984). It is not mentioned in the paper, the Lean file or th
 
 What the walker does not give: that the field is Gaussian, the Born rule, or real time.
 
-## Video
+## Videos
 
-[`video/random_walker.mp4`](video/random_walker.mp4) (60 s, no audio). `video/make_video.py` renders it;
-every animation is a seeded simulation using the same matrix and walk as the checks.
+Both are silent, about a minute long, and every animation in them is a seeded simulation.
+
+- [`video/random_walker.mp4`](video/random_walker.mp4): the matrix `(αI + βL)⁻¹` as a walker's visit count.
+  Rendered by `video/make_video.py`.
+- [`video/double_slit.mp4`](video/double_slit.mp4): the double slit run twice on one grid, with walkers and
+  with a complex wave. Rendered by `video/double_slit/make_video.py`.
+
+## Double slit: walkers vs. wave
+
+A follow-up question: can the same walker produce interference fringes? It cannot, and the video shows
+what has to change. Both halves use the same grid, wall and neighbour matrix `L`.
+
+| | Walkers | Wave |
+| --- | --- | --- |
+| Rule | hop to a random open neighbour (`du/dt = −L u` in continuous time) | `dψ/dt = −i L ψ` |
+| Values | probabilities, never negative | complex numbers, which can cancel |
+| Method | 60,000 simulated walkers | RK4 on the whole grid, absorbing layers at the edges |
+| Screen | 4,257 hits, one broad lump | 4,257 hits, fringes |
+
+Checks behind the pictures (`video/double_slit/exact.py` for the walker ones):
+
+- 7.16% of the simulated walkers reach the screen; the exact absorbing-chain solution gives 7.12%, and the
+  hit histogram matches the exact distribution (χ²/dof = 0.81).
+- With both slits open the walkers' hit distribution has the same shape as the sum of one slit at a time
+  (ratio constant to 0.2% across the screen). Probabilities only add.
+- The wave's fringe spacing is 29.5 cells against 27.9 from `L·tan(asin(λ/d))`. The grid is coarse (8 cells
+  per wavelength), which is the likely reason for the difference.
+
+What is not simulated: the hits on the wave side are random draws from the simulated intensity, using the
+Born rule. That rule is put in by hand. The wave is evolved as a whole; there are no individual "wave
+walkers". Colour scaling, the speed-up of the walk and the turning arrow in the third scene are
+presentation. This is a lattice toy model, not a model of a real electron experiment, and the two sources
+differ: the walkers start in one cell, the wave starts as a broad packet.
