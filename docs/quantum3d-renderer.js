@@ -249,7 +249,7 @@ export class QuantumRenderer {
     if (preset === 'top') {
       // The x/y section, seen from +z: propagation reads left to right.
       this.yaw = 0;
-      this.pitch = 0;
+      this.pitch = Math.PI / 2;
       this.radius = 2.30;
       this.orthographic = true;
     } else if (preset === 'front') {
@@ -331,10 +331,12 @@ export class QuantumRenderer {
     }
     const aspect = width / height;
     const cameraRadius = this.radius * Math.max(1, 1 / aspect);
-    const offset = [Math.sin(this.yaw) * Math.cos(this.pitch), Math.sin(this.pitch), Math.cos(this.yaw) * Math.cos(this.pitch)];
+    // z is physical height, so slit height and the detector's upright axis agree.
+    const offset = [Math.sin(this.yaw) * Math.cos(this.pitch), -Math.cos(this.yaw) * Math.cos(this.pitch), Math.sin(this.pitch)];
     const eye = offset.map(x => 0.5 + x * cameraRadius);
     const forward = offset.map(x => -x);
-    const right = norm(cross(forward, [0, 1, 0]));
+    const worldUp = Math.abs(offset[2]) > 0.99 ? [0, 1, 0] : [0, 0, 1];
+    const right = norm(cross(forward, worldUp));
     const up = norm(cross(right, forward));
     const config = sim.config || {};
     const diagnostics = options.diagnostics || {};
@@ -384,7 +386,7 @@ export class QuantumRenderer {
     gl.uniform1f(u.uSeparation, numeric(config.separation, 14) / 64);
     gl.uniform1f(u.uSlitWidth, numeric(config.slitWidth, 4) / 64);
     gl.uniform1f(u.uSlitHeight, numeric(config.slitHeight, 20) / 64);
-    const wallThickness = experiment === 2 ? numeric(config.barrierWidth, 2) : Math.max(numeric(sim.h, 1), 1.5);
+    const wallThickness = experiment === 2 ? Math.max(numeric(sim.h, 1), numeric(config.barrierWidth, 2)) : Math.max(numeric(sim.h, 1), 1.5);
     gl.uniform1f(u.uWallThickness, wallThickness / 64);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }

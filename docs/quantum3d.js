@@ -29,8 +29,11 @@ function showError(error) {
   $('notice').hidden = false;
   $('notice').textContent = '3D-vyn kunde inte starta här. Den behöver WebGL 2 och stöd för flyttal på grafikkortet. Prova att ladda om sidan eller öppna den i en aktuell Chrome, Edge eller Safari. Detalj: ' + (error.message || String(error));
   $('run-state').textContent = 'Kunde inte köra';
-  $('play').disabled = true;
-  $('restart').disabled = true;
+  $('grid-info').textContent = '3D-stöd saknas i den här webbläsaren';
+  $('scene-hint').textContent = 'Öppna länken i en webbläsare med WebGL 2';
+  $('detector-state').textContent = 'Simuleringen kunde inte starta';
+  for (const id of ['remaining', 'detected', 'escaped', 'balance']) $(id).textContent = '—';
+  document.querySelectorAll('.scene-card button, .scene-card input, .scene-card select, .settings button, .settings input, .settings select').forEach(element => { element.disabled = true; });
 }
 
 function syncControls() {
@@ -225,7 +228,7 @@ function frame(now) {
     }
     $('time').textContent = 't = ' + number(sim.t);
     $('progress').value = Math.min(END_TIME, sim.t);
-    $('run-state').textContent = sim.t >= END_TIME - 1e-8 ? 'Pulsen är klar' : ui.playing ? 'Vågen utvecklas' : 'Pausad';
+    $('run-state').textContent = sim.t >= END_TIME - 1e-8 ? 'Körningen är klar' : ui.playing ? 'Vågen utvecklas' : 'Pausad';
     frames++;
     if (now - lastFpsTime >= 1000) {
       fps = Math.round(frames * 1000 / (now - lastFpsTime)); frames = 0; lastFpsTime = now;

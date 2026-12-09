@@ -211,8 +211,48 @@ The stationary tunneling reference has continuum transmission
 These are Float64 CPU/reference results. They establish the operators,
 representations, integrator order and accounting; they are not Float32 GPU
 error bounds, browser speed measurements, or a full resolution study of
-every double-slit configuration. Browser validation additionally compares
-the actual GPU state with this CPU implementation.
+every double-slit configuration. The [browser validation page](quantum3d-check.html)
+can additionally compare the actual WebGL state with this CPU implementation.
+
+### Actual shader execution with native OpenGL ES
+
+The shader strings used by the app were also extracted directly from its JavaScript
+files and executed in a headless OpenGL ES 3 context on 9 December 2026:
+
+```sh
+python tests/quantum3d-gles.py
+```
+
+This optional check requires Python, NumPy, Node.js, and system EGL/GLES libraries.
+It uses Python ctypes, without PyOpenGL. The tested backend was **Mesa llvmpipe
+(LLVM 19.1.7), OpenGL ES 3.2 Mesa 25.0.7**, a software renderer. This is actual
+shader execution, not a physical GPU performance measurement.
+
+All three evolution/reduction shaders and the volume renderer compiled. All five
+Float32 shader-versus-Float64 reference checks passed, including odd/even grids,
+the compact encoding, hard walls, potential phases, absorber accounting, unused
+atlas cells, and renderer calls interleaved with evolution. The largest relative
+state error was about `6.82e-7`; the largest component error was about `1.93e-7`.
+The largest probability-budget error in those twelve-step cases was about `9.01e-7`.
+
+A separate actual-shader double-slit run at `48³`, `t = 40.1067` (188 steps) gave:
+
+| Probability channel | Result |
+| --- | ---: |
+| Remaining in the box | 0.1395612 |
+| Absorbed by detector | 0.09686168 |
+| Absorbed at other edges | 0.76356598 |
+| Total | 0.99998888 |
+
+Its detector profile had a central peak and two side peaks; the side peaks were
+about 0.51 times the central peak. Both the actual volume shader and detector
+heatmap were rendered and visually inspected. This checks a working 3D example;
+it is not a full convergence study of that detector pattern.
+
+The available remote browser loaded the published HTML/CSS successfully but did
+not expose WebGL2. Consequently the browser-specific GPU check reported
+**unavailable**, not a pass. Browser integration, mobile frame rate and device
+driver behavior remain distinct from the native GLES checks above.
 
 ## Scope
 
