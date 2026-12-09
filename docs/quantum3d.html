@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0e1116">
+  <meta name="description" content="Ett interaktivt kvantlabb i 3D. Utforska dubbelspalten, en kompakt schackbrädesmodell och en komplex Schrödingervåg.">
+  <title>Dubbelspalten i 3D · Kvantlabbet</title>
+  <link rel="stylesheet" href="quantum3d.css">
+</head>
+<body>
+  <main>
+    <header class="page-header">
+      <nav aria-label="Navigering"><a href="./">← Experimenten i 2D</a><a href="https://github.com/izaxon/dot-product-checks">Kod &amp; bakgrund ↗</a></nav>
+      <div class="eyebrow"><span class="status-dot"></span> KVANTLABBET <span class="divider">/</span> EN PARTIKEL</div>
+      <h1>Dubbelspalten i 3D</h1>
+      <p class="lede">En våg genom två öppningar. Utforska rummet, skär genom vågen och se vad som når detektorn.</p>
+    </header>
+
+    <div id="notice" class="notice" role="alert" hidden></div>
+    <noscript><p class="notice">Aktivera JavaScript för att köra experimentet. <a href="quantum3d-notes.md">Läs om modellen.</a></p></noscript>
+
+    <div class="lab-layout">
+      <section class="scene-card" aria-label="Tredimensionellt experiment">
+        <div class="scene-toolbar">
+          <div class="segmented" role="group" aria-label="Visning">
+            <button type="button" data-view="volume" aria-pressed="true">Volym</button>
+            <button type="button" data-view="slice" aria-pressed="false">Snitt</button>
+          </div>
+          <label class="inline-check"><input id="phase" type="checkbox"> Färg efter fas</label>
+        </div>
+        <div class="stage">
+          <canvas id="scene" aria-label="Roterbar 3D-vy av vågfunktionen, barriären och detektorn. Dra för att rotera. Använd vyknapparna för fasta vinklar." tabindex="0"></canvas>
+          <div class="scene-caption"><span><i class="swatch mint"></i> Vågfunktionens täthet</span><span id="grid-info">Förbereder 3D…</span></div>
+          <div class="scene-hint" id="scene-hint">Dra för att rotera · nyp eller rulla för att zooma</div>
+        </div>
+        <div class="view-controls">
+          <div class="camera-controls" role="group" aria-label="Kameravinkel">
+            <button type="button" data-camera="perspective">Perspektiv</button>
+            <button type="button" data-camera="top">Ovanifrån</button>
+            <button type="button" data-camera="front">Mot skärmen</button>
+          </div>
+          <label class="exposure-control" for="exposure">Ljus <input id="exposure" type="range" min="0.35" max="3" step="0.05" value="1"></label>
+        </div>
+        <div class="slice-controls" id="slice-controls" hidden>
+          <label for="slice-axis">Skär genom <select id="slice-axis"><option value="z">höjden (z)</option><option value="y">bredden (y)</option><option value="x">längden (x)</option></select></label>
+          <label for="slice-position" class="slice-position">Läge <input id="slice-position" type="range" min="0.03" max="0.97" step="0.01" value="0.5"></label>
+        </div>
+        <div class="transport">
+          <button type="button" id="play" class="primary" disabled>Pausa</button>
+          <button type="button" id="restart" disabled>Ny våg</button>
+          <div class="time-track"><div class="time-label"><span id="run-state">Förbereder</span><span id="time">t = 0,0</span></div><progress id="progress" max="70" value="0" aria-label="Experimentets förlopp"></progress></div>
+        </div>
+      </section>
+
+      <aside class="settings" aria-label="Experimentets inställningar">
+        <div class="settings-heading"><h2>Ditt experiment</h2><span class="small-tag">LIVE</span></div>
+        <label class="stack-label" for="experiment">Uppställning
+          <select id="experiment"><option value="double">Två öppningar</option><option value="single">En öppning</option><option value="free">Fri våg</option><option value="tunnel">Ändlig barriär · tunnling</option></select>
+        </label>
+        <fieldset class="model-field">
+          <legend>Välj modell</legend>
+          <div class="model-options">
+            <button type="button" data-model="complex" aria-pressed="true"><strong>Komplex</strong><span>Två tal per cell</span></button>
+            <button type="button" data-model="compact" aria-pressed="false"><strong>Schackbräde</strong><span>Ett tal per cell</span></button>
+          </div>
+        </fieldset>
+        <p class="model-note" id="model-note">En komplex vågfunktion som också kan utvecklas i en potential.</p>
+        <label class="compare-toggle"><input id="compare" type="checkbox"><span>Jämför detektorprofilerna<small>Kör båda modellerna samtidigt</small></span></label>
+
+        <div class="range-control"><label for="wavelength">Våglängd <output id="wavelength-value">8</output></label><input id="wavelength" type="range" min="6" max="14" step="0.5" value="8"></div>
+        <div id="slit-settings">
+          <div class="range-control"><label for="separation">Avstånd mellan öppningarna <output id="separation-value">14</output></label><input id="separation" type="range" min="8" max="24" step="1" value="14"></div>
+          <details class="fine-controls"><summary>Öppningarnas form</summary>
+            <div class="range-control"><label for="slitWidth">Bredd <output id="slitWidth-value">4</output></label><input id="slitWidth" type="range" min="2" max="8" step="0.5" value="4"></div>
+            <div class="range-control"><label for="slitHeight">Höjd <output id="slitHeight-value">20</output></label><input id="slitHeight" type="range" min="8" max="36" step="2" value="20"></div>
+          </details>
+        </div>
+        <div id="potential-settings" hidden>
+          <div class="range-control"><label for="potentialHeight">Potentialhöjd <output id="potentialHeight-value">1,2</output></label><input id="potentialHeight" type="range" min="0.3" max="4" step="0.1" value="1.2"></div>
+          <div class="range-control"><label for="barrierWidth">Barriärens tjocklek <output id="barrierWidth-value">2</output></label><input id="barrierWidth" type="range" min="1" max="6" step="0.5" value="2"></div>
+        </div>
+        <div class="settings-bottom">
+          <label class="stack-label" for="resolution">Upplösning
+            <select id="resolution"><option value="48">48³ · lätt</option><option value="64" selected>64³ · standard</option><option value="96">96³ · fin</option><option value="128">128³ · stor</option></select>
+          </label>
+          <div class="range-control"><label for="speed">Tempo <output id="speed-value">4</output></label><input id="speed" type="range" min="1" max="8" step="1" value="4"></div>
+        </div>
+        <p class="quiet">En ny uppställning startar en ny våg. Lägre upplösning gör det lättare att utforska på mobilen.</p>
+      </aside>
+    </div>
+
+    <section class="results" aria-labelledby="results-title">
+      <div class="section-title"><div><div class="eyebrow">DÄR VÅGEN REGISTRERAS</div><h2 id="results-title">Mönstret på skärmen</h2></div><span class="live-label" id="detector-state">Väntar på vågen</span></div>
+      <div class="detector-grid">
+        <div class="heatmap-panel">
+          <canvas id="detector" width="256" height="256" aria-label="Ackumulerad detektionssannolikhet över detektorytan"></canvas>
+          <div class="figure-caption"><span>Detektoryta · y / z</span><span>mörkt <span class="gradient-key"></span> ljust</span></div>
+        </div>
+        <div class="profile-panel">
+          <div class="profile-heading"><h3>Fördelning längs skärmen</h3><span id="comparison-metric"></span></div>
+          <canvas id="profile" aria-label="Kurva över detektorns registreringar, summerade i höjdled"></canvas>
+          <div class="profile-legend"><span><i class="swatch mint"></i><span id="primary-label">Komplex</span></span><span id="secondary-legend" hidden><i class="swatch amber"></i><span id="secondary-label">Schackbräde</span></span></div>
+          <p class="quiet" id="profile-note">Kurvan visar fördelningen bland detektorns registreringar. Färgskalan anpassas till mönstrets ljusaste punkt.</p>
+        </div>
+      </div>
+      <div class="probability-row" aria-label="Sannolikhetsbalans">
+        <div><span>Kvar i rummet</span><strong id="remaining">100,0 %</strong></div>
+        <div><span>Registrerat på skärmen</span><strong id="detected">0,0 %</strong></div>
+        <div><span>Absorberat vid övriga kanter</span><strong id="escaped">0,0 %</strong></div>
+        <div class="balance"><span>Summa</span><strong id="balance">100,0 %</strong></div>
+      </div>
+    </section>
+
+    <section class="explanation" aria-labelledby="how-title">
+      <div><div class="eyebrow">VAD ÄR DET VI SER?</div><h2 id="how-title">Samma rum. Två sätt att beskriva vågen.</h2><p>Det genomskinliga molnet visar var vågfunktionen har sin täthet. Det är hela tillståndet för en partikel. Detektorn samlar den sannolikhet som absorberas vid skärmen.</p></div>
+      <div class="explanation-columns">
+        <article><span class="article-number">01</span><h3>Komplex vågfunktion</h3><p>Varje cell lagrar en realdel och en imaginärdel. De utvecklas med en diskret Schrödingerekvation. En ändlig potentialbarriär kan både reflektera och släppa igenom delar av vågpaketet.</p></article>
+        <article><span class="article-number">02</span><h3>Schackbrädet</h3><p>Vita och svarta celler har var sitt slags tal. I 3D kopplas varje cell till sex grannar. Den kompakta modellen beskriver en särskild del av de komplexa tillstånden.</p></article>
+        <article><span class="article-number">03</span><h3>Jämför med omsorg</h3><p>Schackbrädet startar med en projektion av det komplexa vågpaketet. Därför kan profilerna skilja sig. Borns regel är en del av modellen; den härleds inte av rutnätet.</p></article>
+      </div>
+      <details class="method"><summary>Om noggrannhet och mätning</summary><p>Simuleringen använder dimensionslösa enheter och ett ändligt rutnät. Grannuppdateringarna bevarar normen, medan absorberande lager tar bort sannolikhet och bokför vart den går. Tidsutvecklingen är fortfarande en approximation: prova mindre tidssteg och finare rutnät innan du drar kvantitativa slutsatser. Detektorn är en uttrycklig absorptionsmodell, inte en universell modell för alla kvantmätningar. Vågpulsen har en spridning i energi.</p><p><a href="quantum3d-notes.md">Ekvationer, begränsningar och verifiering →</a></p></details>
+    </section>
+    <footer><span>En fortsättning på schackbrädets dubbelspalt.</span><a href="gpu.html">2D på grafikkortet ↗</a></footer>
+  </main>
+  <script type="module" src="quantum3d.js"></script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>3D quantum lattice · GPU checks</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #0a111c; color: #e4edf7; }
+    body { max-width: 1000px; margin: 0 auto; padding: 28px 20px 60px; line-height: 1.55; }
+    a { color: #5eead4; } h1 { margin: 12px 0; font-size: clamp(24px, 5vw, 36px); letter-spacing: -.025em; }
+    .muted, small { color: #a4b4c8; } .intro { max-width: 76ch; }
+    .toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 18px; margin: 24px 0; }
+    button { border: 0; border-radius: 9px; padding: 12px 18px; font: inherit; font-weight: 650; color: #052d27; background: #5eead4; cursor: pointer; }
+    button:disabled { opacity: .5; cursor: progress; } button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+    #summary { font-weight: 650; } .pass { color: #6ee7b7; } .fail { color: #fda4af; }
+    #results { padding: 0; list-style: none; } #results li { margin: 12px 0; border: 1px solid #263449; border-radius: 10px; padding: 16px; background: #101c2c; }
+    #results strong { display: block; } pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; line-height: 1.65; color: #bfcedf; margin-bottom: 0; }
+    .preview { display: flex; align-items: center; flex-wrap: wrap; gap: 18px; margin: 20px 0; }
+    canvas { width: 160px; height: 110px; border: 1px solid #334155; border-radius: 8px; background: #07101c; }
+    .method { margin-top: 32px; border-top: 1px solid #263449; padding-top: 16px; max-width: 80ch; }
+    code { color: #c4b5fd; }
+  </style>
+</head>
+<body>
+  <a href="./quantum3d.html">← Open the 3D experiment</a>
+  <h1>GPU validation</h1>
+  <p class="intro muted">These checks execute the actual WebGL2 shaders in this browser, read their output, and compare it with the double-precision CPU reference. Results below belong to this device and this run. The separate Node physics tests establish the model’s analytic checks and convergence.</p>
+  <div class="toolbar"><button id="run" type="button">Run GPU checks</button><span id="summary" role="status" aria-live="polite">Preparing…</span></div>
+  <p id="device" class="muted"></p>
+  <div class="preview"><canvas id="preview" width="160" height="110" aria-label="Small preview rendered between simulation steps"></canvas><small>The real volume renderer runs between evolution steps.<br>This also checks that rendering does not corrupt GPU simulation state.</small></div>
+  <ol id="results" aria-label="GPU test results"></ol>
+  <section class="method">
+    <h2>What is checked</h2>
+    <p>Even and odd grid sizes, unused atlas tiles, complex and compact evolution, hard walls, potential phases, absorber accounting, the detector reduction, and the shared renderer context. The full RGBA state is compared after several steps, including the two accumulated loss channels.</p>
+    <p>Each case requires a relative state error below <code>1e-4</code>, an absolute component error below <code>2e-5</code>, and a probability budget error below <code>1e-4</code>. These tolerances allow single-precision GPU arithmetic; they do not establish large-grid or long-time accuracy. No normalization correction is applied.</p>
+    <p class="muted">A missing WebGL2 feature is reported as a failure to run, never as a passing test. No result is stored or sent elsewhere.</p>
+  </section>
+  <script type="module" src="./quantum3d-check.js"></script>
+</body>
+</html>

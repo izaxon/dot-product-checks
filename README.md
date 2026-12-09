@@ -11,6 +11,10 @@ Neither of us is a physicist. Treat this as a reader's reproducibility check, no
 
 ## Try it in a browser
 
+- [The 3D quantum lab](https://izaxon.github.io/dot-product-checks/quantum3d.html): a rotating volume,
+  movable slices and an absorbing detector. Compare the compact checkerboard with a complex
+  wavefunction on the same cubic grid; try one slit, two slits, free propagation or a finite potential barrier.
+  The interface is in Swedish. WebGL 2 with floating-point render targets is required.
 - [The chessboard double slit](https://izaxon.github.io/dot-product-checks/): the compact rule running live,
   with slits to toggle and walls to draw. Plain JavaScript, 240 × 160 cells.
 - [The same on the graphics card](https://izaxon.github.io/dot-product-checks/gpu.html): WebGL 2, up to
@@ -18,6 +22,29 @@ Neither of us is a physicist. Treat this as a reader's reproducibility check, no
   130 million for the JavaScript version on the same phone.
 
 Sources are in `docs/`.
+
+### The 3D model
+
+The new lab uses a cubic lattice with six nearest neighbours. Its Hamiltonian is
+`H = -J A + V`, with `J = 1/h²`; the constant `6J` energy shift is omitted.
+Both models use exact two-site rotations in a symmetric splitting, so the closed updates preserve
+the norm apart from floating-point roundoff. Absorbing layers separately account for detector and
+other boundary losses. The screen accumulates absorption probability, not an arbitrary time integral
+of intensity.
+
+The compact model is an invariant real subspace, with the real part on white sites and the imaginary
+part on black sites. Its initial packet is a projection of the complex packet, not a lossless encoding
+of an arbitrary complex wavefunction. A spatially varying potential uses the full complex model.
+
+See [the equations, limitations and validation results](docs/quantum3d-notes.md).
+The dependency-free numerical checks run with:
+
+```sh
+node tests/quantum3d-physics.mjs
+```
+
+The [browser GPU check](https://izaxon.github.io/dot-product-checks/quantum3d-check.html)
+compares the actual shaders against the CPU reference on small grids.
 
 ## Run it
 
