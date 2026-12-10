@@ -1,0 +1,97 @@
+{
+  "purpose": "Actual GLSL comparison of full complex and independently normalized projected compact states",
+  "limitations": [
+    "Native GLES execution, not browser WebGL/DOM validation",
+    "No speed or GPU memory improvement is claimed",
+    "Different physical states are compared; this is not the lossless mirror decoder study"
+  ],
+  "command": "python experiments/quantum3d-native-probes.py",
+  "backend": {
+    "vendor": "Mesa",
+    "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+    "version": "OpenGL ES 3.2 Mesa 25.0.7-2+deb13u1"
+  },
+  "cases": [
+    {
+      "name": "symmetric",
+      "config": {
+        "n": 48,
+        "experiment": "double",
+        "sourceOffsetZ": 0,
+        "phaseTiltZ": 0
+      },
+      "steps": 188,
+      "time": 40.10666666666666,
+      "fullBudget": {
+        "remaining": 0.1395612178774467,
+        "detected": 0.09686167694613901,
+        "escaped": 0.7635659835898423,
+        "total": 0.999988878413428
+      },
+      "projectedCompactBudget": {
+        "remaining": 0.13956122250164343,
+        "detected": 0.09686171531109444,
+        "escaped": 0.7635660084424671,
+        "total": 0.999988946255205
+      },
+      "densityTV": 0.3102242910807099,
+      "screenTV": 0.0002235998198914604,
+      "profileTV": 5.9108263211228845e-08,
+      "detectedProbabilityGap": 3.8364955434744274e-08
+    },
+    {
+      "name": "offset",
+      "config": {
+        "n": 48,
+        "experiment": "double",
+        "sourceOffsetZ": 10,
+        "phaseTiltZ": 0
+      },
+      "steps": 188,
+      "time": 40.10666666666666,
+      "fullBudget": {
+        "remaining": 0.11592304076399286,
+        "detected": 0.0682465423139445,
+        "escaped": 0.8158197734224046,
+        "total": 0.999989356500342
+      },
+      "projectedCompactBudget": {
+        "remaining": 0.11592303141447438,
+        "detected": 0.06824654730321565,
+        "escaped": 0.815819810666973,
+        "total": 0.999989389384663
+      },
+      "densityTV": 0.31089302848326017,
+      "screenTV": 0.00022525624420831407,
+      "profileTV": 1.0158516742007169e-07,
+      "detectedProbabilityGap": 4.9892711490029384e-09
+    },
+    {
+      "name": "tilt",
+      "config": {
+        "n": 48,
+        "experiment": "double",
+        "sourceOffsetZ": 0,
+        "phaseTiltZ": 0.25
+      },
+      "steps": 188,
+      "time": 40.10666666666666,
+      "fullBudget": {
+        "remaining": 0.11552091219567541,
+        "detected": 0.08835820271930855,
+        "escaped": 0.796110101588738,
+        "total": 0.999989216503722
+      },
+      "projectedCompactBudget": {
+        "remaining": 0.1155209210611415,
+        "detected": 0.08835820374891382,
+        "escaped": 0.7961100750675598,
+        "total": 0.9999891998776151
+      },
+      "densityTV": 0.31652078275989787,
+      "screenTV": 0.00020212332361014914,
+      "profileTV": 1.3259346295119048e-07,
+      "detectedProbabilityGap": 1.0296052621594498e-09
+    }
+  ]
+}

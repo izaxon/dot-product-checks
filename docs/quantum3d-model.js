@@ -18,6 +18,8 @@ export const DEFAULT_CONFIG = Object.freeze({
   slitHeight: 20,
   potentialHeight: 1.2,
   barrierWidth: 2,
+  sourceOffsetZ: 0,
+  phaseTiltZ: 0,
   absorbers: true,
 });
 
@@ -40,6 +42,8 @@ export function normalizeConfig(input = {}) {
   c.slitHeight = clamp(finite(c.slitHeight, 20), 0.1, 64);
   c.potentialHeight = clamp(finite(c.potentialHeight, 1.2), 0, 100);
   c.barrierWidth = clamp(finite(c.barrierWidth, 2), 0.1, 20);
+  c.sourceOffsetZ = clamp(finite(c.sourceOffsetZ, 0), -16, 16);
+  c.phaseTiltZ = clamp(finite(c.phaseTiltZ, 0), -0.5, 0.5);
   c.absorbers = c.absorbers !== false;
   // An optional smaller dt is useful for independent convergence checks.
   if (c.dt !== undefined) c.dt = clamp(finite(c.dt, 0.12 * (64 / c.n) ** 2), 1e-6, 0.5 * (64 / c.n) ** 2);
@@ -118,9 +122,12 @@ export function createInitialState(input = {}, geometry = null) {
     if (!mask[i] || (config.experiment !== 'free' && px >= front)) continue;
     const py = (y + 0.5) * h;
     const pz = (z + 0.5) * h;
-    const envelope = Math.exp(-((px - 12) ** 2) / 36 - ((py - 32) ** 2) / 576 - ((pz - 32) ** 2) / 400);
-    let re = envelope * Math.cos(k * px);
-    let im = envelope * Math.sin(k * px);
+    const envelope = Math.exp(-((px - 12) ** 2) / 36 - ((py - 32) ** 2) / 576 - ((pz - 32 - config.sourceOffsetZ) ** 2) / 400);
+    // The tilt is a physical wavevector component (radians per length unit).
+    // Its origin stays at the box centre when the envelope is displaced.
+    const phase = k * px + config.phaseTiltZ * (pz - 32);
+    let re = envelope * Math.cos(phase);
+    let im = envelope * Math.sin(phase);
     if (config.mode === 'compact') {
       re = ((x + y + z) & 1) === 0 ? re : im;
       im = 0;

@@ -1,0 +1,2287 @@
+{
+  "study": "Controlled representation study, first bounded run",
+  "generatedAt": "2026-12-10T10:00:28.745Z",
+  "backend": {
+    "implementation": "Node.js CPU reference and packed real-coordinate solver",
+    "precision": "Float64",
+    "nodeVersion": "v24.22.3",
+    "platform": "linux",
+    "architecture": "x64",
+    "cpuModel": "AMD EPYC 9V74 80-Core Processor",
+    "timingCompared": false,
+    "gpuSpeedupClaimed": false
+  },
+  "parameters": {
+    "n": 32,
+    "steps": 150,
+    "dtRule": "0.12*(64/n)^2",
+    "waveLength": 12,
+    "solver": "same symmetric 11-bond Strang sequence",
+    "source": "normalized finite Gaussian; seeds recorded for stress cases",
+    "potentialCaseNote": "localized pulse contains an energy spread; this is a representation comparison, not a pure monoenergetic tunneling coefficient"
+  },
+  "metricDefinitions": {
+    "stateRelativeL2": "||candidate-reference||2 / ||reference||2 on surviving complex amplitudes",
+    "stateRelativeL2PhaseAligned": "same after optimizing one global phase; missing probability is not renormalized",
+    "conditionalTV": "0.5*sum|reference/referenceMass-candidate/candidateMass|, only when both masses exceed 1e-14",
+    "absoluteL1": "sum|reference-candidate| without normalization",
+    "null": "conditional metric undefined because a mass is zero; it is not zero error",
+    "forcedMirrorAudit": "counterfactual decode of a lossy sector-a run; not an accepted mirror-even representation when source symmetry is broken",
+    "memory": "actual owned Float64 typed arrays; amplitudes and loss counters separated; common geometry, JS overhead and temporary decoded output excluded from representation totals but reported where applicable"
+  },
+  "cases": [
+    {
+      "id": "symmetric_double_slit",
+      "label": "Mirror-even double slit",
+      "config": {
+        "n": 32,
+        "mode": "complex",
+        "experiment": "double",
+        "wavelength": 12,
+        "separation": 14,
+        "slitWidth": 4,
+        "slitHeight": 20,
+        "potentialHeight": 1.2,
+        "barrierWidth": 2,
+        "sourceOffsetZ": 0,
+        "phaseTiltZ": 0,
+        "absorbers": true
+      },
+      "seed": null,
+      "customPotential": null,
+      "steps": 150,
+      "dt": 0.48,
+      "finalTime": 72,
+      "initialMirrorError": 0,
+      "capability": {
+        "strictSector": {
+          "accepted": false,
+          "reason": "sector-a cannot encode this state: the omitted real sector is nonzero. Use two-field or an explicit projection."
+        },
+        "strictMirrorEncoding": {
+          "accepted": true
+        },
+        "sectorEvolution": {
+          "accepted": true
+        },
+        "mirrorEvolution": {
+          "accepted": true
+        }
+      },
+      "projection": {
+        "retainedNorm": 0.499999999999999,
+        "discardedNorm": 0.49999999999999906,
+        "inputNorm": 0.999999999999998
+      },
+      "storage": {
+        "twoField": {
+          "kind": "two-field",
+          "voxelCount": 32768,
+          "amplitudeArrays": 2,
+          "amplitudeScalars": 65536,
+          "amplitudeBytes": 524288,
+          "lossBytes": 524288,
+          "totalArrayBytes": 1048576,
+          "complexAmplitudeBytes": 524288,
+          "referenceInterleavedBytes": 1048576
+        },
+        "sectorProjection": {
+          "kind": "sector-a",
+          "voxelCount": 32768,
+          "amplitudeArrays": 1,
+          "amplitudeScalars": 32768,
+          "amplitudeBytes": 262144,
+          "lossBytes": 524288,
+          "totalArrayBytes": 786432,
+          "complexAmplitudeBytes": 524288,
+          "referenceInterleavedBytes": 1048576
+        },
+        "mirrorEven": {
+          "kind": "mirror-even",
+          "voxelCount": 32768,
+          "amplitudeArrays": 1,
+          "amplitudeScalars": 32768,
+          "amplitudeBytes": 262144,
+          "lossBytes": 524288,
+          "totalArrayBytes": 786432,
+          "complexAmplitudeBytes": 524288,
+          "referenceInterleavedBytes": 1048576
+        },
+        "referenceStateBytes": 1048576,
+        "decodedScratchBytes": 1048576,
+        "commonGeometryBytes": 819200
+      },
+      "initial": {
+        "twoField": {
+          "stateRelativeL2": 0,
+          "stateRelativeL2PhaseAligned": 0,
+          "density": {
+            "referenceMass": 0.9999999999999902,
+            "candidateMass": 0.9999999999999902,
+            "absoluteL1": 0,
+            "conditionalTV": 0
+          },
+          "screen": {
+            "referenceMass": 0,
+            "candidateMass": 0,
+            "absoluteL1": 0,
+            "conditionalTV": null
+          },
+          "profileY": {
+            "referenceMass": 0,
+            "candidateMass": 0,
+            "absoluteL1": 0,
+            "conditionalTV": null
+          },
+          "referenceBudget": {
+            "norm": 0.9999999999999902,
+            "detected": 0,
+            "escaped": 0,
+            "total": 0.9999999999999902
+          },
+          "candidateBudget": {
+            "norm": 0.9999999999999902,
+            "detected": 0,
+            "escaped": 0,
+            "total": 0.9999999999999902
+          },
+          "budgetDifference": 0
+        },
+        "sectorProjection": {
+          "stateRelativeL2": 0.7071067811865503,
+          "stateRelativeL2PhaseAligned": 0.7071067811865503,
+          "density": {
+            "referenceMass": 0.9999999999999902,
+            "candidateMass": 0.499999999999999,
+            "absoluteL1": 0.49999999999999906,
+            "conditionalTV": 0.332138013224334
+          },
+          "screen": {
+            "referenceMass": 0,
+            "candidateMass": 0,
+            "absoluteL1": 0,
+            "conditionalTV": null
+          },
+          "profileY": {
+            "referenceMass": 0,
+            "candidateMass": 0,
+            "absoluteL1": 0,
+            "conditionalTV": null
+          },
+          "referenceBudget": {
+            "norm": 0.9999999999999902,
+            "detected": 0,
+            "escaped": 0,
+            "total": 0.9999999999999902
+          },
+          "candidateBudget": {
+            "norm": 0.499999999999999,
+            "detected": 0,
+            "escaped": 0,
+            "total": 0.499999999999999
+          },
+          "budgetDifference": -0.49999999999999123
+        },
+        "forcedMirrorAudit": {
+          "stateRelativeL2": 0,
+          "stateRelativeL2PhaseAligned": 0,
+          "density": {
+            "referenceMass": 0.9999999999999902,
+            "candidateMass": 0.9999999999999902,
+            "absoluteL1": 0,
+            "conditionalTV": 0
+          },
+          "screen": {
+            "referenceMass": 0,
+            "candidateMass": 0,
+            "absoluteL1": 0,
+            "conditionalTV": null
+          },
+          "profileY": {
+            "referenceMass": 0,
+            "candidateMass": 0,
+            "absoluteL1": 0,
+            "conditionalTV": null
+          },
+          "referenceBudget": {
+            "norm": 0.9999999999999902,
+            "detected": 0,
+            "escaped": 0,
+            "total": 0.9999999999999902
+          },
+          "candidateBudget": {
+            "norm": 0.9999999999999902,
+            "detected": 0,
+            "escaped": 0,
+            "total": 0.9999999999999902
+          },
+          "budgetDifference": 0
+        }
+      },
+      "final": {
+        "twoField": {
+          "stateRelativeL2": 0,
+          "stateRelativeL2PhaseAligned": 0,
+          "density": {
+            "referenceMass": 0.12369801247797145,
+            "candidateMass": 0.12369801247797145,
+            "absoluteL1": 0,
+            "conditionalTV": 0
+          },
+          "screen": {
+            "referenceMass": 0.15184627068458606,
+            "candidateMass": 0.15184627068458606,
+            "absoluteL1": 2.0468339412163354e-17,
+            "conditionalTV": 7.010150550594996e-17
+          },
+          "profileY": {
+            "referenceMass": 0.15184627068458587,
+            "candidateMass": 0.15184627068458587,
+            "absoluteL1": 1.496198998029996e-17,
+            "conditionalTV": 5.637851296924623e-17
+          },
+          "referenceBudget": {
+            "norm": 0.12369801247797145,
+            "detected": 0.1518462706845855,
+            "escaped": 0.7244557168374804,
+            "total": 1.0000000000000373
+          },
+          "candidateBudget": {
+            "norm": 0.12369801247797145,
+            "detected": 0.1518462706845855,
+            "escaped": 0.7244557168374804,
+            "total": 1.0000000000000373
+          },
+          "budgetDifference": 0
+        },
+        "sectorProjection": {
+          "stateRelativeL2": 0.7071067811865466,
+          "stateRelativeL2PhaseAligned": 0.7071067811865466,
+          "density": {
+            "referenceMass": 0.12369801247797145,
+            "candidateMass": 0.061849006238985565,
+            "absoluteL1": 0.061849006238985545,
+            "conditionalTV": 0.374930117475115
+          },
+          "screen": {
+            "referenceMass": 0.15184627068458606,
+            "candidateMass": 0.07592313534229297,
+            "absoluteL1": 0.07592313534229296,
+            "conditionalTV": 0.0003180079819995018
+          },
+          "profileY": {
+            "referenceMass": 0.15184627068458587,
+            "candidateMass": 0.07592313534229296,
+            "absoluteL1": 0.0759231353422929,
+            "conditionalTV": 2.351634512121059e-16
+          },
+          "referenceBudget": {
+            "norm": 0.12369801247797145,
+            "detected": 0.1518462706845855,
+            "escaped": 0.7244557168374804,
+            "total": 1.0000000000000373
+          },
+          "candidateBudget": {
+            "norm": 0.061849006238985565,
+            "detected": 0.075923135342293,
+            "escaped": 0.36222785841874044,
+            "total": 0.500000000000019
+          },
+          "budgetDifference": -0.5000000000000183
+        },
+        "forcedMirrorAudit": {
+          "stateRelativeL2": 0,
+          "stateRelativeL2PhaseAligned": 0,
+          "density": {
+            "referenceMass": 0.12369801247797145,
+            "candidateMass": 0.12369801247797145,
+            "absoluteL1": 0,
+            "conditionalTV": 0
+          },
+          "screen": {
+            "referenceMass": 0.15184627068458606,
+            "candidateMass": 0.15184627068458606,
+            "absoluteL1": 3.083847114116915e-17,
+            "conditionalTV": 1.0497419605154433e-16
+          },
+          "profileY": {
+            "referenceMass": 0.15184627068458587,
+            "candidateMass": 0.15184627068458584,
+            "absoluteL1": 1.6642503347652493e-17,
+            "conditionalTV": 1.0711917464156784e-16
+          },
+          "referenceBudget": {
+            "norm": 0.12369801247797145,
+            "detected": 0.1518462706845855,
+            "escaped": 0.7244557168374804,
+            "total": 1.0000000000000373
+          },
+          "candidateBudget": {
+            "norm": 0.12369801247797145,
+            "detected": 0.15184627068458548,
+            "escaped": 0.7244557168374804,
+            "total": 1.0000000000000373
+          },
+          "budgetDifference": 0
+        },
+        "mirrorEven": {
+          "stateRelativeL2": 0,
+          "stateRelativeL2PhaseAligned": 0,
+          "density": {
+            "referenceMass": 0.12369801247797145,
+            "candidateMass": 0.12369801247797145,
+            "absoluteL1": 0,
+            "conditionalTV": 0
+          },
+          "screen": {
+            "referenceMass": 0.15184627068458606,
+            "candidateMass": 0.15184627068458606,
+            "absoluteL1": 2.0468339412163354e-17,
+            "conditionalTV": 7.010150550594996e-17
+          },
+          "profileY": {
+            "referenceMass": 0.15184627068458587,
+            "candidateMass": 0.15184627068458587,
+            "absoluteL1": 1.496198998029996e-17,
+            "conditionalTV": 5.637851296924623e-17
+          },
+          "referenceBudget": {
+            "norm": 0.12369801247797145,
+            "detected": 0.1518462706845855,
+            "escaped": 0.7244557168374804,
+            "total": 1.0000000000000373
+          },
+          "candidateBudget": {
+            "norm": 0.12369801247797145,
+            "detected": 0.1518462706845855,
+            "escaped": 0.7244557168374804,
+            "total": 1.0000000000000373
+          },
+          "budgetDifference": 0
+        }
+      },
+      "referenceFinal": {
+        "norm": 0.12369801247797145,
+        "detected": 0.1518462706845855,
+        "escaped": 0.7244557168374804,
+        "total": 1.0000000000000373,
+        "profileY": [
+          0.00021556096607577068,
+          0.0014649733893509266,
+          0.003918512570190057,
+          0.004881896391786201,
+          0.0032785897444603277,
+          0.0017960224448824937,
+          0.0012791709981096687,
+          0.0008122767697595659,
+          0.0006968927697094401,
+          0.0016547302705526943,
+          0.0034945851308512545,
+          0.005802206334170987,
+          0.008323440191837957,
+          0.010913760221578674,
+          0.013064121947914594,
+          0.014326395201062325,
+          0.014326395201062325,
+          0.013064121947914594,
+          0.010913760221578674,
+          0.008323440191837957,
+          0.005802206334170987,
+          0.0034945851308512545,
+          0.0016547302705526943,
+          0.0006968927697094401,
+          0.0008122767697595659,
+          0.0012791709981096687,
+          0.0017960224448824937,
+          0.0032785897444603277,
+          0.004881896391786201,
+          0.003918512570190057,
+          0.0014649733893509266,
+          0.00021556096607577068
+        ]
+      }
+    },
+    {
+      "id": "source_shift_z",
+      "label": "Source shifted +8 in z",
+      "config": {
+        "n": 32,
+        "mode": "complex",
+        "experiment": "double",
+        "wavelength": 12,
+        "separation": 14,
+        "slitWidth": 4,
+        "slitHeight": 20,
+        "potentialHeight": 1.2,
+        "barrierWidth": 2,
+        "sourceOffsetZ": 8,
+        "phaseTiltZ": 0,
+        "absorbers": true
+      },
+      "seed": null,
+      "customPotential": null,
+      "steps": 150,
+      "dt": 0.48,
+      "finalTime": 72,
+      "initialMirrorError": 0.733321166250638,
+      "capability": {
+        "strictSector": {
+          "accepted": false,
+          "reason": "sector-a cannot encode this state: the omitted real sector is nonzero. Use two-field or an explicit projection."
+        },
+        "strictMirrorEncoding": {
+          "accepted": false,
+          "reason": "mirror-even cannot encode this state: complex amplitudes are not Rz-even."
+        },
+        "sectorEvolution": {
+          "accepted": true
+        },
+        "mirrorEvolution": {
+          "accepted": false,
+          "reason": "mirror-even cannot encode this state: complex amplitudes are not Rz-even."
+        }
+      },
+      "projection": {
+        "retainedNorm": 0.49999999999999384,
+        "discardedNorm": 0.49999999999999384,
+        "inputNorm": 0.9999999999999877
+      },
+      "storage": {
+        "twoField": {
+          "kind": "two-field",
+          "voxelCount": 32768,
+          "amplitudeArrays": 2,
+          "amplitudeScalars": 65536,
+          "amplitudeBytes": 524288,
+          "lossBytes": 524288,
+          "totalArrayBytes": 1048576,
+          "complexAmplitudeBytes": 524288,
+          "referenceInterleavedBytes": 1048576
+        },
+        "sectorProjection": {
+          "kind": "sector-a",
+          "voxelCount": 32768,
+          "amplitudeArrays": 1,
+          "amplitudeScalars": 32768,
+          "amplitudeBytes": 262144,
+          "lossBytes": 524288,
+          "totalArrayBytes": 786432,
+          "complexAmplitudeBytes": 524288,
+          "referenceInterleavedBytes": 1048576
+        },
+        "mirrorEven": null,
+        "referenceStateBytes": 1048576,
+        "decodedScratchBytes": 1048576,
+        "commonGeometryBytes": 819200
+      },
+      "initial": {
+        "twoField": {
+          "stateRelativeL2": 0,
+          "stateRelativeL2PhaseAligned": 0,
+          "density": {
+            "referenceMass": 0.9999999999999932,
+            "candidateMass": 0.9999999999999932,
+            "absoluteL1": 0,
+            "conditionalTV": 0
+          },
+          "screen": {
+            "referenceMass": 0,
+            "candidateMass": 0,
+            "absoluteL1": 0,
+            "conditionalTV": null
+          },
+          "profileY": {
+            "referenceMass": 0,
+            "candidateMass": 0,
+            "absoluteL1": 0,
+            "conditionalTV": null
+          },
+          "referenceBudget": {
+            "norm": 0.9999999999999932,
+            "detected": 0,
+            "escaped": 0,
+            "total": 0.9999999999999932
+          },
+          "candidateBudget": {
+            "norm": 0.9999999999999932,
+            "detected": 0,
+            "escaped": 0,
+            "total": 0.9999999999999932
+          },
+          "budgetDifference": 0
+        },
+        "sectorProjection": {
+          "stateRelativeL2": 0.7071067811865456,
+          "stateRelativeL2PhaseAligned": 0.7071067811865456,
+          "density": {
+            "referenceMass": 0.9999999999999932,
+            "candidateMass": 0.49999999999999384,
+            "absoluteL1": 0.49999999999999384,
+            "conditionalTV": 0.33213801322433306
+          },
+          "screen": {
+            "referenceMass": 0,
+            "candidateMass": 0,
+            "absoluteL1": 0,
+            "conditionalTV": null
+          },
+          "profileY": {
+            "referenceMass": 0,
+            "candidateMass": 0,
+            "absoluteL1": 0,
+            "conditionalTV": null
+          },
+          "referenceBudget": {
+            "norm": 0.9999999999999932,
+            "detected": 0,
+            "escaped": 0,
+            "total": 0.9999999999999932
+          },
+          "candidateBudget": {
+            "norm": 0.49999999999999384,
+            "detected": 0,
+            "escaped": 0,
+            "total": 0.49999999999999384
+          },
+          "budgetDifference": -0.4999999999999994
+        },
+        "forcedMirrorAudit": {
+          "stateRelativeL2": 0.5185363694434505,
+          "stateRelativeL2PhaseAligned": 0.5185363694434505,
+          "density": {
+            "referenceMass": 0.9999999999999932,
+            "candidateMass": 0.9999999999999941,
+            "absoluteL1": 0.5736553984767535,
+            "conditionalTV": 0.28682769923837853
+          },
+          "screen": {
+            "referenceMass": 0,
+            "candidateMass": 0,
+            "absoluteL1": 0,
+            "conditionalTV": null
+          },
+          "profileY": {
+            "referenceMass": 0,
+            "candidateMass": 0,
+            "absoluteL1": 0,
+            "conditionalTV": null
+          },
+          "referenceBudget": {
+            "norm": 0.9999999999999932,
+            "detected": 0,
+            "escaped": 0,
+            "total": 0.9999999999999932
+          },
+          "candidateBudget": {
+            "norm": 0.9999999999999941,
+            "detected": 0,
+            "escaped": 0,
+            "total": 0.9999999999999941
+          },
+          "budgetDifference": 8.881784197001252e-16
+        }
+      },
+      "final": {
+        "twoField": {
+          "stateRelativeL2": 0,
+          "stateRelativeL2PhaseAligned": 0,
+          "density": {
+            "referenceMass": 0.11414157994180084,
+            "candidateMass": 0.11414157994180084,
+            "absoluteL1": 0,
+            "conditionalTV": 0
+          },
+          "screen": {
+            "referenceMass": 0.12003580850304517,
+            "candidateMass": 0.1200358085030452,
+            "absoluteL1": 1.634545948096225e-17,
+            "conditionalTV": 1.1967181910807234e-16
+          },
+          "profileY": {
+            "referenceMass": 0.12003580850304504,
+            "candidateMass": 0.12003580850304507,
+            "absoluteL1": 1.6696713456276768e-17,
+            "conditionalTV": 8.890457814381136e-17
+          },
+          "referenceBudget": {
+            "norm": 0.11414157994180084,
+            "detected": 0.12003580850304524,
+            "escaped": 0.7658226115551905,
+            "total": 1.0000000000000366
+          },
+          "candidateBudget": {
+            "norm": 0.11414157994180084,
+            "detected": 0.12003580850304522,
+            "escaped": 0.7658226115551905,
+            "total": 1.0000000000000366
+          },
+          "budgetDifference": 0
+        },
+        "sectorProjection": {
+          "stateRelativeL2": 0.707106781186547,
+          "stateRelativeL2PhaseAligned": 0.707106781186547,
+          "density": {
+            "referenceMass": 0.11414157994180084,
+            "candidateMass": 0.057070789970900385,
+            "absoluteL1": 0.05707078997090033,
+            "conditionalTV": 0.366653060126284
+          },
+          "screen": {
+            "referenceMass": 0.12003580850304517,
+            "candidateMass": 0.06001790425152244,
+            "absoluteL1": 0.06001790425152245,
+            "conditionalTV": 0.0003146312449988183
+          },
+          "profileY": {
+            "referenceMass": 0.12003580850304504,
+            "candidateMass": 0.06001790425152254,
+            "absoluteL1": 0.06001790425152251,
+            "conditionalTV": 0.0000010362979588832014
+          },
+          "referenceBudget": {
+            "norm": 0.11414157994180084,
+            "detected": 0.12003580850304524,
+            "escaped": 0.7658226115551905,
+            "total": 1.0000000000000366
+          },
+          "candidateBudget": {
+            "norm": 0.057070789970900385,
+            "detected": 0.06001790425152275,
+            "escaped": 0.3829113057775966,
+            "total": 0.5000000000000198
+          },
+          "budgetDifference": -0.5000000000000169
+        },
+        "forcedMirrorAudit": {
+          "stateRelativeL2": 0.4443836964886873,
+          "stateRelativeL2PhaseAligned": 0.4443836964886873,
+          "density": {
+            "referenceMass": 0.11414157994180084,
+            "candidateMass": 0.11414157994180026,
+            "absoluteL1": 0.04494408421229656,
+            "conditionalTV": 0.19687866698188614
+          },
+          "screen": {
+            "referenceMass": 0.12003580850304517,
+            "candidateMass": 0.12003580850304524,
+            "absoluteL1": 0.0038783153854443485,
+            "conditionalTV": 0.016154826771321178
+          },
+          "profileY": {
+            "referenceMass": 0.12003580850304504,
+            "candidateMass": 0.12003580850304509,
+            "absoluteL1": 2.487857267134306e-7,
+            "conditionalTV": 0.0000010362979589897785
+          },
+          "referenceBudget": {
+            "norm": 0.11414157994180084,
+            "detected": 0.12003580850304524,
+            "escaped": 0.7658226115551905,
+            "total": 1.0000000000000366
+          },
+          "candidateBudget": {
+            "norm": 0.11414157994180026,
+            "detected": 0.12003580850304527,
+            "escaped": 0.7658226115551922,
+            "total": 1.0000000000000377
+          },
+          "budgetDifference": 1.1102230246251565e-15
+        }
+      },
+      "referenceFinal": {
+        "norm": 0.11414157994180084,
+        "detected": 0.12003580850304524,
+        "escaped": 0.7658226115551905,
+        "total": 1.0000000000000366,
+        "profileY": [
+          0.00016933110532843656,
+          0.0011508661275521242,
+          0.0030791083816382285,
+          0.003838706195683493,
+          0.0025804668089869434,
+          0.0014133242536753638,
+          0.0010059764808595284,
+          0.0006413431930506353,
+          0.0005549318157810765,
+          0.001314934585926332,
+          0.0027717222937232206,
+          0.004597857235254861,
+          0.00659113544751728,
+          0.008637757873482386,
+          0.010336590796082339,
+          0.01133385165698028,
+          0.01133385165698028,
+          0.010336590796082339,
+          0.008637757873482386,
+          0.00659113544751728,
+          0.004597857235254861,
+          0.0027717222937232206,
+          0.001314934585926332,
+          0.0005549318157810765,
+          0.0006413431930506353,
+          0.0010059764808595284,
+          0.0014133242536753638,
+          0.0025804668089869434,
+          0.003838706195683493,
+          0.0030791083816382285,
+          0.0011508661275521242,
+          0.00016933110532843656
+        ]
+      }
+    },
+    {
+      "id": "phase_tilt_z",
+      "label": "Phase gradient +0.14 in z",
+      "config": {
+        "n": 32,
+        "mode": "complex",
+        "experiment": "double",
+        "wavelength": 12,
+        "separation": 14,
+        "slitWidth": 4,
+        "slitHeight": 20,
+        "potentialHeight": 1.2,
+        "barrierWidth": 2,
+        "sourceOffsetZ": 0,
+        "phaseTiltZ": 0.14,
+        "absorbers": true
+      },
+      "seed": null,
+      "customPotential": null,
+      "steps": 150,
+      "dt": 0.48,
+      "finalTime": 72,
+      "initialMirrorError": 1.3993286724965233,
+      "capability": {
+        "strictSector": {
+          "accepted": false,
+          "reason": "sector-a cannot encode this state: the omitted real sector is nonzero. Use two-field or an explicit projection."
+        },
+        "strictMirrorEncoding": {
+          "accepted": false,
+          "reason": "mirror-even cannot encode this state: complex amplitudes are not Rz-even."
+        },
+        "sectorEvolution": {
+          "accepted": true
+        },
+        "mirrorEvolution": {
+          "accepted": false,
+          "reason": "mirror-even cannot encode this state: complex amplitudes are not Rz-even."
+        }
+      },
+      "projection": {
+        "retainedNorm": 0.4999999999999977,
+        "discardedNorm": 0.49999999999999795,
+        "inputNorm": 0.9999999999999957
+      },
+      "storage": {
+        "twoField": {
+          "kind": "two-field",
+          "voxelCount": 32768,
+          "amplitudeArrays": 2,
+          "amplitudeScalars": 65536,
+          "amplitudeBytes": 524288,
+          "lossBytes": 524288,
+          "totalArrayBytes": 1048576,
+          "complexAmplitudeBytes": 524288,
+          "referenceInterleavedBytes": 1048576
+        },
+        "sectorProjection": {
+          "kind": "sector-a",
+          "voxelCount": 32768,
+          "amplitudeArrays": 1,
+          "amplitudeScalars": 32768,
+          "amplitudeBytes": 262144,
+          "lossBytes": 524288,
+          "totalArrayBytes": 786432,
+          "complexAmplitudeBytes": 524288,
+          "referenceInterleavedBytes": 1048576
+        },
+        "mirrorEven": null,
+        "referenceStateBytes": 1048576,
+        "decodedScratchBytes": 1048576,
+        "commonGeometryBytes": 819200
+      },
+      "initial": {
+        "twoField": {
+          "stateRelativeL2": 0,
+          "stateRelativeL2PhaseAligned": 0,
+          "density": {
+            "referenceMass": 0.9999999999999902,
+            "candidateMass": 0.9999999999999902,
+            "absoluteL1": 0,
+            "conditionalTV": 0
+          },
+          "screen": {
+            "referenceMass": 0,
+            "candidateMass": 0,
+            "absoluteL1": 0,
+            "conditionalTV": null
+          },
+          "profileY": {
+            "referenceMass": 0,
+            "candidateMass": 0,
+            "absoluteL1": 0,
+            "conditionalTV": null
+          },
+          "referenceBudget": {
+            "norm": 0.9999999999999902,
+            "detected": 0,
+            "escaped": 0,
+            "total": 0.9999999999999902
+          },
+          "candidateBudget": {
+            "norm": 0.9999999999999902,
+            "detected": 0,
+            "escaped": 0,
+            "total": 0.9999999999999902
+          },
+          "budgetDifference": 0
+        },
+        "sectorProjection": {
+          "stateRelativeL2": 0.7071067811865496,
+          "stateRelativeL2PhaseAligned": 0.7071067811865496,
+          "density": {
+            "referenceMass": 0.9999999999999902,
+            "candidateMass": 0.4999999999999977,
+            "absoluteL1": 0.4999999999999979,
+            "conditionalTV": 0.31874538144618647
+          },
+          "screen": {
+            "referenceMass": 0,
+            "candidateMass": 0,
+            "absoluteL1": 0,
+            "conditionalTV": null
+          },
+          "profileY": {
+            "referenceMass": 0,
+            "candidateMass": 0,
+            "absoluteL1": 0,
+            "conditionalTV": null
+          },
+          "referenceBudget": {
+            "norm": 0.9999999999999902,
+            "detected": 0,
+            "escaped": 0,
+            "total": 0.9999999999999902
+          },
+          "candidateBudget": {
+            "norm": 0.4999999999999977,
+            "detected": 0,
+            "escaped": 0,
+            "total": 0.4999999999999977
+          },
+          "budgetDifference": -0.4999999999999925
+        },
+        "forcedMirrorAudit": {
+          "stateRelativeL2": 0.9894747934310573,
+          "stateRelativeL2PhaseAligned": 0.9894747934310573,
+          "density": {
+            "referenceMass": 0.9999999999999902,
+            "candidateMass": 0.9999999999999937,
+            "absoluteL1": 0.37071123327808625,
+            "conditionalTV": 0.1853556166390441
+          },
+          "screen": {
+            "referenceMass": 0,
+            "candidateMass": 0,
+            "absoluteL1": 0,
+            "conditionalTV": null
+          },
+          "profileY": {
+            "referenceMass": 0,
+            "candidateMass": 0,
+            "absoluteL1": 0,
+            "conditionalTV": null
+          },
+          "referenceBudget": {
+            "norm": 0.9999999999999902,
+            "detected": 0,
+            "escaped": 0,
+            "total": 0.9999999999999902
+          },
+          "candidateBudget": {
+            "norm": 0.9999999999999937,
+            "detected": 0,
+            "escaped": 0,
+            "total": 0.9999999999999937
+          },
+          "budgetDifference": 3.4416913763379853e-15
+        }
+      },
+      "final": {
+        "twoField": {
+          "stateRelativeL2": 0,
+          "stateRelativeL2PhaseAligned": 0,
+          "density": {
+            "referenceMass": 0.10377596933343458,
+            "candidateMass": 0.10377596933343458,
+            "absoluteL1": 0,
+            "conditionalTV": 0
+          },
+          "screen": {
+            "referenceMass": 0.14115697469581787,
+            "candidateMass": 0.14115697469581787,
+            "absoluteL1": 1.441708309741943e-17,
+            "conditionalTV": 5.371650017426278e-17
+          },
+          "profileY": {
+            "referenceMass": 0.1411569746958179,
+            "candidateMass": 0.14115697469581792,
+            "absoluteL1": 1.9353008778866254e-17,
+            "conditionalTV": 6.505213034913027e-17
+          },
+          "referenceBudget": {
+            "norm": 0.10377596933343458,
+            "detected": 0.14115697469581776,
+            "escaped": 0.755067055970785,
+            "total": 1.0000000000000373
+          },
+          "candidateBudget": {
+            "norm": 0.10377596933343458,
+            "detected": 0.14115697469581776,
+            "escaped": 0.755067055970785,
+            "total": 1.0000000000000373
+          },
+          "budgetDifference": 0
+        },
+        "sectorProjection": {
+          "stateRelativeL2": 0.7071067811865486,
+          "stateRelativeL2PhaseAligned": 0.7071067811865486,
+          "density": {
+            "referenceMass": 0.10377596933343458,
+            "candidateMass": 0.05188798466671735,
+            "absoluteL1": 0.05188798466671745,
+            "conditionalTV": 0.3235409792987385
+          },
+          "screen": {
+            "referenceMass": 0.14115697469581787,
+            "candidateMass": 0.07057848734790904,
+            "absoluteL1": 0.07057848734790903,
+            "conditionalTV": 0.0003042199814136177
+          },
+          "profileY": {
+            "referenceMass": 0.1411569746958179,
+            "candidateMass": 0.07057848734790899,
+            "absoluteL1": 0.07057848734790896,
+            "conditionalTV": 0.0000011267185041562936
+          },
+          "referenceBudget": {
+            "norm": 0.10377596933343458,
+            "detected": 0.14115697469581776,
+            "escaped": 0.755067055970785,
+            "total": 1.0000000000000373
+          },
+          "candidateBudget": {
+            "norm": 0.05188798466671735,
+            "detected": 0.07057848734790888,
+            "escaped": 0.3775335279853945,
+            "total": 0.5000000000000208
+          },
+          "budgetDifference": -0.5000000000000165
+        },
+        "forcedMirrorAudit": {
+          "stateRelativeL2": 0.9688092414920791,
+          "stateRelativeL2PhaseAligned": 0.9688092414920791,
+          "density": {
+            "referenceMass": 0.10377596933343458,
+            "candidateMass": 0.10377596933343422,
+            "absoluteL1": 0.08663038695309146,
+            "conditionalTV": 0.4173913648291042
+          },
+          "screen": {
+            "referenceMass": 0.14115697469581787,
+            "candidateMass": 0.14115697469581792,
+            "absoluteL1": 0.10434285712398517,
+            "conditionalTV": 0.3695986590419495
+          },
+          "profileY": {
+            "referenceMass": 0.1411569746958179,
+            "candidateMass": 0.14115697469581795,
+            "absoluteL1": 3.1808835076761245e-7,
+            "conditionalTV": 0.000001126718504172882
+          },
+          "referenceBudget": {
+            "norm": 0.10377596933343458,
+            "detected": 0.14115697469581776,
+            "escaped": 0.755067055970785,
+            "total": 1.0000000000000373
+          },
+          "candidateBudget": {
+            "norm": 0.10377596933343422,
+            "detected": 0.14115697469581792,
+            "escaped": 0.7550670559707852,
+            "total": 1.0000000000000373
+          },
+          "budgetDifference": 0
+        }
+      },
+      "referenceFinal": {
+        "norm": 0.10377596933343458,
+        "detected": 0.14115697469581776,
+        "escaped": 0.755067055970785,
+        "total": 1.0000000000000373,
+        "profileY": [
+          0.00020504064092786452,
+          0.0013949431779479548,
+          0.003733074921716125,
+          0.004646032539274574,
+          0.0031153537039448464,
+          0.0017094685407965605,
+          0.0012163191294103399,
+          0.0007580175884474749,
+          0.0006256922432628059,
+          0.0014936116717203837,
+          0.003180138735946332,
+          0.005313525165268735,
+          0.007669034597113091,
+          0.01010097768642299,
+          0.012118151443673649,
+          0.013299105562035252,
+          0.013299105562035252,
+          0.012118151443673649,
+          0.01010097768642299,
+          0.007669034597113091,
+          0.005313525165268735,
+          0.003180138735946332,
+          0.0014936116717203837,
+          0.0006256922432628059,
+          0.0007580175884474749,
+          0.0012163191294103399,
+          0.0017094685407965605,
+          0.0031153537039448464,
+          0.004646032539274574,
+          0.003733074921716125,
+          0.0013949431779479548,
+          0.00020504064092786452
+        ]
+      }
+    },
+    {
+      "id": "seeded_asymmetric",
+      "label": "Seeded asymmetric complex packet",
+      "config": {
+        "n": 32,
+        "mode": "complex",
+        "experiment": "double",
+        "wavelength": 12,
+        "separation": 14,
+        "slitWidth": 4,
+        "slitHeight": 20,
+        "potentialHeight": 1.2,
+        "barrierWidth": 2,
+        "sourceOffsetZ": 5,
+        "phaseTiltZ": 0,
+        "absorbers": true
+      },
+      "seed": 1592594996,
+      "customPotential": null,
+      "steps": 150,
+      "dt": 0.48,
+      "finalTime": 72,
+      "initialMirrorError": 1.4025882041491722,
+      "capability": {
+        "strictSector": {
+          "accepted": false,
+          "reason": "sector-a cannot encode this state: the omitted real sector is nonzero. Use two-field or an explicit projection."
+        },
+        "strictMirrorEncoding": {
+          "accepted": false,
+          "reason": "mirror-even cannot encode this state: complex amplitudes are not Rz-even."
+        },
+        "sectorEvolution": {
+          "accepted": true
+        },
+        "mirrorEvolution": {
+          "accepted": false,
+          "reason": "mirror-even cannot encode this state: complex amplitudes are not Rz-even."
+        }
+      },
+      "projection": {
+        "retainedNorm": 0.5027874062716694,
+        "discardedNorm": 0.497212593728337,
+        "inputNorm": 1.0000000000000064
+      },
+      "storage": {
+        "twoField": {
+          "kind": "two-field",
+          "voxelCount": 32768,
+          "amplitudeArrays": 2,
+          "amplitudeScalars": 65536,
+          "amplitudeBytes": 524288,
+          "lossBytes": 524288,
+          "totalArrayBytes": 1048576,
+          "complexAmplitudeBytes": 524288,
+          "referenceInterleavedBytes": 1048576
+        },
+        "sectorProjection": {
+          "kind": "sector-a",
+          "voxelCount": 32768,
+          "amplitudeArrays": 1,
+          "amplitudeScalars": 32768,
+          "amplitudeBytes": 262144,
+          "lossBytes": 524288,
+          "totalArrayBytes": 786432,
+          "complexAmplitudeBytes": 524288,
+          "referenceInterleavedBytes": 1048576
+        },
+        "mirrorEven": null,
+        "referenceStateBytes": 1048576,
+        "decodedScratchBytes": 1048576,
+        "commonGeometryBytes": 819200
+      },
+      "initial": {
+        "twoField": {
+          "stateRelativeL2": 0,
+          "stateRelativeL2PhaseAligned": 0,
+          "density": {
+            "referenceMass": 1.000000000000007,
+            "candidateMass": 1.000000000000007,
+            "absoluteL1": 0,
+            "conditionalTV": 0
+          },
+          "screen": {
+            "referenceMass": 0,
+            "candidateMass": 0,
+            "absoluteL1": 0,
+            "conditionalTV": null
+          },
+          "profileY": {
+            "referenceMass": 0,
+            "candidateMass": 0,
+            "absoluteL1": 0,
+            "conditionalTV": null
+          },
+          "referenceBudget": {
+            "norm": 1.000000000000007,
+            "detected": 0,
+            "escaped": 0,
+            "total": 1.000000000000007
+          },
+          "candidateBudget": {
+            "norm": 1.000000000000007,
+            "detected": 0,
+            "escaped": 0,
+            "total": 1.000000000000007
+          },
+          "budgetDifference": 0
+        },
+        "sectorProjection": {
+          "stateRelativeL2": 0.70513303264585,
+          "stateRelativeL2PhaseAligned": 0.7050996564890148,
+          "density": {
+            "referenceMass": 1.000000000000007,
+            "candidateMass": 0.5027874062716694,
+            "absoluteL1": 0.497212593728337,
+            "conditionalTV": 0.24112561727982226
+          },
+          "screen": {
+            "referenceMass": 0,
+            "candidateMass": 0,
+            "absoluteL1": 0,
+            "conditionalTV": null
+          },
+          "profileY": {
+            "referenceMass": 0,
+            "candidateMass": 0,
+            "absoluteL1": 0,
+            "conditionalTV": null
+          },
+          "referenceBudget": {
+            "norm": 1.000000000000007,
+            "detected": 0,
+            "escaped": 0,
+            "total": 1.000000000000007
+          },
+          "candidateBudget": {
+            "norm": 0.5027874062716694,
+            "detected": 0,
+            "escaped": 0,
+            "total": 0.5027874062716694
+          },
+          "budgetDifference": -0.4972125937283377
+        },
+        "forcedMirrorAudit": {
+          "stateRelativeL2": 0.9917796303661393,
+          "stateRelativeL2PhaseAligned": 0.9917562811148853,
+          "density": {
+            "referenceMass": 1.000000000000007,
+            "candidateMass": 1.005574812543342,
+            "absoluteL1": 0.6149090945905968,
+            "conditionalTV": 0.30686778306403234
+          },
+          "screen": {
+            "referenceMass": 0,
+            "candidateMass": 0,
+            "absoluteL1": 0,
+            "conditionalTV": null
+          },
+          "profileY": {
+            "referenceMass": 0,
+            "candidateMass": 0,
+            "absoluteL1": 0,
+            "conditionalTV": null
+          },
+          "referenceBudget": {
+            "norm": 1.000000000000007,
+            "detected": 0,
+            "escaped": 0,
+            "total": 1.000000000000007
+          },
+          "candidateBudget": {
+            "norm": 1.005574812543342,
+            "detected": 0,
+            "escaped": 0,
+            "total": 1.005574812543342
+          },
+          "budgetDifference": 0.005574812543334806
+        }
+      },
+      "final": {
+        "twoField": {
+          "stateRelativeL2": 0,
+          "stateRelativeL2PhaseAligned": 0,
+          "density": {
+            "referenceMass": 0.03134550841644861,
+            "candidateMass": 0.03134550841644861,
+            "absoluteL1": 0,
+            "conditionalTV": 0
+          },
+          "screen": {
+            "referenceMass": 0.016392818987916676,
+            "candidateMass": 0.016392818987916676,
+            "absoluteL1": 2.1306054996997857e-18,
+            "conditionalTV": 6.520120814784702e-17
+          },
+          "profileY": {
+            "referenceMass": 0.016392818987916655,
+            "candidateMass": 0.016392818987916655,
+            "absoluteL1": 1.9583401740519424e-18,
+            "conditionalTV": 5.919743861770854e-17
+          },
+          "referenceBudget": {
+            "norm": 0.03134550841644861,
+            "detected": 0.01639281898791662,
+            "escaped": 0.9522616725956686,
+            "total": 1.0000000000000338
+          },
+          "candidateBudget": {
+            "norm": 0.03134550841644861,
+            "detected": 0.016392818987916617,
+            "escaped": 0.9522616725956684,
+            "total": 1.0000000000000338
+          },
+          "budgetDifference": 0
+        },
+        "sectorProjection": {
+          "stateRelativeL2": 0.7034574966650303,
+          "stateRelativeL2PhaseAligned": 0.7026831659182918,
+          "density": {
+            "referenceMass": 0.03134550841644861,
+            "candidateMass": 0.01583410679216544,
+            "absoluteL1": 0.015511401624283095,
+            "conditionalTV": 0.30481322129657273
+          },
+          "screen": {
+            "referenceMass": 0.016392818987916676,
+            "candidateMass": 0.007965250005643708,
+            "absoluteL1": 0.008427568982272949,
+            "conditionalTV": 0.12016771974920391
+          },
+          "profileY": {
+            "referenceMass": 0.016392818987916655,
+            "candidateMass": 0.007965250005643703,
+            "absoluteL1": 0.00842756898227295,
+            "conditionalTV": 0.02693860057889342
+          },
+          "referenceBudget": {
+            "norm": 0.03134550841644861,
+            "detected": 0.01639281898791662,
+            "escaped": 0.9522616725956686,
+            "total": 1.0000000000000338
+          },
+          "candidateBudget": {
+            "norm": 0.01583410679216544,
+            "detected": 0.007965250005643708,
+            "escaped": 0.4789880494738759,
+            "total": 0.5027874062716851
+          },
+          "budgetDifference": -0.4972125937283487
+        },
+        "forcedMirrorAudit": {
+          "stateRelativeL2": 0.9474939559350468,
+          "stateRelativeL2PhaseAligned": 0.9469719949272162,
+          "density": {
+            "referenceMass": 0.03134550841644861,
+            "candidateMass": 0.0316682135843308,
+            "absoluteL1": 0.01964495820519218,
+            "conditionalTV": 0.3120069239705053
+          },
+          "screen": {
+            "referenceMass": 0.016392818987916676,
+            "candidateMass": 0.015930500011287405,
+            "absoluteL1": 0.00405724198883361,
+            "conditionalTV": 0.12482061476862885
+          },
+          "profileY": {
+            "referenceMass": 0.016392818987916655,
+            "candidateMass": 0.0159305000112874,
+            "absoluteL1": 0.0008767741852047854,
+            "conditionalTV": 0.026938600578893412
+          },
+          "referenceBudget": {
+            "norm": 0.03134550841644861,
+            "detected": 0.01639281898791662,
+            "escaped": 0.9522616725956686,
+            "total": 1.0000000000000338
+          },
+          "candidateBudget": {
+            "norm": 0.0316682135843308,
+            "detected": 0.015930500011287377,
+            "escaped": 0.9579760989477462,
+            "total": 1.0055748125433643
+          },
+          "budgetDifference": 0.005574812543330587
+        }
+      },
+      "referenceFinal": {
+        "norm": 0.03134550841644861,
+        "detected": 0.01639281898791662,
+        "escaped": 0.9522616725956686,
+        "total": 1.0000000000000338,
+        "profileY": [
+          0.000057517654846032846,
+          0.000338118658238768,
+          0.0008180347276798526,
+          0.0009146055636269973,
+          0.0007526754105679297,
+          0.0006344305116510048,
+          0.00061482982817916,
+          0.0005952133718608683,
+          0.0005951241662446767,
+          0.0005836977443592643,
+          0.0005869181225393211,
+          0.0006018906058127207,
+          0.0006078230291482298,
+          0.0006052611172782606,
+          0.0006038458917214395,
+          0.0005873945710960014,
+          0.0005674008573578348,
+          0.0005350261622414156,
+          0.0005071739122845628,
+          0.00047761872007131846,
+          0.00044782090276227697,
+          0.0004268184239917286,
+          0.00042056308488541537,
+          0.0004189556031872514,
+          0.0004213165186833283,
+          0.00041768032668067695,
+          0.0004371315529409443,
+          0.0004946704652884559,
+          0.0005844105862015613,
+          0.0004965627879512097,
+          0.000207255202505856,
+          0.0000350329060322884
+        ]
+      }
+    },
+    {
+      "id": "hidden_sector_b",
+      "label": "State entirely in omitted sector b",
+      "config": {
+        "n": 32,
+        "mode": "complex",
+        "experiment": "free",
+        "wavelength": 12,
+        "separation": 14,
+        "slitWidth": 4,
+        "slitHeight": 20,
+        "potentialHeight": 1.2,
+        "barrierWidth": 2,
+        "sourceOffsetZ": 0,
+        "phaseTiltZ": 0,
+        "absorbers": true
+      },
+      "seed": 195911405,
+      "customPotential": null,
+      "steps": 150,
+      "dt": 0.48,
+      "finalTime": 72,
+      "initialMirrorError": 1.4142135623730947,
+      "capability": {
+        "strictSector": {
+          "accepted": false,
+          "reason": "sector-a cannot encode this state: the omitted real sector is nonzero. Use two-field or an explicit projection."
+        },
+        "strictMirrorEncoding": {
+          "accepted": false,
+          "reason": "mirror-even cannot encode this state: complex amplitudes are not Rz-even."
+        },
+        "sectorEvolution": {
+          "accepted": true
+        },
+        "mirrorEvolution": {
+          "accepted": false,
+          "reason": "mirror-even cannot encode this state: complex amplitudes are not Rz-even."
+        }
+      },
+      "projection": {
+        "retainedNorm": 0,
+        "discardedNorm": 0.9999999999999952,
+        "inputNorm": 0.9999999999999952
+      },
+      "storage": {
+        "twoField": {
+          "kind": "two-field",
+          "voxelCount": 32768,
+          "amplitudeArrays": 2,
+          "amplitudeScalars": 65536,
+          "amplitudeBytes": 524288,
+          "lossBytes": 524288,
+          "totalArrayBytes": 1048576,
+          "complexAmplitudeBytes": 524288,
+          "referenceInterleavedBytes": 1048576
+        },
+        "sectorProjection": {
+          "kind": "sector-a",
+          "voxelCount": 32768,
+          "amplitudeArrays": 1,
+          "amplitudeScalars": 32768,
+          "amplitudeBytes": 262144,
+          "lossBytes": 524288,
+          "totalArrayBytes": 786432,
+          "complexAmplitudeBytes": 524288,
+          "referenceInterleavedBytes": 1048576
+        },
+        "mirrorEven": null,
+        "referenceStateBytes": 1048576,
+        "decodedScratchBytes": 1048576,
+        "commonGeometryBytes": 819200
+      },
+      "initial": {
+        "twoField": {
+          "stateRelativeL2": 0,
+          "stateRelativeL2PhaseAligned": 0,
+          "density": {
+            "referenceMass": 0.9999999999999952,
+            "candidateMass": 0.9999999999999952,
+            "absoluteL1": 0,
+            "conditionalTV": 0
+          },
+          "screen": {
+            "referenceMass": 0,
+            "candidateMass": 0,
+            "absoluteL1": 0,
+            "conditionalTV": null
+          },
+          "profileY": {
+            "referenceMass": 0,
+            "candidateMass": 0,
+            "absoluteL1": 0,
+            "conditionalTV": null
+          },
+          "referenceBudget": {
+            "norm": 0.9999999999999952,
+            "detected": 0,
+            "escaped": 0,
+            "total": 0.9999999999999952
+          },
+          "candidateBudget": {
+            "norm": 0.9999999999999952,
+            "detected": 0,
+            "escaped": 0,
+            "total": 0.9999999999999952
+          },
+          "budgetDifference": 0
+        },
+        "sectorProjection": {
+          "stateRelativeL2": 1,
+          "stateRelativeL2PhaseAligned": 1,
+          "density": {
+            "referenceMass": 0.9999999999999952,
+            "candidateMass": 0,
+            "absoluteL1": 0.9999999999999952,
+            "conditionalTV": null
+          },
+          "screen": {
+            "referenceMass": 0,
+            "candidateMass": 0,
+            "absoluteL1": 0,
+            "conditionalTV": null
+          },
+          "profileY": {
+            "referenceMass": 0,
+            "candidateMass": 0,
+            "absoluteL1": 0,
+            "conditionalTV": null
+          },
+          "referenceBudget": {
+            "norm": 0.9999999999999952,
+            "detected": 0,
+            "escaped": 0,
+            "total": 0.9999999999999952
+          },
+          "candidateBudget": {
+            "norm": 0,
+            "detected": 0,
+            "escaped": 0,
+            "total": 0
+          },
+          "budgetDifference": -0.9999999999999952
+        },
+        "forcedMirrorAudit": {
+          "stateRelativeL2": 1,
+          "stateRelativeL2PhaseAligned": 1,
+          "density": {
+            "referenceMass": 0.9999999999999952,
+            "candidateMass": 0,
+            "absoluteL1": 0.9999999999999952,
+            "conditionalTV": null
+          },
+          "screen": {
+            "referenceMass": 0,
+            "candidateMass": 0,
+            "absoluteL1": 0,
+            "conditionalTV": null
+          },
+          "profileY": {
+            "referenceMass": 0,
+            "candidateMass": 0,
+            "absoluteL1": 0,
+            "conditionalTV": null
+          },
+          "referenceBudget": {
+            "norm": 0.9999999999999952,
+            "detected": 0,
+            "escaped": 0,
+            "total": 0.9999999999999952
+          },
+          "candidateBudget": {
+            "norm": 0,
+            "detected": 0,
+            "escaped": 0,
+            "total": 0
+          },
+          "budgetDifference": -0.9999999999999952
+        }
+      },
+      "final": {
+        "twoField": {
+          "stateRelativeL2": 0,
+          "stateRelativeL2PhaseAligned": 0,
+          "density": {
+            "referenceMass": 0.026413145625292046,
+            "candidateMass": 0.026413145625292046,
+            "absoluteL1": 0,
+            "conditionalTV": 0
+          },
+          "screen": {
+            "referenceMass": 0.05607034803960277,
+            "candidateMass": 0.05607034803960277,
+            "absoluteL1": 0,
+            "conditionalTV": 0
+          },
+          "profileY": {
+            "referenceMass": 0.05607034803960274,
+            "candidateMass": 0.05607034803960274,
+            "absoluteL1": 0,
+            "conditionalTV": 0
+          },
+          "referenceBudget": {
+            "norm": 0.026413145625292046,
+            "detected": 0.05607034803960279,
+            "escaped": 0.9175165063351362,
+            "total": 1.000000000000031
+          },
+          "candidateBudget": {
+            "norm": 0.026413145625292046,
+            "detected": 0.05607034803960279,
+            "escaped": 0.9175165063351362,
+            "total": 1.000000000000031
+          },
+          "budgetDifference": 0
+        },
+        "sectorProjection": {
+          "stateRelativeL2": 1,
+          "stateRelativeL2PhaseAligned": 1,
+          "density": {
+            "referenceMass": 0.026413145625292046,
+            "candidateMass": 0,
+            "absoluteL1": 0.026413145625292046,
+            "conditionalTV": null
+          },
+          "screen": {
+            "referenceMass": 0.05607034803960277,
+            "candidateMass": 0,
+            "absoluteL1": 0.05607034803960277,
+            "conditionalTV": null
+          },
+          "profileY": {
+            "referenceMass": 0.05607034803960274,
+            "candidateMass": 0,
+            "absoluteL1": 0.05607034803960274,
+            "conditionalTV": null
+          },
+          "referenceBudget": {
+            "norm": 0.026413145625292046,
+            "detected": 0.05607034803960279,
+            "escaped": 0.9175165063351362,
+            "total": 1.000000000000031
+          },
+          "candidateBudget": {
+            "norm": 0,
+            "detected": 0,
+            "escaped": 0,
+            "total": 0
+          },
+          "budgetDifference": -1.000000000000031
+        },
+        "forcedMirrorAudit": {
+          "stateRelativeL2": 1,
+          "stateRelativeL2PhaseAligned": 1,
+          "density": {
+            "referenceMass": 0.026413145625292046,
+            "candidateMass": 0,
+            "absoluteL1": 0.026413145625292046,
+            "conditionalTV": null
+          },
+          "screen": {
+            "referenceMass": 0.05607034803960277,
+            "candidateMass": 0,
+            "absoluteL1": 0.05607034803960277,
+            "conditionalTV": null
+          },
+          "profileY": {
+            "referenceMass": 0.05607034803960274,
+            "candidateMass": 0,
+            "absoluteL1": 0.05607034803960274,
+            "conditionalTV": null
+          },
+          "referenceBudget": {
+            "norm": 0.026413145625292046,
+            "detected": 0.05607034803960279,
+            "escaped": 0.9175165063351362,
+            "total": 1.000000000000031
+          },
+          "candidateBudget": {
+            "norm": 0,
+            "detected": 0,
+            "escaped": 0,
+            "total": 0
+          },
+          "budgetDifference": -1.000000000000031
+        }
+      },
+      "referenceFinal": {
+        "norm": 0.026413145625292046,
+        "detected": 0.05607034803960279,
+        "escaped": 0.9175165063351362,
+        "total": 1.000000000000031,
+        "profileY": [
+          0.00014927564996066283,
+          0.0008780502055556129,
+          0.002051316958677784,
+          0.0026372002386007786,
+          0.0025377833466197165,
+          0.002349551078812568,
+          0.0023037774555782742,
+          0.0022736694574521277,
+          0.0022949980127513286,
+          0.0022595018383337545,
+          0.002231583133178265,
+          0.002160846840537972,
+          0.0018594658728894116,
+          0.0015652204990933576,
+          0.001352577370381698,
+          0.0013620787519840493,
+          0.0014522799585161524,
+          0.0015501612233699354,
+          0.0017138103328252522,
+          0.0019475184763774176,
+          0.002133275893017423,
+          0.002270385529637055,
+          0.0022589941604836718,
+          0.002009995106400815,
+          0.0017462666382841159,
+          0.001509637725277565,
+          0.0014002131788348451,
+          0.0015337486221453137,
+          0.0018596920637284342,
+          0.0016046436438416829,
+          0.0006962148996514419,
+          0.00011661387680425216
+        ]
+      }
+    },
+    {
+      "id": "symmetric_potential",
+      "label": "Mirror-even finite scalar barrier",
+      "config": {
+        "n": 32,
+        "mode": "complex",
+        "experiment": "tunnel",
+        "wavelength": 12,
+        "separation": 14,
+        "slitWidth": 4,
+        "slitHeight": 20,
+        "potentialHeight": 1.2,
+        "barrierWidth": 4,
+        "sourceOffsetZ": 0,
+        "phaseTiltZ": 0,
+        "absorbers": true
+      },
+      "seed": null,
+      "customPotential": null,
+      "steps": 150,
+      "dt": 0.48,
+      "finalTime": 72,
+      "initialMirrorError": 0,
+      "capability": {
+        "strictSector": {
+          "accepted": false,
+          "reason": "sector-a cannot encode this state: the omitted real sector is nonzero. Use two-field or an explicit projection."
+        },
+        "strictMirrorEncoding": {
+          "accepted": true
+        },
+        "sectorEvolution": {
+          "accepted": false,
+          "reason": "sector-a cannot evolve a nonzero potential: V mixes a and b. Use two-field, or mirror-even when its additional symmetry holds."
+        },
+        "mirrorEvolution": {
+          "accepted": true
+        }
+      },
+      "projection": {
+        "retainedNorm": 0.499999999999999,
+        "discardedNorm": 0.49999999999999906,
+        "inputNorm": 0.999999999999998
+      },
+      "storage": {
+        "twoField": {
+          "kind": "two-field",
+          "voxelCount": 32768,
+          "amplitudeArrays": 2,
+          "amplitudeScalars": 65536,
+          "amplitudeBytes": 524288,
+          "lossBytes": 524288,
+          "totalArrayBytes": 1048576,
+          "complexAmplitudeBytes": 524288,
+          "referenceInterleavedBytes": 1048576
+        },
+        "sectorProjection": {
+          "kind": "sector-a",
+          "voxelCount": 32768,
+          "amplitudeArrays": 1,
+          "amplitudeScalars": 32768,
+          "amplitudeBytes": 262144,
+          "lossBytes": 524288,
+          "totalArrayBytes": 786432,
+          "complexAmplitudeBytes": 524288,
+          "referenceInterleavedBytes": 1048576
+        },
+        "mirrorEven": {
+          "kind": "mirror-even",
+          "voxelCount": 32768,
+          "amplitudeArrays": 1,
+          "amplitudeScalars": 32768,
+          "amplitudeBytes": 262144,
+          "lossBytes": 524288,
+          "totalArrayBytes": 786432,
+          "complexAmplitudeBytes": 524288,
+          "referenceInterleavedBytes": 1048576
+        },
+        "referenceStateBytes": 1048576,
+        "decodedScratchBytes": 1048576,
+        "commonGeometryBytes": 819200
+      },
+      "initial": {
+        "twoField": {
+          "stateRelativeL2": 0,
+          "stateRelativeL2PhaseAligned": 0,
+          "density": {
+            "referenceMass": 0.9999999999999902,
+            "candidateMass": 0.9999999999999902,
+            "absoluteL1": 0,
+            "conditionalTV": 0
+          },
+          "screen": {
+            "referenceMass": 0,
+            "candidateMass": 0,
+            "absoluteL1": 0,
+            "conditionalTV": null
+          },
+          "profileY": {
+            "referenceMass": 0,
+            "candidateMass": 0,
+            "absoluteL1": 0,
+            "conditionalTV": null
+          },
+          "referenceBudget": {
+            "norm": 0.9999999999999902,
+            "detected": 0,
+            "escaped": 0,
+            "total": 0.9999999999999902
+          },
+          "candidateBudget": {
+            "norm": 0.9999999999999902,
+            "detected": 0,
+            "escaped": 0,
+            "total": 0.9999999999999902
+          },
+          "budgetDifference": 0
+        },
+        "sectorProjection": {
+          "stateRelativeL2": 0.7071067811865503,
+          "stateRelativeL2PhaseAligned": 0.7071067811865503,
+          "density": {
+            "referenceMass": 0.9999999999999902,
+            "candidateMass": 0.499999999999999,
+            "absoluteL1": 0.49999999999999906,
+            "conditionalTV": 0.332138013224334
+          },
+          "screen": {
+            "referenceMass": 0,
+            "candidateMass": 0,
+            "absoluteL1": 0,
+            "conditionalTV": null
+          },
+          "profileY": {
+            "referenceMass": 0,
+            "candidateMass": 0,
+            "absoluteL1": 0,
+            "conditionalTV": null
+          },
+          "referenceBudget": {
+            "norm": 0.9999999999999902,
+            "detected": 0,
+            "escaped": 0,
+            "total": 0.9999999999999902
+          },
+          "candidateBudget": {
+            "norm": 0.499999999999999,
+            "detected": 0,
+            "escaped": 0,
+            "total": 0.499999999999999
+          },
+          "budgetDifference": -0.49999999999999123
+        },
+        "forcedMirrorAudit": {
+          "stateRelativeL2": 0,
+          "stateRelativeL2PhaseAligned": 0,
+          "density": {
+            "referenceMass": 0.9999999999999902,
+            "candidateMass": 0.9999999999999902,
+            "absoluteL1": 0,
+            "conditionalTV": 0
+          },
+          "screen": {
+            "referenceMass": 0,
+            "candidateMass": 0,
+            "absoluteL1": 0,
+            "conditionalTV": null
+          },
+          "profileY": {
+            "referenceMass": 0,
+            "candidateMass": 0,
+            "absoluteL1": 0,
+            "conditionalTV": null
+          },
+          "referenceBudget": {
+            "norm": 0.9999999999999902,
+            "detected": 0,
+            "escaped": 0,
+            "total": 0.9999999999999902
+          },
+          "candidateBudget": {
+            "norm": 0.9999999999999902,
+            "detected": 0,
+            "escaped": 0,
+            "total": 0.9999999999999902
+          },
+          "budgetDifference": 0
+        }
+      },
+      "final": {
+        "twoField": {
+          "stateRelativeL2": 0,
+          "stateRelativeL2PhaseAligned": 0,
+          "density": {
+            "referenceMass": 0.0926858121503931,
+            "candidateMass": 0.0926858121503931,
+            "absoluteL1": 0,
+            "conditionalTV": 0
+          },
+          "screen": {
+            "referenceMass": 0.003938688346999881,
+            "candidateMass": 0.003938688346999881,
+            "absoluteL1": 5.311494249588775e-19,
+            "conditionalTV": 6.755344552574212e-17
+          },
+          "profileY": {
+            "referenceMass": 0.003938688346999885,
+            "candidateMass": 0.003938688346999885,
+            "absoluteL1": 3.4220131069073734e-19,
+            "conditionalTV": 4.380176776841438e-17
+          },
+          "referenceBudget": {
+            "norm": 0.0926858121503931,
+            "detected": 0.003938688346999882,
+            "escaped": 0.903375499502639,
+            "total": 1.000000000000032
+          },
+          "candidateBudget": {
+            "norm": 0.0926858121503931,
+            "detected": 0.003938688346999881,
+            "escaped": 0.9033754995026391,
+            "total": 1.000000000000032
+          },
+          "budgetDifference": 0
+        },
+        "mirrorEven": {
+          "stateRelativeL2": 0,
+          "stateRelativeL2PhaseAligned": 0,
+          "density": {
+            "referenceMass": 0.0926858121503931,
+            "candidateMass": 0.0926858121503931,
+            "absoluteL1": 0,
+            "conditionalTV": 0
+          },
+          "screen": {
+            "referenceMass": 0.003938688346999881,
+            "candidateMass": 0.003938688346999881,
+            "absoluteL1": 5.311494249588775e-19,
+            "conditionalTV": 6.755344552574212e-17
+          },
+          "profileY": {
+            "referenceMass": 0.003938688346999885,
+            "candidateMass": 0.003938688346999885,
+            "absoluteL1": 3.4220131069073734e-19,
+            "conditionalTV": 4.380176776841438e-17
+          },
+          "referenceBudget": {
+            "norm": 0.0926858121503931,
+            "detected": 0.003938688346999882,
+            "escaped": 0.903375499502639,
+            "total": 1.000000000000032
+          },
+          "candidateBudget": {
+            "norm": 0.0926858121503931,
+            "detected": 0.003938688346999881,
+            "escaped": 0.9033754995026391,
+            "total": 1.000000000000032
+          },
+          "budgetDifference": 0
+        }
+      },
+      "referenceFinal": {
+        "norm": 0.0926858121503931,
+        "detected": 0.003938688346999882,
+        "escaped": 0.903375499502639,
+        "total": 1.000000000000032,
+        "profileY": [
+          1.3571078226522382e-7,
+          0.000001211230974743695,
+          0.00000510349079603426,
+          0.00001355987400557328,
+          0.000026954011887771742,
+          0.00004598605954554738,
+          0.00006984699793382341,
+          0.00009837564993731559,
+          0.00013015188954456814,
+          0.00016554103396149974,
+          0.00020080063053766071,
+          0.00023032558590098328,
+          0.00024672465158006245,
+          0.0002496206184368871,
+          0.00024482894744511135,
+          0.00024017779023009485,
+          0.00024017779023009485,
+          0.00024482894744511135,
+          0.0002496206184368871,
+          0.00024672465158006245,
+          0.00023032558590098328,
+          0.00020080063053766071,
+          0.00016554103396149974,
+          0.00013015188954456814,
+          0.00009837564993731559,
+          0.00006984699793382341,
+          0.00004598605954554738,
+          0.000026954011887771742,
+          0.00001355987400557328,
+          0.00000510349079603426,
+          0.000001211230974743695,
+          1.3571078226522382e-7
+        ]
+      }
+    },
+    {
+      "id": "asymmetric_potential",
+      "label": "z-asymmetric scalar barrier",
+      "config": {
+        "n": 32,
+        "mode": "complex",
+        "experiment": "tunnel",
+        "wavelength": 12,
+        "separation": 14,
+        "slitWidth": 4,
+        "slitHeight": 20,
+        "potentialHeight": 1.2,
+        "barrierWidth": 4,
+        "sourceOffsetZ": 0,
+        "phaseTiltZ": 0,
+        "absorbers": true
+      },
+      "seed": null,
+      "customPotential": "V(x,z)=slab(x)*[1+0.6*(z-32)/32]",
+      "steps": 150,
+      "dt": 0.48,
+      "finalTime": 72,
+      "initialMirrorError": 0,
+      "capability": {
+        "strictSector": {
+          "accepted": false,
+          "reason": "sector-a cannot encode this state: the omitted real sector is nonzero. Use two-field or an explicit projection."
+        },
+        "strictMirrorEncoding": {
+          "accepted": true
+        },
+        "sectorEvolution": {
+          "accepted": false,
+          "reason": "sector-a cannot evolve a nonzero potential: V mixes a and b. Use two-field, or mirror-even when its additional symmetry holds."
+        },
+        "mirrorEvolution": {
+          "accepted": false,
+          "reason": "mirror-even requires Rz-symmetric geometry: potential differs at a mirror pair."
+        }
+      },
+      "projection": {
+        "retainedNorm": 0.499999999999999,
+        "discardedNorm": 0.49999999999999906,
+        "inputNorm": 0.999999999999998
+      },
+      "storage": {
+        "twoField": {
+          "kind": "two-field",
+          "voxelCount": 32768,
+          "amplitudeArrays": 2,
+          "amplitudeScalars": 65536,
+          "amplitudeBytes": 524288,
+          "lossBytes": 524288,
+          "totalArrayBytes": 1048576,
+          "complexAmplitudeBytes": 524288,
+          "referenceInterleavedBytes": 1048576
+        },
+        "sectorProjection": {
+          "kind": "sector-a",
+          "voxelCount": 32768,
+          "amplitudeArrays": 1,
+          "amplitudeScalars": 32768,
+          "amplitudeBytes": 262144,
+          "lossBytes": 524288,
+          "totalArrayBytes": 786432,
+          "complexAmplitudeBytes": 524288,
+          "referenceInterleavedBytes": 1048576
+        },
+        "mirrorEven": {
+          "kind": "mirror-even",
+          "voxelCount": 32768,
+          "amplitudeArrays": 1,
+          "amplitudeScalars": 32768,
+          "amplitudeBytes": 262144,
+          "lossBytes": 524288,
+          "totalArrayBytes": 786432,
+          "complexAmplitudeBytes": 524288,
+          "referenceInterleavedBytes": 1048576
+        },
+        "referenceStateBytes": 1048576,
+        "decodedScratchBytes": 1048576,
+        "commonGeometryBytes": 819200
+      },
+      "initial": {
+        "twoField": {
+          "stateRelativeL2": 0,
+          "stateRelativeL2PhaseAligned": 0,
+          "density": {
+            "referenceMass": 0.9999999999999902,
+            "candidateMass": 0.9999999999999902,
+            "absoluteL1": 0,
+            "conditionalTV": 0
+          },
+          "screen": {
+            "referenceMass": 0,
+            "candidateMass": 0,
+            "absoluteL1": 0,
+            "conditionalTV": null
+          },
+          "profileY": {
+            "referenceMass": 0,
+            "candidateMass": 0,
+            "absoluteL1": 0,
+            "conditionalTV": null
+          },
+          "referenceBudget": {
+            "norm": 0.9999999999999902,
+            "detected": 0,
+            "escaped": 0,
+            "total": 0.9999999999999902
+          },
+          "candidateBudget": {
+            "norm": 0.9999999999999902,
+            "detected": 0,
+            "escaped": 0,
+            "total": 0.9999999999999902
+          },
+          "budgetDifference": 0
+        },
+        "sectorProjection": {
+          "stateRelativeL2": 0.7071067811865503,
+          "stateRelativeL2PhaseAligned": 0.7071067811865503,
+          "density": {
+            "referenceMass": 0.9999999999999902,
+            "candidateMass": 0.499999999999999,
+            "absoluteL1": 0.49999999999999906,
+            "conditionalTV": 0.332138013224334
+          },
+          "screen": {
+            "referenceMass": 0,
+            "candidateMass": 0,
+            "absoluteL1": 0,
+            "conditionalTV": null
+          },
+          "profileY": {
+            "referenceMass": 0,
+            "candidateMass": 0,
+            "absoluteL1": 0,
+            "conditionalTV": null
+          },
+          "referenceBudget": {
+            "norm": 0.9999999999999902,
+            "detected": 0,
+            "escaped": 0,
+            "total": 0.9999999999999902
+          },
+          "candidateBudget": {
+            "norm": 0.499999999999999,
+            "detected": 0,
+            "escaped": 0,
+            "total": 0.499999999999999
+          },
+          "budgetDifference": -0.49999999999999123
+        },
+        "forcedMirrorAudit": {
+          "stateRelativeL2": 0,
+          "stateRelativeL2PhaseAligned": 0,
+          "density": {
+            "referenceMass": 0.9999999999999902,
+            "candidateMass": 0.9999999999999902,
+            "absoluteL1": 0,
+            "conditionalTV": 0
+          },
+          "screen": {
+            "referenceMass": 0,
+            "candidateMass": 0,
+            "absoluteL1": 0,
+            "conditionalTV": null
+          },
+          "profileY": {
+            "referenceMass": 0,
+            "candidateMass": 0,
+            "absoluteL1": 0,
+            "conditionalTV": null
+          },
+          "referenceBudget": {
+            "norm": 0.9999999999999902,
+            "detected": 0,
+            "escaped": 0,
+            "total": 0.9999999999999902
+          },
+          "candidateBudget": {
+            "norm": 0.9999999999999902,
+            "detected": 0,
+            "escaped": 0,
+            "total": 0.9999999999999902
+          },
+          "budgetDifference": 0
+        }
+      },
+      "final": {
+        "twoField": {
+          "stateRelativeL2": 0,
+          "stateRelativeL2PhaseAligned": 0,
+          "density": {
+            "referenceMass": 0.09273572433551665,
+            "candidateMass": 0.09273572433551665,
+            "absoluteL1": 0,
+            "conditionalTV": 0
+          },
+          "screen": {
+            "referenceMass": 0.0052925001197440145,
+            "candidateMass": 0.0052925001197440145,
+            "absoluteL1": 7.501453859074376e-19,
+            "conditionalTV": 7.1038929467671e-17
+          },
+          "profileY": {
+            "referenceMass": 0.005292500119744018,
+            "candidateMass": 0.005292500119744017,
+            "absoluteL1": 6.522683089450147e-19,
+            "conditionalTV": 1.1151019344013413e-16
+          },
+          "referenceBudget": {
+            "norm": 0.09273572433551665,
+            "detected": 0.005292500119743973,
+            "escaped": 0.9019717755447723,
+            "total": 1.0000000000000329
+          },
+          "candidateBudget": {
+            "norm": 0.09273572433551665,
+            "detected": 0.005292500119743973,
+            "escaped": 0.9019717755447725,
+            "total": 1.000000000000033
+          },
+          "budgetDifference": 2.220446049250313e-16
+        }
+      },
+      "referenceFinal": {
+        "norm": 0.09273572433551665,
+        "detected": 0.005292500119743973,
+        "escaped": 0.9019717755447723,
+        "total": 1.0000000000000329,
+        "profileY": [
+          1.8232728574822848e-7,
+          0.000001627268947841251,
+          0.000006856190499041292,
+          0.000018217923809228214,
+          0.000036219746415551844,
+          0.00006180180206345713,
+          0.00009385534594275441,
+          0.00013214868964361805,
+          0.00017481625672608253,
+          0.00022241365659547837,
+          0.0002698945209428266,
+          0.0003096282473795161,
+          0.0003316250150077633,
+          0.00033542472394643147,
+          0.00032891198170109133,
+          0.00032262636296557834,
+          0.00032262636296557834,
+          0.00032891198170109133,
+          0.00033542472394643147,
+          0.0003316250150077633,
+          0.0003096282473795161,
+          0.0002698945209428266,
+          0.00022241365659547837,
+          0.00017481625672608253,
+          0.00013214868964361805,
+          0.00009385534594275441,
+          0.00006180180206345713,
+          0.000036219746415551844,
+          0.000018217923809228214,
+          0.000006856190499041292,
+          0.000001627268947841251,
+          1.8232728574822848e-7
+        ]
+      }
+    }
+  ]
+}

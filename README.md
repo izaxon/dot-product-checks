@@ -46,6 +46,33 @@ node tests/quantum3d-physics.mjs
 The [browser GPU check](https://izaxon.github.io/dot-product-checks/quantum3d-check.html)
 compares the actual shaders against the CPU reference on small grids.
 
+### How much state is actually needed?
+
+The [first bounded representation study](docs/representation-study.md) now compares a full complex
+wave with two packed real fields, one invariant real sector, and an exact one-field mirror-symmetry
+encoding. The general two-field change of coordinates preserves all information. The mirror encoding
+uses half the amplitude scalars only when its explicit symmetry checks pass; with both full detector
+and escape histories retained, its owned CPU state arrays are 25% smaller. The browser's GPU textures
+have not yet been repacked and no runtime improvement is claimed.
+
+The [live symmetry probes](https://izaxon.github.io/dot-product-checks/quantum3d.html?compare&probe=symmetric)
+can shift the source or tilt its phase. They compare the full detector surface, the height-integrated
+curve, total detection and, on request, all 3D density cells. A matching curve can hide large differences
+in the state. [Reproducible results](experiments/results/quantum3d-representation.md) include invalid
+symmetry assumptions as explicitly labelled audits; the strict encoders reject those cases.
+
+A separate [periodic viscous-shear experiment](experiments/viscous-shear.mjs) compares a known
+Navier–Stokes special solution with a conservative grid calculation. It preserves mean momentum
+while velocity variations decay, and distinguishes conversion of kinetic energy into heat from
+the quantum model's probability absorption. It is not a general fluid solver.
+
+```sh
+node tests/quantum3d-representation.mjs
+node tests/quantum3d-density.mjs
+node experiments/quantum3d-representation.mjs --n=32 --steps=150
+node experiments/viscous-shear.mjs
+```
+
 ## Run it
 
 ```
@@ -209,8 +236,9 @@ Conditions and caveats:
   same rows.
 - The Born rule is unchanged: the screen value is a white cell squared plus a neighbouring black cell
   squared.
-- Relatives of this are standard: Visscher's staggered-time algorithm keeps the real and imaginary
-  parts at alternate times, and splitting the Schrödinger equation into two real equations is common.
-  The trick rests on the sublattice symmetry of two-colourable lattices. Two quick searches did not turn
-  up this exact "real part on white, imaginary part on black, drop the rest" form, which again is not
-  evidence that it is new.
+- The real-on-one-colour, imaginary-on-the-other structure is established, not a new physics claim.
+  A more complete literature check found an explicit formulation in
+  [Pemberton-Ross, Kay and Schirmer (2010), Lemma 2](https://arxiv.org/pdf/1003.4290), and a special
+  case on even cycles in [Adamczak et al. (2007), Corollary 5](https://arxiv.org/pdf/0708.2096).
+  See the [representation study](docs/representation-study.md) for the exact symmetry conditions,
+  earlier work and the difference between changing coordinates and discarding information.

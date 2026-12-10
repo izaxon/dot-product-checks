@@ -319,6 +319,36 @@ export class QuantumSimulation {
     return this._lastDiagnostics;
   }
 
+  /** One-shot full-volume density comparison, conditional on surviving mass.
+   * Read one z tile at a time: only two n*n RGBA scratch arrays are allocated.
+   * This can stall the GPU, so the UI requests it explicitly while paused.
+   * It compares the physical densities of the two states as displayed, not a
+   * mirror reconstruction and not equality of their complex amplitudes.
+   */
+  compareDensity(other) {
+    if (this._disposed || other?._disposed) throw new Error('Cannot compare a disposed simulation.');
+    if (!other || this.gl !== other.gl || this.n !== other.n || Math.abs(this.t - other.t) > 1e-8) throw new Error('Density comparison needs the same context, grid and time.');
+    const first = this.readDiagnostics(), second = other.readDiagnostics();
+    if (Math.min(first.norm, second.norm) <= 1e-12) return { densityTV: null, t: this.t };
+    const gl = this.gl, n = this.n;
+    const a = new Float32Array(4 * n * n), b = new Float32Array(a.length);
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+    gl.pixelStorei(gl.PACK_ALIGNMENT, 1);
+    let tv = 0;
+    for (let z = 0; z < n; z++) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, this._stateFramebuffers[this._current]);
+      gl.readPixels((z % this.tiles) * n, Math.floor(z / this.tiles) * n, n, n, gl.RGBA, gl.FLOAT, a);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, other._stateFramebuffers[other._current]);
+      gl.readPixels((z % other.tiles) * n, Math.floor(z / other.tiles) * n, n, n, gl.RGBA, gl.FLOAT, b);
+      for (let i = 0; i < a.length; i += 4) {
+        const p = (a[i] ** 2 + a[i + 1] ** 2) / first.norm;
+        const q = (b[i] ** 2 + b[i + 1] ** 2) / second.norm;
+        tv += Math.abs(p - q) / 2;
+      }
+    }
+    return { densityTV: tv, t: this.t, remaining: [first.norm, second.norm] };
+  }
+
   _releaseFields() {
     const gl = this.gl;
     for (const framebuffer of this._framebuffers) gl.deleteFramebuffer(framebuffer);

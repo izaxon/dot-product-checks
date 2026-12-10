@@ -66,7 +66,7 @@
           </div>
         </fieldset>
         <p class="model-note" id="model-note">En komplex vågfunktion som också kan utvecklas i en potential.</p>
-        <label class="compare-toggle"><input id="compare" type="checkbox"><span>Jämför detektorprofilerna<small>Kör båda modellerna samtidigt</small></span></label>
+        <label class="compare-toggle"><input id="compare" type="checkbox"><span>Jämför modellerna<small>Kurva, detektoryta och registrerad andel</small></span></label>
 
         <div class="range-control"><label for="wavelength">Våglängd <output id="wavelength-value">8</output></label><input id="wavelength" type="range" min="6" max="14" step="0.5" value="8"></div>
         <div id="slit-settings">
@@ -80,6 +80,18 @@
           <div class="range-control"><label for="potentialHeight">Potentialhöjd <output id="potentialHeight-value">1,2</output></label><input id="potentialHeight" type="range" min="0.3" max="4" step="0.1" value="1.2"></div>
           <div class="range-control"><label for="barrierWidth">Barriärens tjocklek <output id="barrierWidth-value">2</output></label><input id="barrierWidth" type="range" min="1" max="6" step="0.5" value="2"></div>
         </div>
+        <details class="source-controls" id="source-controls">
+          <summary>Pröva förenklingens gräns</summary>
+          <p class="quiet">Flytta källan eller luta fasen för att bryta spegelsymmetrin i höjdled.</p>
+          <div class="probe-presets" role="group" aria-label="Försök med symmetri">
+            <button type="button" data-probe="symmetric">Symmetrisk</button>
+            <button type="button" data-probe="offset">Flyttad källa</button>
+            <button type="button" data-probe="tilt">Lutad fas</button>
+          </div>
+          <div class="range-control"><label for="sourceOffsetZ">Källans höjdförskjutning <output id="sourceOffsetZ-value">0</output></label><input id="sourceOffsetZ" type="range" min="-16" max="16" step="1" value="0"></div>
+          <div class="range-control"><label for="phaseTiltZ">Faslutning i höjdled <output id="phaseTiltZ-value">0,000</output></label><input id="phaseTiltZ" type="range" min="-0.5" max="0.5" step="0.025" value="0"></div>
+          <p class="quiet">Faslutningen anges i radianer per längdenhet. Försöksknapparna startar båda modellerna.</p>
+        </details>
         <div class="settings-bottom">
           <label class="stack-label" for="resolution">Upplösning
             <select id="resolution"><option value="48">48³ · lätt</option><option value="64" selected>64³ · standard</option><option value="96">96³ · fin</option><option value="128">128³ · stor</option></select>
@@ -92,10 +104,22 @@
 
     <section class="results" aria-labelledby="results-title">
       <div class="section-title"><div><div class="eyebrow">DÄR VÅGEN REGISTRERAS</div><h2 id="results-title">Mönstret på skärmen</h2></div><span class="live-label" id="detector-state">Väntar på vågen</span></div>
+      <div class="comparison-panel" id="comparison-panel" hidden>
+        <p id="symmetry-note">I den symmetriska uppställningen måste den summerade kurvan stämma, även om cellernas värden skiljer sig.</p>
+        <div class="comparison-values" aria-label="Skillnader mellan modellerna">
+          <div><span>Kurvans skillnad</span><strong id="profile-difference">—</strong><small>Alla y-celler, summerat över höjden</small></div>
+          <div><span>Detektorytans skillnad</span><strong id="screen-difference">—</strong><small>Alla y/z-celler, utan utjämning</small></div>
+          <div><span>Skillnad i registrerad andel</span><strong id="detection-difference">—</strong><small>Procentenheter av startvågen</small></div>
+          <div><span>Täthetens skillnad i 3D</span><strong id="density-difference">—</strong><small id="density-time">Mät ett ögonblick med knappen nedan</small></div>
+        </div>
+        <button type="button" id="measure-density">Pausa och mät tätheten i hela rummet</button>
+        <p class="quiet">Kurva och yta normaliseras med respektive registrerad sannolikhet. 3D-tätheten normaliseras med respektive kvarvarande sannolikhet. Skillnaderna är totalvariationsavstånd. Samma kurva eller täthet betyder inte samma fas eller vågfunktion.</p>
+      </div>
       <div class="detector-grid">
         <div class="heatmap-panel">
+          <label class="heatmap-select" id="heatmap-control" for="heatmap-mode" hidden>Visa på ytan <select id="heatmap-mode"><option value="primary">Komplex</option><option value="secondary">Schackbräde</option><option value="difference">Skillnaden</option></select></label>
           <canvas id="detector" width="256" height="256" aria-label="Ackumulerad detektionssannolikhet över detektorytan"></canvas>
-          <div class="figure-caption"><span>Detektoryta · y / z</span><span>mörkt <span class="gradient-key"></span> ljust</span></div>
+          <div class="figure-caption"><span id="heatmap-caption">Detektoryta · y / z</span><span id="heatmap-key">mörkt <span class="gradient-key"></span> ljust</span></div>
         </div>
         <div class="profile-panel">
           <div class="profile-heading"><h3>Fördelning längs skärmen</h3><span id="comparison-metric"></span></div>
@@ -113,13 +137,14 @@
     </section>
 
     <section class="explanation" aria-labelledby="how-title">
-      <div><div class="eyebrow">VAD ÄR DET VI SER?</div><h2 id="how-title">Samma rum. Två sätt att beskriva vågen.</h2><p>Det genomskinliga molnet visar var vågfunktionen har sin täthet. Det är hela tillståndet för en partikel. Detektorn samlar den sannolikhet som absorberas vid skärmen.</p></div>
+      <div><div class="eyebrow">VAD ÄR DET VI SER?</div><h2 id="how-title">Samma rum. Två sätt att beskriva vågen.</h2><p>Det genomskinliga molnet visar vågfunktionens sannolikhetstäthet för en partikel. Fas ingår också i tillståndet. Detektorn samlar den sannolikhet som absorberas vid skärmen.</p></div>
       <div class="explanation-columns">
         <article><span class="article-number">01</span><h3>Komplex vågfunktion</h3><p>Varje cell lagrar en realdel och en imaginärdel. De utvecklas med en diskret Schrödingerekvation. En ändlig potentialbarriär kan både reflektera och släppa igenom delar av vågpaketet.</p></article>
         <article><span class="article-number">02</span><h3>Schackbrädet</h3><p>Vita och svarta celler har var sitt slags tal. I 3D kopplas varje cell till sex grannar. Den kompakta modellen beskriver en särskild del av de komplexa tillstånden.</p></article>
-        <article><span class="article-number">03</span><h3>Jämför med omsorg</h3><p>Schackbrädet startar med en projektion av det komplexa vågpaketet. Därför kan profilerna skilja sig. Borns regel är en del av modellen; den härleds inte av rutnätet.</p></article>
+        <article><span class="article-number">03</span><h3>Pröva vad som bevaras</h3><p>Spegelbilden gör den summerade kurvan identisk i grundförsöket. Bryt symmetrin och jämför hela detektorytan för att se vad kurvan kan dölja. Borns regel ingår redan i modellen.</p></article>
       </div>
       <details class="method"><summary>Om noggrannhet och mätning</summary><p>Simuleringen använder dimensionslösa enheter och ett ändligt rutnät. Grannuppdateringarna bevarar normen, medan absorberande lager tar bort sannolikhet och bokför vart den går. Tidsutvecklingen är fortfarande en approximation: prova mindre tidssteg och finare rutnät innan du drar kvantitativa slutsatser. Detektorn är en uttrycklig absorptionsmodell, inte en universell modell för alla kvantmätningar. Vågpulsen har en spridning i energi.</p><p><a href="https://github.com/izaxon/dot-product-checks/blob/main/docs/quantum3d-notes.md">Ekvationer, begränsningar och verifiering →</a></p></details>
+      <details class="method"><summary>Hur lite information räcker? Och hur hänger detta ihop med flöden?</summary><p>Reproduktionen i repot jämför två reella talfält, ett projicerat fält och ett fält med spegelåtervinning. Två reella fält kan återge en allmän komplex våg. Ett fält räcker inom särskilda symmetrier; vi mäter både felen och arrayernas storlek.</p><p>Vågfunktionen har också en sannolikhetsström mellan cellerna. I kontinuerlig form leder täthet och fas till Madelungs flödesekvationer. Vanlig Navier–Stokes behöver ytterligare struktur för viskositet och allmän virvelrörelse.</p><p><a href="https://github.com/izaxon/dot-product-checks/blob/main/docs/representation-study.md">Representationer, resultat och kopplingen till flöden →</a></p></details>
     </section>
     <footer><span>En fortsättning på schackbrädets dubbelspalt.</span><a href="gpu.html">2D på grafikkortet ↗</a></footer>
   </main>

@@ -298,6 +298,8 @@ def main():
         {'n': 8, 'mode': 'compact', 'experiment': 'double', 'wavelength': 24, 'slitWidth': 10, 'slitHeight': 32, 'absorbers': False},
         {'n': 9, 'mode': 'compact', 'experiment': 'double', 'wavelength': 24, 'slitWidth': 10, 'slitHeight': 32, 'absorbers': True},
         {'n': 9, 'mode': 'complex', 'experiment': 'tunnel', 'wavelength': 24, 'barrierWidth': 10, 'potentialHeight': 1.2, 'absorbers': True},
+        {'n': 9, 'mode': 'complex', 'experiment': 'double', 'wavelength': 24, 'slitWidth': 10, 'slitHeight': 32, 'sourceOffsetZ': 9, 'phaseTiltZ': 0.125},
+        {'n': 8, 'mode': 'compact', 'experiment': 'double', 'wavelength': 24, 'slitWidth': 10, 'slitHeight': 32, 'sourceOffsetZ': -8, 'phaseTiltZ': -0.125},
     ]
     for config in cases: run_case(gpu, programs, config, 12)
     if args.image or args.detector:

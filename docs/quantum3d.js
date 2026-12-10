@@ -6,16 +6,31 @@ const canvas = $('scene');
 const END_TIME = 70;
 const number = (v, digits = 1) => Number(v).toLocaleString('sv-SE', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 const percent = v => number(100 * v) + ' %';
+const precisePercent = v => {
+  if (!Number.isFinite(v)) return '—';
+  const p = 100 * Math.abs(v);
+  if (p === 0) return '0 %';
+  if (p < 0.000001) return '< 0,000001 %';
+  return number(p, p < 0.01 ? 6 : p < 0.1 ? 4 : 2) + ' %';
+};
+const parameterKeys = ['wavelength', 'separation', 'slitWidth', 'slitHeight', 'potentialHeight', 'barrierWidth', 'sourceOffsetZ', 'phaseTiltZ'];
+const parameterText = key => number(config[key], key === 'phaseTiltZ' ? 3 : Number.isInteger(config[key]) ? 0 : 1);
+const probes = {
+  symmetric: { sourceOffsetZ: 0, phaseTiltZ: 0 },
+  offset: { sourceOffsetZ: 10, phaseTiltZ: 0 },
+  tilt: { sourceOffsetZ: 0, phaseTiltZ: 0.25 },
+};
 const names = { complex: 'Komplex', compact: 'Schackbräde' };
 const params = new URLSearchParams(location.search);
 const requestedN = Number(params.get('n'));
-const config = { ...DEFAULT_CONFIG, n: [48, 64, 96, 128].includes(requestedN) ? requestedN : 64 };
+const config = { ...DEFAULT_CONFIG, ...probes[params.get('probe')], n: [48, 64, 96, 128].includes(requestedN) ? requestedN : 64 };
 const ui = {
   playing: !matchMedia('(prefers-reduced-motion: reduce)').matches && !params.has('paused'),
-  comparing: false, speed: 4, view: 'volume', sliceAxis: 'z', slicePosition: 0.5,
+  comparing: params.has('compare') || Boolean(probes[params.get('probe')]), speed: 4, view: 'volume', sliceAxis: 'z', slicePosition: 0.5,
+  heatmap: 'primary',
   exposure: 1, phase: false, ready: false, failed: false
 };
-let gl, sim, second, renderer, diagnostic, secondDiagnostic;
+let gl, sim, second, renderer, diagnostic, secondDiagnostic, densityDiagnostic;
 let resetTimer, lastDiagnostic = 0, lastFpsTime = performance.now(), frames = 0, fps = 0;
 const detectorContext = $('detector').getContext('2d');
 const profileContext = $('profile').getContext('2d');
@@ -33,15 +48,15 @@ function showError(error) {
   $('scene-hint').textContent = 'Öppna länken i en webbläsare med WebGL 2';
   $('detector-state').textContent = 'Simuleringen kunde inte starta';
   for (const id of ['remaining', 'detected', 'escaped', 'balance']) $(id).textContent = '—';
-  document.querySelectorAll('.scene-card button, .scene-card input, .scene-card select, .settings button, .settings input, .settings select').forEach(element => { element.disabled = true; });
+  document.querySelectorAll('.scene-card button, .scene-card input, .scene-card select, .settings button, .settings input, .settings select, #heatmap-mode, #measure-density').forEach(element => { element.disabled = true; });
 }
 
 function syncControls() {
   $('resolution').value = String(config.n);
   $('experiment').value = config.experiment;
-  for (const key of ['wavelength', 'separation', 'slitWidth', 'slitHeight', 'potentialHeight', 'barrierWidth']) {
+  for (const key of parameterKeys) {
     $(key).value = String(config[key]);
-    $(key + '-value').textContent = number(config[key], Number.isInteger(config[key]) ? 0 : 1);
+    $(key + '-value').textContent = parameterText(key);
   }
   const tunnel = config.experiment === 'tunnel';
   const slits = config.experiment === 'single' || config.experiment === 'double';
@@ -54,6 +69,21 @@ function syncControls() {
   });
   $('compare').disabled = tunnel;
   $('compare').checked = ui.comparing;
+  $('comparison-panel').hidden = !ui.comparing;
+  $('heatmap-control').hidden = !ui.comparing;
+  if (!ui.comparing) ui.heatmap = 'primary';
+  $('heatmap-mode').value = ui.heatmap;
+  $('heatmap-mode').options[0].textContent = names[config.mode];
+  $('heatmap-mode').options[1].textContent = names[config.mode === 'complex' ? 'compact' : 'complex'];
+  const symmetric = config.sourceOffsetZ === 0 && config.phaseTiltZ === 0;
+  $('symmetry-note').textContent = symmetric
+    ? 'Källa och öppningar är spegelsymmetriska i höjdled. På detta jämna nät ska kurvorna vara identiska bortsett från avrundningsfel. Hela detektorytan kan ändå skilja sig.'
+    : 'Spegelsymmetrin i höjdled är bruten. Kurvan är inte längre garanterat identisk. Summering och absorption kan fortfarande göra skillnaden liten; jämför också hela ytan.';
+  document.querySelectorAll('[data-probe]').forEach(button => {
+    const preset = probes[button.dataset.probe];
+    button.disabled = tunnel;
+    button.setAttribute('aria-pressed', String(config.sourceOffsetZ === preset.sourceOffsetZ && config.phaseTiltZ === preset.phaseTiltZ));
+  });
   $('phase').disabled = config.mode === 'compact';
   if (config.mode === 'compact') ui.phase = false;
   $('phase').checked = ui.phase;
@@ -66,7 +96,7 @@ function syncControls() {
   $('secondary-label').textContent = names[config.mode === 'complex' ? 'compact' : 'complex'];
   $('secondary-legend').hidden = !ui.comparing;
   $('profile-note').textContent = ui.comparing
-    ? 'Kurvorna är normaliserade var för sig. Schackbrädet startar med en projektion av samma vågpaket, så profilerna behöver inte vara identiska.'
+    ? 'Kurvorna är normaliserade var för sig. Välj Skillnaden för att granska hela ytan. Skillnadsbildens färgskala förstärks automatiskt; måtten ovan anger storleken.'
     : 'Kurvan visar fördelningen bland detektorns registreringar. Färgskalan anpassas till mönstrets ljusaste punkt.';
   $('play').textContent = ui.playing ? 'Pausa' : sim && sim.t >= END_TIME ? 'Ny våg' : 'Spela';
   $('speed-value').textContent = String(ui.speed);
@@ -81,6 +111,7 @@ function restart(overrides = {}) {
     ui.comparing = false;
   }
   try {
+    densityDiagnostic = null;
     // Drop the second volume before reallocating, especially on mobile GPUs.
     if (second) { second.dispose(); second = null; }
     if (sim) sim.reset(config);
@@ -111,18 +142,22 @@ function updateReadouts() {
   $('balance').title = 'Avvikelse från 100 %: ' + (100 * diagnostic.balanceError).toExponential(2) + ' procentenheter';
   $('detector-state').textContent = diagnostic.detected < 1e-6 ? 'Väntar på vågen' : percent(diagnostic.detected) + ' av startvågen registrerad';
   $('comparison-metric').textContent = '';
+  $('density-difference').textContent = densityDiagnostic ? precisePercent(densityDiagnostic.densityTV) : '—';
+  $('density-time').textContent = densityDiagnostic ? 't = ' + number(densityDiagnostic.t) + (densityDiagnostic.remaining ? ' · kvar ' + densityDiagnostic.remaining.map(percent).join(' / ') : '') : 'Mät ett ögonblick med knappen nedan';
+  $('profile-difference').textContent = $('screen-difference').textContent = '—';
+  $('detection-difference').textContent = secondDiagnostic ? precisePercent(Math.abs(diagnostic.detected - secondDiagnostic.detected)).replace(' %', ' pp') : '—';
   if (secondDiagnostic && diagnostic.detected > 1e-5 && secondDiagnostic.detected > 1e-5) {
-    // Compare coarse physical bins; the compact encoding has a sublattice carrier.
-    const bins = Math.min(24, sim.n), p = new Float64Array(bins), q = new Float64Array(bins);
-    for (let y = 0; y < sim.n; y++) {
-      const bin = Math.min(bins - 1, Math.floor(y / sim.n * bins));
-      p[bin] += diagnostic.profile[y] / diagnostic.detected;
-      q[bin] += secondDiagnostic.profile[y] / secondDiagnostic.detected;
-    }
-    let tv = 0;
-    for (let i = 0; i < bins; i++) tv += Math.abs(p[i] - q[i]) / 2;
-    $('comparison-metric').textContent = 'Profilskillnad ' + percent(tv);
-    $('comparison-metric').title = 'Totalvariationsavstånd mellan normaliserade profiler i ' + bins + ' intervall. Detta jämför skärmens y-profil, inte de fulla vågfunktionerna.';
+    const distance = (a, b) => {
+      let tv = 0;
+      for (let i = 0; i < a.length; i++) tv += Math.abs(a[i] / diagnostic.detected - b[i] / secondDiagnostic.detected) / 2;
+      return tv;
+    };
+    const profileTV = distance(diagnostic.profile, secondDiagnostic.profile);
+    const screenTV = distance(diagnostic.screen, secondDiagnostic.screen);
+    $('profile-difference').textContent = precisePercent(profileTV);
+    $('screen-difference').textContent = precisePercent(screenTV);
+    $('comparison-metric').textContent = 'Alla ' + sim.n + ' y-celler';
+    $('comparison-metric').title = 'Kurvan summerar över höjden. Skillnaderna ovan beräknas utan binning eller utjämning.';
   }
 }
 
@@ -141,9 +176,30 @@ function drawDetector() {
     heatmapN = n; heatmapBuffer.width = heatmapBuffer.height = n;
     heatmapImage = heatmapBuffer.getContext('2d').createImageData(n, n);
   }
-  const peak = Math.max(diagnostic.maxScreen, 1e-12);
+  const difference = ui.heatmap === 'difference' && secondDiagnostic;
+  const chosen = ui.heatmap === 'secondary' && secondDiagnostic ? secondDiagnostic : diagnostic;
+  const normalized = ui.comparing && secondDiagnostic;
+  const firstTotal = Math.max(diagnostic.detected, 1e-12), secondTotal = Math.max(secondDiagnostic?.detected || 0, 1e-12);
+  const ready = diagnostic.detected > 1e-5 && (secondDiagnostic?.detected || 0) > 1e-5;
+  let peak = normalized ? Math.max(diagnostic.maxScreen / firstTotal, secondDiagnostic.maxScreen / secondTotal, 1e-12) : Math.max(diagnostic.maxScreen, 1e-12);
+  if (difference) {
+    peak = 1e-15;
+    if (ready) for (let i = 0; i < diagnostic.screen.length; i++) peak = Math.max(peak, Math.abs(diagnostic.screen[i] / firstTotal - secondDiagnostic.screen[i] / secondTotal));
+  }
+  $('heatmap-caption').textContent = difference ? ready ? 'Största cellskillnad ' + precisePercent(peak) : 'Väntar på båda vågorna' : 'Detektoryta · y / z';
+  $('heatmap-key').innerHTML = difference ? '− <span class="gradient-key difference"></span> +' : 'mörkt <span class="gradient-key"></span> ljust';
+  $('detector').setAttribute('aria-label', difference ? 'Skillnad mellan normaliserade detektorytor. Grönt betyder större andel för ' + names[config.mode] + ', orange större andel för den andra modellen.' : 'Ackumulerad detektionssannolikhet för ' + (chosen === diagnostic ? names[config.mode] : names[second.mode]));
   for (let z = 0; z < n; z++) for (let y = 0; y < n; y++) {
-    const color = detectorColor(diagnostic.screen[y + n * z] / peak);
+    const i = y + n * z;
+    let color;
+    if (difference) {
+      const delta = ready ? diagnostic.screen[i] / firstTotal - secondDiagnostic.screen[i] / secondTotal : 0;
+      const strength = Math.sqrt(Math.min(1, Math.abs(delta) / peak));
+      const target = delta >= 0 ? [45, 212, 191] : [242, 182, 109];
+      color = [11, 20, 31].map((v, c) => v + (target[c] - v) * strength);
+    } else {
+      color = detectorColor(chosen.screen[i] / (normalized ? Math.max(chosen.detected, 1e-12) : 1) / peak);
+    }
     const offset = 4 * (y + n * (n - 1 - z));
     heatmapImage.data[offset] = color[0];
     heatmapImage.data[offset + 1] = color[1];
@@ -214,7 +270,7 @@ function frame(now) {
     if (ui.playing && !document.hidden) {
       const remaining = Math.ceil((END_TIME - sim.t) / sim.dt);
       const count = Math.max(0, Math.min(ui.speed, remaining));
-      if (count) { sim.step(count); if (second) second.step(count); }
+      if (count) { sim.step(count); if (second) second.step(count); densityDiagnostic = null; }
       if (sim.t >= END_TIME - 1e-8) {
         ui.playing = false; syncControls(); lastDiagnostic = 0;
       }
@@ -249,10 +305,26 @@ function wireControls() {
   $('resolution').addEventListener('change', event => { config.n = Number(event.target.value); restart(); });
   document.querySelectorAll('[data-model]').forEach(button => button.addEventListener('click', () => { config.mode = button.dataset.model; restart(); }));
   $('compare').addEventListener('change', event => { ui.comparing = event.target.checked; restart(); });
-  for (const key of ['wavelength', 'separation', 'slitWidth', 'slitHeight', 'potentialHeight', 'barrierWidth']) {
+  $('heatmap-mode').addEventListener('change', event => { ui.heatmap = event.target.value; drawDetector(); });
+  $('measure-density').addEventListener('click', () => {
+    if (!second) return;
+    try {
+      ui.playing = false;
+      densityDiagnostic = sim.compareDensity(second);
+      refreshDiagnostics();
+      syncControls();
+    } catch (error) { showError(error); }
+  });
+  document.querySelectorAll('[data-probe]').forEach(button => button.addEventListener('click', () => {
+    ui.comparing = true;
+    restart(probes[button.dataset.probe]);
+    ui.playing = true;
+    syncControls();
+  }));
+  for (const key of parameterKeys) {
     $(key).addEventListener('input', event => {
       config[key] = Number(event.target.value);
-      $(key + '-value').textContent = number(config[key], Number.isInteger(config[key]) ? 0 : 1);
+      $(key + '-value').textContent = parameterText(key);
       scheduleRestart();
     });
   }
@@ -281,6 +353,7 @@ try {
   if (!gl || !gl.getExtension('EXT_color_buffer_float')) throw new Error('WebGL 2 / EXT_color_buffer_float saknas.');
   renderer = new QuantumRenderer(gl, canvas);
   wireControls();
+  if (probes[params.get('probe')]) $('source-controls').open = true;
   restart();
   if (!ui.failed) {
     ui.ready = true;

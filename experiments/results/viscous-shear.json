@@ -1,0 +1,1050 @@
+{
+  "schemaVersion": 1,
+  "experiment": "periodic-incompressible-viscous-shear",
+  "status": "passed",
+  "command": "node experiments/viscous-shear.mjs",
+  "source": "experiments/viscous-shear.mjs",
+  "parameters": {
+    "length": 6.283185307179586,
+    "waveNumber": 1,
+    "meanVelocity": 0.7,
+    "initialAmplitude": 1.2,
+    "density": 1,
+    "viscosity": 0.2,
+    "finalTime": 2,
+    "maximumDiffusionNumber": 0.4,
+    "gridSizes": [
+      32,
+      64,
+      128
+    ]
+  },
+  "model": {
+    "velocity": "v(x,y,t)=(Umean+A(t)*sin(k*y),0)",
+    "density": "constant",
+    "pressure": "constant",
+    "incompressibility": "div(v)=0",
+    "advection": "(v.grad)v=0 identically",
+    "reducedEquation": "du/dt=nu*d²u/dy²",
+    "exactAmplitude": "A0*exp(-nu*k²*t)",
+    "fluctuationEnergyPerUnitMass": "A(t)²/4",
+    "meanMomentumDensity": "rho*Umean, constant",
+    "heatLedgerPerUnitMass": "(A0²-A(t)²)/4",
+    "continuumDissipationRatePerUnitMass": "nu*mean((du/dy)²)=nu*k²*A(t)²/2",
+    "gridMethod": "periodic conservative flux divergence; forward Euler; dt proportional to dy²",
+    "comparison": "The exact one-mode model and grid evolve the same restricted shear-flow family."
+  },
+  "limitations": [
+    "This is one exact Navier–Stokes shear solution, not a general fluid solver.",
+    "The one-mode representation assumes a fixed wavenumber and phase; no compression claim for arbitrary flows.",
+    "Grid energy loss includes finite-step numerical error. It approaches the analytic heat ledger under refinement.",
+    "Temperature is not evolved. Density and mass are fixed by the model assumptions.",
+    "The preserved uniform velocity can be nonzero: viscosity damps velocity differences, not all global motion.",
+    "Quantum absorber loss removes modeled probability from a domain; this viscous energy conversion is a different mechanism."
+  ],
+  "viscous": [
+    {
+      "n": 32,
+      "viscosity": 0.2,
+      "dy": 0.19634954084936207,
+      "dt": 0.07692307692307693,
+      "steps": 26,
+      "diffusionNumber": 0.39904958480674574,
+      "initial": {
+        "meanVelocity": 0.7000000000000001,
+        "fluctuationEnergy": 0.36000000000000004,
+        "amplitude": 1.2,
+        "meanMotionEnergyPerUnitMass": 0.24500000000000005,
+        "totalKineticEnergyPerUnitMass": 0.6050000000000001
+      },
+      "final": {
+        "time": 2,
+        "meanVelocity": 0.6999999999999997,
+        "meanMomentumDensity": 0.6999999999999997,
+        "gridAmplitude": 0.8029331510865594,
+        "analyticAmplitude": 0.8043840552427671,
+        "gridFluctuationEnergy": 0.16117541127844787,
+        "analyticFluctuationEnergy": 0.16175842708219976,
+        "meanMotionEnergyPerUnitMass": 0.2449999999999998,
+        "totalKineticEnergyPerUnitMass": 0.4061754112784477,
+        "gridEnergyLoss": 0.19882458872155218,
+        "analyticHeat": 0.19824157291780023,
+        "knownModeAmplitude": 0.8043840552427665
+      },
+      "errors": {
+        "amplitudeAbsolute": 0.001450904156207744,
+        "amplitudeRelative": 0.001803745545117567,
+        "energyAbsolute": 0.0005830158037518907,
+        "energyRelative": 0.003604237592243792,
+        "maximumAmplitudeError": 0.001450904156207744,
+        "maximumEnergyError": 0.0005830158037518907,
+        "maximumMeanDrift": 4.440892098500626e-16,
+        "discreteLoopAmplitudeError": 3.3306690738754696e-16,
+        "residualOutsideKnownModeRms": 2.766217708405023e-16,
+        "maximumEnergyIncrease": 0,
+        "maximumHeatingDecrease": 0,
+        "maximumVelocityChangeWhenInviscid": null
+      },
+      "checks": {
+        "meanPreserved": true,
+        "stableStep": true,
+        "discreteEigenmodeVerified": true,
+        "energyNonincreasing": true,
+        "strictlyDecreasingWhenViscous": true,
+        "inviscidStateUnchanged": null
+      },
+      "storage": {
+        "precision": "Float64",
+        "knownModeStoredFloats": 2,
+        "knownModeStateBytes": 16,
+        "gridStoredFloats": 32,
+        "gridStateBytes": 256,
+        "gridWorkFloatsIncludingBothBuffers": 64,
+        "gridWorkBytesIncludingBothBuffers": 512,
+        "excludes": "Shared fixed model parameters, scalar loop variables, runtime object overhead and result history."
+      },
+      "history": [
+        {
+          "step": 0,
+          "time": 0,
+          "meanVelocity": 0.7000000000000001,
+          "gridAmplitude": 1.2,
+          "analyticAmplitude": 1.2,
+          "gridFluctuationEnergy": 0.36000000000000004,
+          "analyticFluctuationEnergy": 0.36,
+          "gridEnergyLoss": 0,
+          "analyticHeat": 0
+        },
+        {
+          "step": 3,
+          "time": 0.23076923076923078,
+          "meanVelocity": 0.7000000000000002,
+          "gridAmplitude": 1.1456353778222144,
+          "analyticAmplitude": 1.1458740527517144,
+          "gridFluctuationEnergy": 0.328120104729462,
+          "analyticFluctuationEnergy": 0.3282568361924097,
+          "gridEnergyLoss": 0.03187989527053803,
+          "analyticHeat": 0.03174316380759029
+        },
+        {
+          "step": 6,
+          "time": 0.46153846153846156,
+          "meanVelocity": 0.6999999999999997,
+          "gridAmplitude": 1.0937336824315407,
+          "analyticAmplitude": 1.094189453974699,
+          "gridFluctuationEnergy": 0.29906334202131435,
+          "analyticFluctuationEnergy": 0.2993126402973625,
+          "gridEnergyLoss": 0.06093665797868569,
+          "analyticHeat": 0.0606873597026375
+        },
+        {
+          "step": 9,
+          "time": 0.6923076923076923,
+          "meanVelocity": 0.7000000000000001,
+          "gridAmplitude": 1.044183333757783,
+          "analyticAmplitude": 1.0448360867534783,
+          "gridFluctuationEnergy": 0.27257970862437947,
+          "analyticFluctuationEnergy": 0.2729206120455805,
+          "gridEnergyLoss": 0.08742029137562057,
+          "analyticHeat": 0.0870793879544195
+        },
+        {
+          "step": 12,
+          "time": 0.9230769230769231,
+          "meanVelocity": 0.6999999999999996,
+          "gridAmplitude": 0.9968778067377143,
+          "analyticAmplitude": 0.9977088009912085,
+          "gridFluctuationEnergy": 0.24844134039154903,
+          "analyticFluctuationEnergy": 0.24885571289382874,
+          "gridEnergyLoss": 0.11155865960845102,
+          "analyticHeat": 0.11114428710617125
+        },
+        {
+          "step": 15,
+          "time": 1.153846153846154,
+          "meanVelocity": 0.7000000000000002,
+          "gridAmplitude": 0.9517154023037853,
+          "analyticAmplitude": 0.9527071893815414,
+          "gridFluctuationEnergy": 0.2264405517455639,
+          "analyticFluctuationEnergy": 0.22691274717481905,
+          "gridEnergyLoss": 0.13355944825443614,
+          "analyticHeat": 0.13308725282518094
+        },
+        {
+          "step": 18,
+          "time": 1.3846153846153846,
+          "meanVelocity": 0.7000000000000002,
+          "gridAmplitude": 0.9085990287479315,
+          "analyticAmplitude": 0.9097353734852685,
+          "gridFluctuationEnergy": 0.2063880487604211,
+          "analyticFluctuationEnergy": 0.20690461244259523,
+          "gridEnergyLoss": 0.15361195123957894,
+          "analyticHeat": 0.15309538755740476
+        },
+        {
+          "step": 21,
+          "time": 1.6153846153846154,
+          "meanVelocity": 0.6999999999999998,
+          "gridAmplitude": 0.8674359929904449,
+          "analyticAmplitude": 0.8687017994559659,
+          "gridFluctuationEnergy": 0.18811130048382976,
+          "analyticFluctuationEnergy": 0.1886607040945083,
+          "gridEnergyLoss": 0.17188869951617028,
+          "analyticHeat": 0.17133929590549168
+        },
+        {
+          "step": 24,
+          "time": 1.8461538461538463,
+          "meanVelocity": 0.7,
+          "gridAmplitude": 0.8281378013051633,
+          "analyticAmplitude": 0.8295190429794291,
+          "gridFluctuationEnergy": 0.1714530544876376,
+          "analyticFluctuationEnergy": 0.172025460666377,
+          "gridEnergyLoss": 0.18854694551236245,
+          "analyticHeat": 0.187974539333623
+        },
+        {
+          "step": 26,
+          "time": 2,
+          "meanVelocity": 0.6999999999999997,
+          "gridAmplitude": 0.8029331510865594,
+          "analyticAmplitude": 0.8043840552427671,
+          "gridFluctuationEnergy": 0.16117541127844787,
+          "analyticFluctuationEnergy": 0.16175842708219976,
+          "gridEnergyLoss": 0.19882458872155218,
+          "analyticHeat": 0.19824157291780023
+        }
+      ]
+    },
+    {
+      "n": 64,
+      "viscosity": 0.2,
+      "dy": 0.09817477042468103,
+      "dt": 0.019230769230769232,
+      "steps": 104,
+      "diffusionNumber": 0.39904958480674574,
+      "initial": {
+        "meanVelocity": 0.7000000000000001,
+        "fluctuationEnergy": 0.36000000000000004,
+        "amplitude": 1.2,
+        "meanMotionEnergyPerUnitMass": 0.24500000000000005,
+        "totalKineticEnergyPerUnitMass": 0.6050000000000001
+      },
+      "final": {
+        "time": 2,
+        "meanVelocity": 0.7000000000000001,
+        "meanMomentumDensity": 0.7000000000000001,
+        "gridAmplitude": 0.8040231316289034,
+        "analyticAmplitude": 0.8043840552427671,
+        "gridFluctuationEnergy": 0.1616132990485874,
+        "analyticFluctuationEnergy": 0.16175842708219976,
+        "meanMotionEnergyPerUnitMass": 0.24500000000000005,
+        "totalKineticEnergyPerUnitMass": 0.40661329904858745,
+        "gridEnergyLoss": 0.19838670095141264,
+        "analyticHeat": 0.19824157291780023,
+        "knownModeAmplitude": 0.8043840552427657
+      },
+      "errors": {
+        "amplitudeAbsolute": 0.0003609236138637506,
+        "amplitudeRelative": 0.0004486956342699036,
+        "energyAbsolute": 0.00014512803361235727,
+        "energyRelative": 0.0008971899407664768,
+        "maximumAmplitudeError": 0.0003609236138637506,
+        "maximumEnergyError": 0.00014512803361235727,
+        "maximumMeanDrift": 8.881784197001252e-16,
+        "discreteLoopAmplitudeError": 1.9984014443252818e-15,
+        "residualOutsideKnownModeRms": 3.0963599230005958e-16,
+        "maximumEnergyIncrease": 0,
+        "maximumHeatingDecrease": 0,
+        "maximumVelocityChangeWhenInviscid": null
+      },
+      "checks": {
+        "meanPreserved": true,
+        "stableStep": true,
+        "discreteEigenmodeVerified": true,
+        "energyNonincreasing": true,
+        "strictlyDecreasingWhenViscous": true,
+        "inviscidStateUnchanged": null
+      },
+      "storage": {
+        "precision": "Float64",
+        "knownModeStoredFloats": 2,
+        "knownModeStateBytes": 16,
+        "gridStoredFloats": 64,
+        "gridStateBytes": 512,
+        "gridWorkFloatsIncludingBothBuffers": 128,
+        "gridWorkBytesIncludingBothBuffers": 1024,
+        "excludes": "Shared fixed model parameters, scalar loop variables, runtime object overhead and result history."
+      },
+      "history": [
+        {
+          "step": 0,
+          "time": 0,
+          "meanVelocity": 0.7000000000000001,
+          "gridAmplitude": 1.2,
+          "analyticAmplitude": 1.2,
+          "gridFluctuationEnergy": 0.36000000000000004,
+          "analyticFluctuationEnergy": 0.36,
+          "gridEnergyLoss": 0,
+          "analyticHeat": 0
+        },
+        {
+          "step": 13,
+          "time": 0.25,
+          "meanVelocity": 0.7000000000000004,
+          "gridAmplitude": 1.1414112749560654,
+          "analyticAmplitude": 1.1414753094008567,
+          "gridFluctuationEnergy": 0.3257049246492075,
+          "analyticFluctuationEnergy": 0.3257414704929454,
+          "gridEnergyLoss": 0.03429507535079257,
+          "analyticHeat": 0.0342585295070546
+        },
+        {
+          "step": 26,
+          "time": 0.5,
+          "meanVelocity": 0.6999999999999996,
+          "gridAmplitude": 1.085683082164025,
+          "analyticAmplitude": 1.0858049016431515,
+          "gridFluctuationEnergy": 0.29467693872429457,
+          "analyticFluctuationEnergy": 0.29474307110807346,
+          "gridEnergyLoss": 0.06532306127570547,
+          "analyticHeat": 0.06525692889192652
+        },
+        {
+          "step": 39,
+          "time": 0.75,
+          "meanVelocity": 0.7000000000000001,
+          "gridAmplitude": 1.0326757591758922,
+          "analyticAmplitude": 1.0328495717100694,
+          "gridFluctuationEnergy": 0.2666048058973764,
+          "analyticFluctuationEnergy": 0.2666945594454185,
+          "gridEnergyLoss": 0.09339519410262365,
+          "analyticHeat": 0.09330544055458151
+        },
+        {
+          "step": 52,
+          "time": 1,
+          "meanVelocity": 0.6999999999999995,
+          "gridAmplitude": 0.9822564624143155,
+          "analyticAmplitude": 0.9824769036935781,
+          "gridFluctuationEnergy": 0.24120693948867117,
+          "analyticFluctuationEnergy": 0.2413152165728301,
+          "gridEnergyLoss": 0.11879306051132887,
+          "analyticHeat": 0.1186847834271699
+        },
+        {
+          "step": 65,
+          "time": 1.25,
+          "meanVelocity": 0.6999999999999996,
+          "gridAmplitude": 0.9342988342484647,
+          "analyticAmplitude": 0.9345609396856858,
+          "gridFluctuationEnergy": 0.21822857791951006,
+          "analyticFluctuationEnergy": 0.218351037496548,
+          "gridEnergyLoss": 0.14177142208048998,
+          "analyticHeat": 0.141648962503452
+        },
+        {
+          "step": 78,
+          "time": 1.5,
+          "meanVelocity": 0.7,
+          "gridAmplitude": 0.8886826863245882,
+          "analyticAmplitude": 0.8889818648180613,
+          "gridFluctuationEnergy": 0.19743922924327154,
+          "analyticFluctuationEnergy": 0.19757218899384946,
+          "gridEnergyLoss": 0.1625607707567285,
+          "analyticHeat": 0.16242781100615053
+        },
+        {
+          "step": 91,
+          "time": 1.75,
+          "meanVelocity": 0.6999999999999995,
+          "gridAmplitude": 0.8452936983576076,
+          "analyticAmplitude": 0.8456257076624561,
+          "gridFluctuationEnergy": 0.17863035912077052,
+          "analyticFluctuationEnergy": 0.17877070936490744,
+          "gridEnergyLoss": 0.18136964087922952,
+          "analyticHeat": 0.18122929063509255
+        },
+        {
+          "step": 104,
+          "time": 2,
+          "meanVelocity": 0.7000000000000001,
+          "gridAmplitude": 0.8040231316289034,
+          "analyticAmplitude": 0.8043840552427671,
+          "gridFluctuationEnergy": 0.1616132990485874,
+          "analyticFluctuationEnergy": 0.16175842708219976,
+          "gridEnergyLoss": 0.19838670095141264,
+          "analyticHeat": 0.19824157291780023
+        }
+      ]
+    },
+    {
+      "n": 128,
+      "viscosity": 0.2,
+      "dy": 0.04908738521234052,
+      "dt": 0.004807692307692308,
+      "steps": 416,
+      "diffusionNumber": 0.39904958480674574,
+      "initial": {
+        "meanVelocity": 0.6999999999999997,
+        "fluctuationEnergy": 0.3599999999999999,
+        "amplitude": 1.2,
+        "meanMotionEnergyPerUnitMass": 0.2449999999999998,
+        "totalKineticEnergyPerUnitMass": 0.6049999999999996
+      },
+      "final": {
+        "time": 2,
+        "meanVelocity": 0.7,
+        "meanMomentumDensity": 0.7,
+        "gridAmplitude": 0.8042939361608114,
+        "analyticAmplitude": 0.8043840552427671,
+        "gridFluctuationEnergy": 0.1617221839362629,
+        "analyticFluctuationEnergy": 0.16175842708219976,
+        "meanMotionEnergyPerUnitMass": 0.24499999999999997,
+        "totalKineticEnergyPerUnitMass": 0.40672218393626286,
+        "gridEnergyLoss": 0.19827781606373698,
+        "analyticHeat": 0.19824157291780023,
+        "knownModeAmplitude": 0.8043840552427706
+      },
+      "errors": {
+        "amplitudeAbsolute": 0.00009011908195577512,
+        "amplitudeRelative": 0.0001120348934919859,
+        "energyAbsolute": 0.00003624314593686506,
+        "energyRelative": 0.00022405723516616302,
+        "maximumAmplitudeError": 0.00009011908195577512,
+        "maximumEnergyError": 0.00003624314593686506,
+        "maximumMeanDrift": 1.3322676295501878e-15,
+        "discreteLoopAmplitudeError": 1.5543122344752192e-15,
+        "residualOutsideKnownModeRms": 1.7961457468296845e-16,
+        "maximumEnergyIncrease": 0,
+        "maximumHeatingDecrease": 0,
+        "maximumVelocityChangeWhenInviscid": null
+      },
+      "checks": {
+        "meanPreserved": true,
+        "stableStep": true,
+        "discreteEigenmodeVerified": true,
+        "energyNonincreasing": true,
+        "strictlyDecreasingWhenViscous": true,
+        "inviscidStateUnchanged": null
+      },
+      "storage": {
+        "precision": "Float64",
+        "knownModeStoredFloats": 2,
+        "knownModeStateBytes": 16,
+        "gridStoredFloats": 128,
+        "gridStateBytes": 1024,
+        "gridWorkFloatsIncludingBothBuffers": 256,
+        "gridWorkBytesIncludingBothBuffers": 2048,
+        "excludes": "Shared fixed model parameters, scalar loop variables, runtime object overhead and result history."
+      },
+      "history": [
+        {
+          "step": 0,
+          "time": 0,
+          "meanVelocity": 0.6999999999999997,
+          "gridAmplitude": 1.2,
+          "analyticAmplitude": 1.2,
+          "gridFluctuationEnergy": 0.3599999999999999,
+          "analyticFluctuationEnergy": 0.36,
+          "gridEnergyLoss": 0,
+          "analyticHeat": 0
+        },
+        {
+          "step": 52,
+          "time": 0.25,
+          "meanVelocity": 0.7000000000000007,
+          "gridAmplitude": 1.1414593229841723,
+          "analyticAmplitude": 1.1414753094008567,
+          "gridFluctuationEnergy": 0.3257323465068715,
+          "analyticFluctuationEnergy": 0.3257414704929454,
+          "gridEnergyLoss": 0.03426765349312838,
+          "analyticHeat": 0.0342585295070546
+        },
+        {
+          "step": 104,
+          "time": 0.5,
+          "meanVelocity": 0.6999999999999994,
+          "gridAmplitude": 1.0857744883562386,
+          "analyticAmplitude": 1.0858049016431515,
+          "gridFluctuationEnergy": 0.29472655989131286,
+          "analyticFluctuationEnergy": 0.29474307110807346,
+          "gridEnergyLoss": 0.06527344010868702,
+          "analyticHeat": 0.06525692889192652
+        },
+        {
+          "step": 156,
+          "time": 0.75,
+          "meanVelocity": 0.7000000000000004,
+          "gridAmplitude": 1.0328061769938324,
+          "analyticAmplitude": 1.0328495717100694,
+          "gridFluctuationEnergy": 0.2666721498091537,
+          "analyticFluctuationEnergy": 0.2666945594454185,
+          "gridEnergyLoss": 0.09332785019084616,
+          "analyticHeat": 0.09330544055458151
+        },
+        {
+          "step": 208,
+          "time": 1,
+          "meanVelocity": 0.6999999999999998,
+          "gridAmplitude": 0.9824218663043768,
+          "analyticAmplitude": 0.9824769036935781,
+          "gridFluctuationEnergy": 0.24128818084824358,
+          "analyticFluctuationEnergy": 0.2413152165728301,
+          "gridEnergyLoss": 0.1187118191517563,
+          "analyticHeat": 0.1186847834271699
+        },
+        {
+          "step": 260,
+          "time": 1.25,
+          "meanVelocity": 0.7000000000000008,
+          "gridAmplitude": 0.9344954986638675,
+          "analyticAmplitude": 0.9345609396856858,
+          "gridFluctuationEnergy": 0.21832045925575763,
+          "analyticFluctuationEnergy": 0.218351037496548,
+          "gridEnergyLoss": 0.14167954074424224,
+          "analyticHeat": 0.141648962503452
+        },
+        {
+          "step": 312,
+          "time": 1.5,
+          "meanVelocity": 0.7,
+          "gridAmplitude": 0.8889071660305123,
+          "analyticAmplitude": 0.8889818648180613,
+          "gridFluctuationEnergy": 0.1975389874550993,
+          "analyticFluctuationEnergy": 0.19757218899384946,
+          "gridEnergyLoss": 0.16246101254490058,
+          "analyticHeat": 0.16242781100615053
+        },
+        {
+          "step": 364,
+          "time": 1.75,
+          "meanVelocity": 0.6999999999999993,
+          "gridAmplitude": 0.8455428099441405,
+          "analyticAmplitude": 0.8456257076624561,
+          "gridFluctuationEnergy": 0.17873566086205822,
+          "analyticFluctuationEnergy": 0.17877070936490744,
+          "gridEnergyLoss": 0.18126433913794165,
+          "analyticHeat": 0.18122929063509255
+        },
+        {
+          "step": 416,
+          "time": 2,
+          "meanVelocity": 0.7,
+          "gridAmplitude": 0.8042939361608114,
+          "analyticAmplitude": 0.8043840552427671,
+          "gridFluctuationEnergy": 0.1617221839362629,
+          "analyticFluctuationEnergy": 0.16175842708219976,
+          "gridEnergyLoss": 0.19827781606373698,
+          "analyticHeat": 0.19824157291780023
+        }
+      ]
+    }
+  ],
+  "inviscid": [
+    {
+      "n": 32,
+      "viscosity": 0,
+      "dy": 0.19634954084936207,
+      "dt": 0.02,
+      "steps": 100,
+      "diffusionNumber": 0,
+      "initial": {
+        "meanVelocity": 0.7000000000000001,
+        "fluctuationEnergy": 0.36000000000000004,
+        "amplitude": 1.2,
+        "meanMotionEnergyPerUnitMass": 0.24500000000000005,
+        "totalKineticEnergyPerUnitMass": 0.6050000000000001
+      },
+      "final": {
+        "time": 2,
+        "meanVelocity": 0.7000000000000001,
+        "meanMomentumDensity": 0.7000000000000001,
+        "gridAmplitude": 1.2,
+        "analyticAmplitude": 1.2,
+        "gridFluctuationEnergy": 0.36000000000000004,
+        "analyticFluctuationEnergy": 0.36,
+        "meanMotionEnergyPerUnitMass": 0.24500000000000005,
+        "totalKineticEnergyPerUnitMass": 0.6050000000000001,
+        "gridEnergyLoss": 0,
+        "analyticHeat": 0,
+        "knownModeAmplitude": 1.2
+      },
+      "errors": {
+        "amplitudeAbsolute": 0,
+        "amplitudeRelative": 0,
+        "energyAbsolute": 5.551115123125783e-17,
+        "energyRelative": 1.5419764230904951e-16,
+        "maximumAmplitudeError": 0,
+        "maximumEnergyError": 5.551115123125783e-17,
+        "maximumMeanDrift": 0,
+        "discreteLoopAmplitudeError": 0,
+        "residualOutsideKnownModeRms": 1.2023523462386844e-16,
+        "maximumEnergyIncrease": 0,
+        "maximumHeatingDecrease": 0,
+        "maximumVelocityChangeWhenInviscid": 0
+      },
+      "checks": {
+        "meanPreserved": true,
+        "stableStep": true,
+        "discreteEigenmodeVerified": true,
+        "energyNonincreasing": true,
+        "strictlyDecreasingWhenViscous": null,
+        "inviscidStateUnchanged": true
+      },
+      "storage": {
+        "precision": "Float64",
+        "knownModeStoredFloats": 2,
+        "knownModeStateBytes": 16,
+        "gridStoredFloats": 32,
+        "gridStateBytes": 256,
+        "gridWorkFloatsIncludingBothBuffers": 64,
+        "gridWorkBytesIncludingBothBuffers": 512,
+        "excludes": "Shared fixed model parameters, scalar loop variables, runtime object overhead and result history."
+      },
+      "history": [
+        {
+          "step": 0,
+          "time": 0,
+          "meanVelocity": 0.7000000000000001,
+          "gridAmplitude": 1.2,
+          "analyticAmplitude": 1.2,
+          "gridFluctuationEnergy": 0.36000000000000004,
+          "analyticFluctuationEnergy": 0.36,
+          "gridEnergyLoss": 0,
+          "analyticHeat": 0
+        },
+        {
+          "step": 13,
+          "time": 0.26,
+          "meanVelocity": 0.7000000000000001,
+          "gridAmplitude": 1.2,
+          "analyticAmplitude": 1.2,
+          "gridFluctuationEnergy": 0.36000000000000004,
+          "analyticFluctuationEnergy": 0.36,
+          "gridEnergyLoss": 0,
+          "analyticHeat": 0
+        },
+        {
+          "step": 26,
+          "time": 0.52,
+          "meanVelocity": 0.7000000000000001,
+          "gridAmplitude": 1.2,
+          "analyticAmplitude": 1.2,
+          "gridFluctuationEnergy": 0.36000000000000004,
+          "analyticFluctuationEnergy": 0.36,
+          "gridEnergyLoss": 0,
+          "analyticHeat": 0
+        },
+        {
+          "step": 39,
+          "time": 0.78,
+          "meanVelocity": 0.7000000000000001,
+          "gridAmplitude": 1.2,
+          "analyticAmplitude": 1.2,
+          "gridFluctuationEnergy": 0.36000000000000004,
+          "analyticFluctuationEnergy": 0.36,
+          "gridEnergyLoss": 0,
+          "analyticHeat": 0
+        },
+        {
+          "step": 52,
+          "time": 1.04,
+          "meanVelocity": 0.7000000000000001,
+          "gridAmplitude": 1.2,
+          "analyticAmplitude": 1.2,
+          "gridFluctuationEnergy": 0.36000000000000004,
+          "analyticFluctuationEnergy": 0.36,
+          "gridEnergyLoss": 0,
+          "analyticHeat": 0
+        },
+        {
+          "step": 65,
+          "time": 1.3,
+          "meanVelocity": 0.7000000000000001,
+          "gridAmplitude": 1.2,
+          "analyticAmplitude": 1.2,
+          "gridFluctuationEnergy": 0.36000000000000004,
+          "analyticFluctuationEnergy": 0.36,
+          "gridEnergyLoss": 0,
+          "analyticHeat": 0
+        },
+        {
+          "step": 78,
+          "time": 1.56,
+          "meanVelocity": 0.7000000000000001,
+          "gridAmplitude": 1.2,
+          "analyticAmplitude": 1.2,
+          "gridFluctuationEnergy": 0.36000000000000004,
+          "analyticFluctuationEnergy": 0.36,
+          "gridEnergyLoss": 0,
+          "analyticHeat": 0
+        },
+        {
+          "step": 91,
+          "time": 1.82,
+          "meanVelocity": 0.7000000000000001,
+          "gridAmplitude": 1.2,
+          "analyticAmplitude": 1.2,
+          "gridFluctuationEnergy": 0.36000000000000004,
+          "analyticFluctuationEnergy": 0.36,
+          "gridEnergyLoss": 0,
+          "analyticHeat": 0
+        },
+        {
+          "step": 100,
+          "time": 2,
+          "meanVelocity": 0.7000000000000001,
+          "gridAmplitude": 1.2,
+          "analyticAmplitude": 1.2,
+          "gridFluctuationEnergy": 0.36000000000000004,
+          "analyticFluctuationEnergy": 0.36,
+          "gridEnergyLoss": 0,
+          "analyticHeat": 0
+        }
+      ]
+    },
+    {
+      "n": 64,
+      "viscosity": 0,
+      "dy": 0.09817477042468103,
+      "dt": 0.02,
+      "steps": 100,
+      "diffusionNumber": 0,
+      "initial": {
+        "meanVelocity": 0.7000000000000001,
+        "fluctuationEnergy": 0.36000000000000004,
+        "amplitude": 1.2,
+        "meanMotionEnergyPerUnitMass": 0.24500000000000005,
+        "totalKineticEnergyPerUnitMass": 0.6050000000000001
+      },
+      "final": {
+        "time": 2,
+        "meanVelocity": 0.7000000000000001,
+        "meanMomentumDensity": 0.7000000000000001,
+        "gridAmplitude": 1.2,
+        "analyticAmplitude": 1.2,
+        "gridFluctuationEnergy": 0.36000000000000004,
+        "analyticFluctuationEnergy": 0.36,
+        "meanMotionEnergyPerUnitMass": 0.24500000000000005,
+        "totalKineticEnergyPerUnitMass": 0.6050000000000001,
+        "gridEnergyLoss": 0,
+        "analyticHeat": 0,
+        "knownModeAmplitude": 1.2
+      },
+      "errors": {
+        "amplitudeAbsolute": 0,
+        "amplitudeRelative": 0,
+        "energyAbsolute": 5.551115123125783e-17,
+        "energyRelative": 1.5419764230904951e-16,
+        "maximumAmplitudeError": 0,
+        "maximumEnergyError": 5.551115123125783e-17,
+        "maximumMeanDrift": 0,
+        "discreteLoopAmplitudeError": 0,
+        "residualOutsideKnownModeRms": 1.4662518651516542e-16,
+        "maximumEnergyIncrease": 0,
+        "maximumHeatingDecrease": 0,
+        "maximumVelocityChangeWhenInviscid": 0
+      },
+      "checks": {
+        "meanPreserved": true,
+        "stableStep": true,
+        "discreteEigenmodeVerified": true,
+        "energyNonincreasing": true,
+        "strictlyDecreasingWhenViscous": null,
+        "inviscidStateUnchanged": true
+      },
+      "storage": {
+        "precision": "Float64",
+        "knownModeStoredFloats": 2,
+        "knownModeStateBytes": 16,
+        "gridStoredFloats": 64,
+        "gridStateBytes": 512,
+        "gridWorkFloatsIncludingBothBuffers": 128,
+        "gridWorkBytesIncludingBothBuffers": 1024,
+        "excludes": "Shared fixed model parameters, scalar loop variables, runtime object overhead and result history."
+      },
+      "history": [
+        {
+          "step": 0,
+          "time": 0,
+          "meanVelocity": 0.7000000000000001,
+          "gridAmplitude": 1.2,
+          "analyticAmplitude": 1.2,
+          "gridFluctuationEnergy": 0.36000000000000004,
+          "analyticFluctuationEnergy": 0.36,
+          "gridEnergyLoss": 0,
+          "analyticHeat": 0
+        },
+        {
+          "step": 13,
+          "time": 0.26,
+          "meanVelocity": 0.7000000000000001,
+          "gridAmplitude": 1.2,
+          "analyticAmplitude": 1.2,
+          "gridFluctuationEnergy": 0.36000000000000004,
+          "analyticFluctuationEnergy": 0.36,
+          "gridEnergyLoss": 0,
+          "analyticHeat": 0
+        },
+        {
+          "step": 26,
+          "time": 0.52,
+          "meanVelocity": 0.7000000000000001,
+          "gridAmplitude": 1.2,
+          "analyticAmplitude": 1.2,
+          "gridFluctuationEnergy": 0.36000000000000004,
+          "analyticFluctuationEnergy": 0.36,
+          "gridEnergyLoss": 0,
+          "analyticHeat": 0
+        },
+        {
+          "step": 39,
+          "time": 0.78,
+          "meanVelocity": 0.7000000000000001,
+          "gridAmplitude": 1.2,
+          "analyticAmplitude": 1.2,
+          "gridFluctuationEnergy": 0.36000000000000004,
+          "analyticFluctuationEnergy": 0.36,
+          "gridEnergyLoss": 0,
+          "analyticHeat": 0
+        },
+        {
+          "step": 52,
+          "time": 1.04,
+          "meanVelocity": 0.7000000000000001,
+          "gridAmplitude": 1.2,
+          "analyticAmplitude": 1.2,
+          "gridFluctuationEnergy": 0.36000000000000004,
+          "analyticFluctuationEnergy": 0.36,
+          "gridEnergyLoss": 0,
+          "analyticHeat": 0
+        },
+        {
+          "step": 65,
+          "time": 1.3,
+          "meanVelocity": 0.7000000000000001,
+          "gridAmplitude": 1.2,
+          "analyticAmplitude": 1.2,
+          "gridFluctuationEnergy": 0.36000000000000004,
+          "analyticFluctuationEnergy": 0.36,
+          "gridEnergyLoss": 0,
+          "analyticHeat": 0
+        },
+        {
+          "step": 78,
+          "time": 1.56,
+          "meanVelocity": 0.7000000000000001,
+          "gridAmplitude": 1.2,
+          "analyticAmplitude": 1.2,
+          "gridFluctuationEnergy": 0.36000000000000004,
+          "analyticFluctuationEnergy": 0.36,
+          "gridEnergyLoss": 0,
+          "analyticHeat": 0
+        },
+        {
+          "step": 91,
+          "time": 1.82,
+          "meanVelocity": 0.7000000000000001,
+          "gridAmplitude": 1.2,
+          "analyticAmplitude": 1.2,
+          "gridFluctuationEnergy": 0.36000000000000004,
+          "analyticFluctuationEnergy": 0.36,
+          "gridEnergyLoss": 0,
+          "analyticHeat": 0
+        },
+        {
+          "step": 100,
+          "time": 2,
+          "meanVelocity": 0.7000000000000001,
+          "gridAmplitude": 1.2,
+          "analyticAmplitude": 1.2,
+          "gridFluctuationEnergy": 0.36000000000000004,
+          "analyticFluctuationEnergy": 0.36,
+          "gridEnergyLoss": 0,
+          "analyticHeat": 0
+        }
+      ]
+    },
+    {
+      "n": 128,
+      "viscosity": 0,
+      "dy": 0.04908738521234052,
+      "dt": 0.02,
+      "steps": 100,
+      "diffusionNumber": 0,
+      "initial": {
+        "meanVelocity": 0.6999999999999997,
+        "fluctuationEnergy": 0.3599999999999999,
+        "amplitude": 1.2,
+        "meanMotionEnergyPerUnitMass": 0.2449999999999998,
+        "totalKineticEnergyPerUnitMass": 0.6049999999999996
+      },
+      "final": {
+        "time": 2,
+        "meanVelocity": 0.6999999999999997,
+        "meanMomentumDensity": 0.6999999999999997,
+        "gridAmplitude": 1.2,
+        "analyticAmplitude": 1.2,
+        "gridFluctuationEnergy": 0.3599999999999999,
+        "analyticFluctuationEnergy": 0.36,
+        "meanMotionEnergyPerUnitMass": 0.2449999999999998,
+        "totalKineticEnergyPerUnitMass": 0.6049999999999996,
+        "gridEnergyLoss": 0,
+        "analyticHeat": 0,
+        "knownModeAmplitude": 1.2
+      },
+      "errors": {
+        "amplitudeAbsolute": 0,
+        "amplitudeRelative": 0,
+        "energyAbsolute": 1.1102230246251565e-16,
+        "energyRelative": 3.0839528461809903e-16,
+        "maximumAmplitudeError": 0,
+        "maximumEnergyError": 1.1102230246251565e-16,
+        "maximumMeanDrift": 0,
+        "discreteLoopAmplitudeError": 0,
+        "residualOutsideKnownModeRms": 2.25044436969296e-16,
+        "maximumEnergyIncrease": 0,
+        "maximumHeatingDecrease": 0,
+        "maximumVelocityChangeWhenInviscid": 0
+      },
+      "checks": {
+        "meanPreserved": true,
+        "stableStep": true,
+        "discreteEigenmodeVerified": true,
+        "energyNonincreasing": true,
+        "strictlyDecreasingWhenViscous": null,
+        "inviscidStateUnchanged": true
+      },
+      "storage": {
+        "precision": "Float64",
+        "knownModeStoredFloats": 2,
+        "knownModeStateBytes": 16,
+        "gridStoredFloats": 128,
+        "gridStateBytes": 1024,
+        "gridWorkFloatsIncludingBothBuffers": 256,
+        "gridWorkBytesIncludingBothBuffers": 2048,
+        "excludes": "Shared fixed model parameters, scalar loop variables, runtime object overhead and result history."
+      },
+      "history": [
+        {
+          "step": 0,
+          "time": 0,
+          "meanVelocity": 0.6999999999999997,
+          "gridAmplitude": 1.2,
+          "analyticAmplitude": 1.2,
+          "gridFluctuationEnergy": 0.3599999999999999,
+          "analyticFluctuationEnergy": 0.36,
+          "gridEnergyLoss": 0,
+          "analyticHeat": 0
+        },
+        {
+          "step": 13,
+          "time": 0.26,
+          "meanVelocity": 0.6999999999999997,
+          "gridAmplitude": 1.2,
+          "analyticAmplitude": 1.2,
+          "gridFluctuationEnergy": 0.3599999999999999,
+          "analyticFluctuationEnergy": 0.36,
+          "gridEnergyLoss": 0,
+          "analyticHeat": 0
+        },
+        {
+          "step": 26,
+          "time": 0.52,
+          "meanVelocity": 0.6999999999999997,
+          "gridAmplitude": 1.2,
+          "analyticAmplitude": 1.2,
+          "gridFluctuationEnergy": 0.3599999999999999,
+          "analyticFluctuationEnergy": 0.36,
+          "gridEnergyLoss": 0,
+          "analyticHeat": 0
+        },
+        {
+          "step": 39,
+          "time": 0.78,
+          "meanVelocity": 0.6999999999999997,
+          "gridAmplitude": 1.2,
+          "analyticAmplitude": 1.2,
+          "gridFluctuationEnergy": 0.3599999999999999,
+          "analyticFluctuationEnergy": 0.36,
+          "gridEnergyLoss": 0,
+          "analyticHeat": 0
+        },
+        {
+          "step": 52,
+          "time": 1.04,
+          "meanVelocity": 0.6999999999999997,
+          "gridAmplitude": 1.2,
+          "analyticAmplitude": 1.2,
+          "gridFluctuationEnergy": 0.3599999999999999,
+          "analyticFluctuationEnergy": 0.36,
+          "gridEnergyLoss": 0,
+          "analyticHeat": 0
+        },
+        {
+          "step": 65,
+          "time": 1.3,
+          "meanVelocity": 0.6999999999999997,
+          "gridAmplitude": 1.2,
+          "analyticAmplitude": 1.2,
+          "gridFluctuationEnergy": 0.3599999999999999,
+          "analyticFluctuationEnergy": 0.36,
+          "gridEnergyLoss": 0,
+          "analyticHeat": 0
+        },
+        {
+          "step": 78,
+          "time": 1.56,
+          "meanVelocity": 0.6999999999999997,
+          "gridAmplitude": 1.2,
+          "analyticAmplitude": 1.2,
+          "gridFluctuationEnergy": 0.3599999999999999,
+          "analyticFluctuationEnergy": 0.36,
+          "gridEnergyLoss": 0,
+          "analyticHeat": 0
+        },
+        {
+          "step": 91,
+          "time": 1.82,
+          "meanVelocity": 0.6999999999999997,
+          "gridAmplitude": 1.2,
+          "analyticAmplitude": 1.2,
+          "gridFluctuationEnergy": 0.3599999999999999,
+          "analyticFluctuationEnergy": 0.36,
+          "gridEnergyLoss": 0,
+          "analyticHeat": 0
+        },
+        {
+          "step": 100,
+          "time": 2,
+          "meanVelocity": 0.6999999999999997,
+          "gridAmplitude": 1.2,
+          "analyticAmplitude": 1.2,
+          "gridFluctuationEnergy": 0.3599999999999999,
+          "analyticFluctuationEnergy": 0.36,
+          "gridEnergyLoss": 0,
+          "analyticHeat": 0
+        }
+      ]
+    }
+  ],
+  "convergence": [
+    {
+      "fromN": 32,
+      "toN": 64,
+      "amplitudeErrorRatio": 4.019975697005692,
+      "energyErrorRatio": 4.017251451977562,
+      "observedAmplitudeOrder": 2.0071867795347136,
+      "observedEnergyOrder": 2.0062087668768878
+    },
+    {
+      "fromN": 64,
+      "toN": 128,
+      "amplitudeErrorRatio": 4.004963277820225,
+      "energyErrorRatio": 4.004289083104646,
+      "observedAmplitudeOrder": 2.001789014381916,
+      "observedEnergyOrder": 2.001546130943806
+    }
+  ]
+}

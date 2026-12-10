@@ -67,9 +67,24 @@ chosen lattice Hamiltonian.
 It does not encode every complex wavefunction using half the storage. The
 default compact packet is a parity projection of the default complex packet,
 then independently normalized. Therefore their exact pointwise initial
-densities and detector distributions need not be identical. Nearby cell
+densities and two-dimensional detector distributions need not be identical. Nearby cell
 averaging can make the smooth envelopes comparable; it is a display or
 coarse-graining operation, not an identity between the original states.
+
+The height-integrated y profile has a stronger, exact special-case identity:
+on the offered even grids, a z-mirror-even initial packet and symmetric geometry
+make the projection's extra density term odd under z reflection. It cancels in
+the z sum, including symmetrically absorbed detector probability. Thus the
+default y profiles must agree up to roundoff, even before normalization.
+The new source offset and z-phase-tilt controls break this guarantee. Small
+detector differences can still persist for smooth packets; the interface can
+also measure the full volume's density difference on demand.
+
+See [the representation study](representation-study.md) for a distinct, exact
+mirror decoder that reconstructs the full symmetric wave from one real field,
+including compatible mirror-symmetric potentials. This new CPU representation
+is not the same as the browser's original pointwise compact projection. Its
+strict encoder rejects asymmetric states rather than silently dropping data.
 
 A position-dependent real potential generally creates the missing component
 at each voxel. The finite-barrier preset therefore uses the full complex
@@ -228,10 +243,10 @@ It uses Python ctypes, without PyOpenGL. The tested backend was **Mesa llvmpipe
 (LLVM 19.1.7), OpenGL ES 3.2 Mesa 25.0.7**, a software renderer. This is actual
 shader execution, not a physical GPU performance measurement.
 
-All three evolution/reduction shaders and the volume renderer compiled. All five
+All three evolution/reduction shaders and the volume renderer compiled. All seven
 Float32 shader-versus-Float64 reference checks passed, including odd/even grids,
 the compact encoding, hard walls, potential phases, absorber accounting, unused
-atlas cells, and renderer calls interleaved with evolution. The largest relative
+atlas cells, source-height/phase asymmetry, and renderer calls interleaved with evolution. The largest relative
 state error was about `6.82e-7`; the largest component error was about `1.93e-7`.
 The largest probability-budget error in those twelve-step cases was about `9.01e-7`.
 
@@ -253,6 +268,15 @@ The available remote browser loaded the published HTML/CSS successfully but did
 not expose WebGL2. Consequently the browser-specific GPU check reported
 **unavailable**, not a pass. Browser integration, mobile frame rate and device
 driver behavior remain distinct from the native GLES checks above.
+
+The follow-up representation tests add 14 CPU checks for encoding, symmetry
+guards, current direction and arbitrary complex-state recovery. Six streamed
+density-readback checks exercise the actual JavaScript method with a minimal
+readPixels stub populated from real Float32 atlases; they are not browser tests.
+The [saved 32³ study](../experiments/results/quantum3d-representation.md),
+[actual-shader 48³ probes](../experiments/results/quantum3d-native-probes.json)
+and [viscous-shear check](../experiments/results/viscous-shear.json) document
+parameters, error measures, memory accounting and their separate scopes.
 
 ## Scope
 
