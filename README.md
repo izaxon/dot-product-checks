@@ -23,6 +23,11 @@ Neither of us is a physicist. Treat this as a reader's reproducibility check, no
 
 Sources are in `docs/`.
 
+- [How much information is enough?](https://izaxon.github.io/dot-product-checks/structure-budget.html):
+  an interactive Swedish report with measured error versus stored state. Explore the 3D wave,
+  its probability current and energy, and separate periodic 2D viscous-flow experiments.
+  This report works without WebGL.
+
 ### The 3D model
 
 The new lab uses a cubic lattice with six nearest neighbours. Its Hamiltonian is
@@ -72,6 +77,38 @@ node tests/quantum3d-density.mjs
 node experiments/quantum3d-representation.mjs --n=32 --steps=150
 node experiments/viscous-shear.mjs
 ```
+
+### Wave, flow and energy versus information budget
+
+The [next bounded study](docs/structure-budget-study.md) measures actual sparse coefficient and
+index payloads against explicit accuracy requirements. At 1% encoding error in all five wave
+metrics, a common capacity of 2,048 sine modes passes the symmetric 32³ snapshots and 6,144 passes
+the shifted/tilted source snapshots. This is snapshot encoding with fresh mode selection, not
+a reduced double-slit time integrator. Both phase and probability-current errors are measured.
+
+A separate dealiased 2D Navier–Stokes solver evolves reduced Fourier models independently.
+An invariant shear needs one mode pair; two interacting initial pairs create further modes and
+cannot remain restricted to their starting support. A tested K=7 square basis passes the 1%
+velocity/energy/dissipation/heat requirements with 224 real vorticity coefficients and 1,820 bytes
+including mean velocity, heat and basis metadata. Tiny high-frequency modes provide concrete
+counterexamples to selecting state only by probability mass or kinetic energy.
+
+All sizes describe encoded state, while the reference calculations still use dense arrays.
+No GPU-memory, runtime or universal-minimum claim is made. Full results:
+[wave](experiments/results/wave-structure-budget.md),
+[flow](experiments/results/flow-structure-budget.md),
+[interactive report](https://izaxon.github.io/dot-product-checks/structure-budget.html).
+
+```sh
+python tests/wave-structure-budget.py
+python experiments/wave-structure-budget.py
+python experiments/flow-structure-budget.py
+python scripts/build-structure-report.py
+```
+
+The quantum lab embeds its CSS to avoid depending on a separate stylesheet request.
+After editing `docs/quantum3d.css`, run `node scripts/inline-quantum-styles.mjs`;
+`node scripts/inline-quantum-styles.mjs --check` verifies that the copies agree.
 
 ## Run it
 

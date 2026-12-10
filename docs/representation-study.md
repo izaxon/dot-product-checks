@@ -1,5 +1,10 @@
 # Hur lite information räcker? Första studien
 
+**Nästa etapp är genomförd:** [rätt våg, rätt flöde och rätt energi mot en
+uppmätt lagringsbudget](structure-budget-study.md). Där finns både
+kodning av 3D-vågbilder och självständigt utvecklade reducerade 2D-flöden.
+[Utforska felgränserna interaktivt](https://izaxon.github.io/dot-product-checks/structure-budget.html).
+
 Status: 10 december 2026. Detta är ett avgränsat experiment med representationer
 av en bestämd gittermodell. Det visar vilka förenklingar som är exakta under
 angivna villkor, och ger konkreta motexempel när villkoren bryts. Det bevisar
