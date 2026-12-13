@@ -286,3 +286,6 @@ Each study includes its commands and measurements. Open the interactive HTML fil
 
 - **04** [Generate local interactions](docs/local.md) · [Interactive report](docs/lokala-regler.html).
   Tests geometry, memory and runtime tradeoffs and a calibrated triad rotation.
+- **05** [Phase and adaptive support](docs/birth.md) · [Interactive report](docs/fas-och-flode.html).
+  Checks when symmetry suppresses a signal and when a sparse approximation misses it.
+  Original NumPy version in [requirements.txt](experiments/birth/requirements.txt).

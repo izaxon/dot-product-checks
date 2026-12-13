@@ -1,0 +1,22 @@
+{
+  "mirror": {
+    "phase": 1e-05,
+    "probe": 0.05,
+    "referencePeak": 8.681503506703365e-13,
+    "onlinePeak": 0.0,
+    "tightPeak": 0.0,
+    "estimatePeak": 8.674989663916939e-13,
+    "relativePeakError": 0.0007503127518633246,
+    "maxNormErrorOverPeak": 0.0005958028525157729
+  },
+  "wave": {
+    "phase": 1e-05,
+    "probe": 0.05,
+    "referencePeak": 1.6928340236079277e-11,
+    "onlinePeak": 0.0,
+    "tightPeak": 0.0,
+    "estimatePeak": 1.6914237856723148e-11,
+    "relativePeakError": 0.0008330633221840245,
+    "maxNormErrorOverPeak": 0.0004942451701673404
+  }
+}
