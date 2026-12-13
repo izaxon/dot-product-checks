@@ -1,0 +1,265 @@
+<!doctype html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lokala regler för vågor och flöden</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#153144;background:#f6f7f4;font:17px/1.6 system-ui,sans-serif}
+main{width:min(100%,920px);margin:auto;padding:40px clamp(14px,4vw,48px) 72px}header{font-weight:750;color:#006b64;letter-spacing:.14em;font-size:12px}
+h1,h2,h3{line-height:1.13;letter-spacing:-.03em}h1{font-size:clamp(34px,5vw,57px);max-width:760px;margin:18px 0}
+h2{font-size:29px;margin-top:48px}h3{font-size:22px;margin-top:36px}a{color:#006b64}li{margin:14px 0}
+h1+p{font-size:20px}strong{color:#005d5a}section{border-radius:20px;padding:clamp(14px,3vw,26px);background:white;box-shadow:0 6px 26px #17394210;border:1px solid #d5e0dc;margin:28px 0}
+button,select{font:inherit;font-size:15px;padding:7px 10px;border:1px solid #b1c8c2;background:#f8faf8;color:#183746;border-radius:8px;cursor:pointer}
+button:hover,button[aria-pressed=true]{color:white;background:#075e5a}label{font-weight:600;font-size:15px}#buttons,.line{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+svg{display:block;width:100%;height:auto}#map{background:#f2f6f5;border-radius:12px}#explain{margin:12px 0;font-size:16px;min-height:3em}
+#plot{max-width:590px;margin:auto}input{accent-color:#007870;flex:1;min-width:100px}
+#value{font-variant-numeric:tabular-nums;font-weight:650}small{display:block;color:#466271;font-size:14px}
+.scroll{overflow:auto}table{width:100%;font-size:15px;border-collapse:collapse;font-variant-numeric:tabular-nums;background:#fff}td,th{padding:9px 10px;border-bottom:1px solid #d4dfdc;min-width:62px}th{background:#e2eeeb;color:#174943;text-align:left}pre{padding:16px;background:#133244;color:white;border-radius:9px;font-size:15px;overflow:auto}code{white-space:pre-wrap;overflow-wrap:anywhere}#map text,#plot text{font:15px system-ui}
+@media(max-width:540px){body{font-size:16px}button{font-size:14px}td,th{padding:7px}h1+p{font-size:18px}}
+</style></head>
+<body><main><header>DOT PRODUCT CHECKS　 /　 EXPERIMENT 04</header><h1>Kan kopplingarna räknas fram?</h1>
+<p>Ja, i båda försöken. Vi kan gå ännu ett steg. En av flödets egna tripplar kan utföra vågens rotationer. Den tredje komponenten håller då takten medan de andra två växlar amplitud.</p>
+
+<section><div id="buttons"><button>Fast tredje tal</button><button>Alla tre ändras</button><button>Parallella</button><button>Utanför</button></div>
+<div class="line"><label>p <select id="p"></select></label><label>q <select id="q"></select></label><strong id="sum"></strong></div>
+<svg id="map" viewBox="0 0 640 248" role="img" aria-label="De 100 valda vågvektorerna i sju rader"></svg>
+<small>De grå punkterna visar urvalet. Grön är p, orange är q och lila är summan k när den finns.</small>
+<div id="explain" aria-live="polite"></div>
+<div id="demo"><div class="line"><label for="z">Startvärde Z</label><input id="z" type="range" min="-1" max="1" value="1" step=".05"><output id="value" for="z"></output></div>
+<svg id="plot" viewBox="0 0 510 244" role="img" aria-label="Amplituderna X, Y och Z över tid för en isolerad trippel"></svg>
+<small>Startvärden X = 1 och Y = 0. Kurvorna beräknas för en isolerad trippel utan viskositet med Runge–Kutta av fjärde ordningen. Dra Z genom noll och se hur rotationen vänder i första exemplet.</small></div>
+</section>
+<h2>En trippel som blir en vågrotation</h2>
+<p>Välj tre vågvektorer ur försöket med 100 komponenter. De anger hur snabbt ett mönster varierar i två riktningar.</p>
+<p><code>p = (1, 2)    q = (−1, 2)    k = (0, 4) = p + q</code></p>
+<p>Vektorerna har kvadrerade längder 5, 5 och 16. Kalla deras reella amplituder X, Y och Z. För just den här isolerade trippeln ger flödeskoden</p>
+<pre><code>dX/dt = −2,2 Y Z
+dY/dt =  2,2 X Z
+dZ/dt =  0
+</code></pre>
+<p>Därför rör sig (X, Y) på en cirkel med konstant vinkelhastighet 2,2 Z. När Z = 1 kan vi använda samma trippel för varje par av reella tal i vågsimuleringen. Ett negativt Z vänder rotationen. I ett helt flöde kan andra tripplar samtidigt påverka Z.</p>
+<p><strong>Så testades det.</strong> För en vågkoppling mellan i och j roteras först (Reᵢ, Imⱼ), sedan (Reⱼ, Imᵢ). Vi bytte ut båda mot flödets implicita mittpunktssteg med samma fasta tredje värde. Mittpunktsmetoden vrider med vinkeln 2 atan(2,2 Δt / 2). Därför måste vi välja Δt = 2 tan(θ/2) / 2,2 för att exakt få den begärda vinkeln θ i exakt aritmetik. Det är en kalibrering av ett numeriskt steg.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th>Dubbelspalt 32³</th>
+  <th style="text-align:right">Största relativa L²-fel i fältet</th>
+  <th style="text-align:right">Största absoluta L¹-fel i förlusterna</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Centrerad</td>
+  <td style="text-align:right">1,317 × 10⁻¹²</td>
+  <td style="text-align:right">1,411 × 10⁻¹²</td>
+</tr>
+<tr>
+  <td>Förskjuten och lutad</td>
+  <td style="text-align:right">1,316 × 10⁻¹²</td>
+  <td style="text-align:right">1,347 × 10⁻¹²</td>
+</tr>
+</tbody>
+</table></div>
+<p>Maxima över samtliga 1 200 steg per fall mot vanliga rotationer. Förlustfelet summerar avvikelser i både detektor och utflöde. Spalterna, ordningen, absorptionen och valet av θ kommer fortfarande från vågmodellen. Resultatet visar en gemensam lokal beräkning. Vi har varken härlett vågekvationen ur Navier–Stokes eller simulerat ett fritt flöde som självt bildar en dubbelspalt.</p>
+<h2>Hur ett par hittar sin tredje komponent</h2>
+<p>Vågen lägger en enhetsvektor till en position och kontrollerar att båda cellerna är öppna. Flödet lägger ihop två vågvektorer och kontrollerar att summan finns i den valda mängden. I båda fallen gör vi ett steg i ett heltalsgitter. Vad en adress betyder skiljer sig mellan rumskoordinater och frekvenser.</p>
+<p>I flödet får vi en koppling när k = p + q finns och D = pₓqᵧ − pᵧqₓ är skild från noll. Vi räknar varje oordnat par en gång i det valda halvplanet. För reella fält representerar varje sådan komponent även sin negativa frekvens genom komplexkonjugering. En lagrad komponent med amplitud noll kan väckas. En utelämnad komponent ingår över huvud taget inte i modellen.</p>
+<h3>Vad bestämmer lagen?</h3>
+<p>För en translationssymmetrisk bilinjär operation på Fourierfunktioner måste två ingångar med fasfaktorer exp(i p·a) och exp(i q·a) ge en utgång med deras produkt för varje förskjutning a. Den enda möjliga utgående frekvensen är p + q, om uttrycket är skilt från noll.</p>
+<p>Anta dessutom att operationen är antisymmetrisk och följer produktregeln i båda argumenten på hela Fourieralgebran. Då gäller c(p,q+r) = c(p,q)+c(p,r) för koefficienten framför den utgående Fourierfunktionen. Samma sak gäller första argumentet. Expansion i basen (1,0), (0,1) ger då exakt c(p,q) = α D. En enda konstant α återstår. Detta gäller före projektionen på en ändlig mängd. Produktregeln behöver inte överleva när frekvenser tas bort.</p>
+<p>För 2D-flödet använder vi virvelfunktionen i Fourierform, amplituder normaliserade som ωₚ / |p| och den tidigare modellens tecken och tidsskala. Med u = |p|², v = |q|², w = |k|² blir den reella delen av beräkningen för en reell trippel</p>
+<pre><code>g = D / √(uvw)
+(A, B, C) = g (v−w, w−u, u−v)
+(dX/dt, dY/dt, dZ/dt) = (A YZ, B ZX, C XY)
+</code></pre>
+<p>Energin X²+Y²+Z² och enstrofin uX²+vY²+wZ² bevaras i den odämpade trippeln eftersom A+B+C = uA+vB+wC = 0. När vikterna inte alla är lika bestämmer dessa två krav en riktning för (A,B,C). Skalan g kräver mer information. För komplexa amplituder använder koden den tidigare uppdelningen i tre reella projektioner per trippel.</p>
+<p><strong>Ett motexempel.</strong> Med p = (1,0) och q = (1,2) har både (2,2) och (−2,2) vikten 8. Bara (2,2) är summan. Energi och enstrofi ser exakt samma vikter i båda fallen. Det är alltså riktningen, symmetrin och den tillåtna mängden som kompletterar bevarandelagarna. En ensam amplitud kan inte avgöra vilka andra komponenter som finns.</p>
+<h2>Sju rader ersätter 1 677 tripplar</h2>
+<p>I det tidigare urvalet med 100 komponenter är alla heltal mellan respektive rads gränser med.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th>y</th>
+  <th style="text-align:right">0</th>
+  <th style="text-align:right">1</th>
+  <th style="text-align:right">2</th>
+  <th style="text-align:right">3</th>
+  <th style="text-align:right">4</th>
+  <th style="text-align:right">5</th>
+  <th style="text-align:right">6</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Minsta x</td>
+  <td style="text-align:right">1</td>
+  <td style="text-align:right">−6</td>
+  <td style="text-align:right">−9</td>
+  <td style="text-align:right">−8</td>
+  <td style="text-align:right">−10</td>
+  <td style="text-align:right">−8</td>
+  <td style="text-align:right">1</td>
+</tr>
+<tr>
+  <td>Största x</td>
+  <td style="text-align:right">7</td>
+  <td style="text-align:right">5</td>
+  <td style="text-align:right">10</td>
+  <td style="text-align:right">8</td>
+  <td style="text-align:right">10</td>
+  <td style="text-align:right">6</td>
+  <td style="text-align:right">8</td>
+</tr>
+<tr>
+  <td>Startindex</td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">7</td>
+  <td style="text-align:right">19</td>
+  <td style="text-align:right">39</td>
+  <td style="text-align:right">56</td>
+  <td style="text-align:right">77</td>
+  <td style="text-align:right">92</td>
+</tr>
+</tbody>
+</table></div>
+<p>Om p = (x,y) och q = (s,t) ligger summan på rad y+t. Skär intervallet för s på rad t med intervallet på rad y+t förskjutet med −x. Hoppa över parallella par och dubbletter. För varje kvarvarande s är indexet för summan direkt start[y+t] + x + s − min[y+t].</p>
+<p>Två gränser och ett startindex per rad tar <strong>21 byte</strong> i tre typade arrayer. Startindex kan också beräknas ur radlängderna. Då räcker 14 byte för gränserna. Den körda varianten använder 21. Dessa tal avser enbart geometrin. Tillstånd, vikter, dämpning, temporära variabler och JavaScripts objektkostnader tillkommer. Som jämförelse skulle en rak tabell med tre enbytesindex per trippel ta 5 031 byte före koefficienter. Det är en beräknad jämförelse och ingen mätning av processens minne. Rader med inre hål avvisas av koden.</p>
+<p>För vågen genereras alla 91 414 grannpar från axel, paritet, vägg och öppningar. Tidigare indexarrayer tog 365 656 byte, nu finns inga lagrade par. Koden är specialiserad för standardspalterna på 32³. Förberedelsen av starttillstånd och förluster använder fortfarande den ursprungliga geometrin.</p>
+<h2>Ett exakt optimum när ordningen måste bevaras</h2>
+<p>Om vi vill behålla det gamla indexet för varje komponent kan vi i stället ge varje vågvektor en adress i en ändlig grupp. Sökningen gäller alla additiva avbildningar av heltalsplanet med ändlig bild. Vi kräver olika adresser för olika valda vektorer. Den strikta varianten kräver dessutom att varje icke-parallellt par med en upptagen summaadress verkligen har den vektorn som summa. Den kontrollerade varianten får jämföra koordinater vid en träff.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th>Komponenter</th>
+  <th style="text-align:right">Tripplar</th>
+  <th style="text-align:right">Minst antal adresser, strikt</th>
+  <th style="text-align:right">Minst antal, med kontroll</th>
+  <th>Strikt adressformel</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>19</td>
+  <td style="text-align:right">50</td>
+  <td style="text-align:right">55</td>
+  <td style="text-align:right">19</td>
+  <td>(x − 17y) mod 55</td>
+</tr>
+<tr>
+  <td>47</td>
+  <td style="text-align:right">363</td>
+  <td style="text-align:right">139</td>
+  <td style="text-align:right">50</td>
+  <td>(x + 15y) mod 139</td>
+</tr>
+<tr>
+  <td>100</td>
+  <td style="text-align:right">1 677</td>
+  <td style="text-align:right">330</td>
+  <td style="text-align:right">121</td>
+  <td>(x + 28y) mod 330</td>
+</tr>
+</tbody>
+</table></div>
+<p>För 100 komponenter fungerar (x − 19y) mod 121 med koordinatkontroll. De två adresstabellerna med koordinater och förberäknade adresser tar 730 respektive 421 byte. Tabellen över minsta antal adresser gäller dessa exakta urval, även när de används med andra amplituder. Radmetoden ovan arbetar på ett annat sätt och omfattas inte av gränsen.</p>
+<h3>Varför sökningen är fullständig</h3>
+<p>Kärnan hos varje sådan avbildning är ett delgitter. Ta minsta positiva horisontella steg a och minsta positiva höjd d i gittret. Reducera x-koordinaten vid höjd d modulo a till b. Då är (a,0) och (b,d) en entydig bas av denna form. Subtrahera först multipler av (b,d), sedan av (a,0). Kvar blir exakt ad möjliga rester. Därmed räcker det att pröva varje faktorisering av adressantalet ad och varje heltal 0 ≤ b &lt; a. Adressantal under antalet komponenter är omöjliga genom lådprincipen.</p>
+<p>Vi förbjuder att någon icke-noll skillnad p−q hamnar i kärnan. I strikt läge förbjuder vi även varje icke-noll p+q−k för undersökta par och valda k. Detta är nödvändigt och tillräckligt. Den strikta sökningen för 100 komponenter prövade 81 780 kärnor från 100 till och med 330 adresser. Precis en fungerade. Entydigheten gäller kärnan, adresserna kan döpas om. En andra implementation kontrollerade resultaten genom att faktiskt slå upp summorna. Förberedelsen är en separat sökning som kan bli dyr för stora urval.</p>
+<h2>Vad kostar det att räkna fram kopplingarna?</h2>
+<p>Median i mikrosekunder per tidssteg, nio mätningar efter två uppvärmningsomgångar i Node.js 26.5.1 på Windows x64. Varje kolumn mäter själva stegen. Anpassning av ordning och sökning efter adresser ligger utanför tiden.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th>Fall</th>
+  <th style="text-align:right">Lagrad lista</th>
+  <th style="text-align:right">Strikt</th>
+  <th style="text-align:right">Kontroll</th>
+  <th style="text-align:right">Sju eller färre rader</th>
+  <th style="text-align:right">Lagrad i radordning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>19 reella</td>
+  <td style="text-align:right">2,28</td>
+  <td style="text-align:right">4,82</td>
+  <td style="text-align:right">5,01</td>
+  <td style="text-align:right">3,54</td>
+  <td style="text-align:right">2,28</td>
+</tr>
+<tr>
+  <td>47 reella</td>
+  <td style="text-align:right">12,87</td>
+  <td style="text-align:right">30,72</td>
+  <td style="text-align:right">31,72</td>
+  <td style="text-align:right">21,46</td>
+  <td style="text-align:right">12,95</td>
+</tr>
+<tr>
+  <td>100 reella</td>
+  <td style="text-align:right">65,46</td>
+  <td style="text-align:right">185,96</td>
+  <td style="text-align:right">203,22</td>
+  <td style="text-align:right">108,30</td>
+  <td style="text-align:right">62,27</td>
+</tr>
+<tr>
+  <td>100 komplexa</td>
+  <td style="text-align:right">479,23</td>
+  <td style="text-align:right">684,28</td>
+  <td style="text-align:right">708,90</td>
+  <td style="text-align:right">569,94</td>
+  <td style="text-align:right">460,58</td>
+</tr>
+</tbody>
+</table></div>
+<p>Vid samma ordning gav alla tre metoder bitidentiska tillstånd efter varje steg samt identisk förlustbokföring, 600 steg med Δt = 0,005 och viskositet 0,03. Radmetoden ändrar ordningen i 100-fallen. Jämfört med den gamla ordningen blev det största relativa L²-felet då 2,33 × 10⁻⁶ eller mindre efter återställning av index. Vid noll viskositet var den största relativa driften i energi eller enstrofi under 200 steg framåt och 200 bakåt mindre än 6,60 × 10⁻¹⁴. Det relativa återgångsfelet låg under 3,55 × 10⁻¹⁴.</p>
+<p>Vågens lagrade lista tog 786 µs per steg, genererade par 1 121 µs. Båda gav bitidentiska tillstånd under 1 200 steg med Δt = 0,06 i vardera testet. Den separata körningen med flödestrippeln ingår bara i noggrannhetstestet. Tiderna är lokala och kan variera. Jämförelsen gäller den tidigare rotationsmetoden, inte en exakt lösning av den kontinuerliga fysiken.</p>
+<h2>Reproducera</h2>
+<p>Packa upp och kör från rotkatalogen med Node.js 26. Inga externa paket behövs.</p>
+<pre><code>node experiments/local/test.mjs
+node experiments/local/run.mjs
+node experiments/local/bridge.mjs
+</code></pre>
+<p>Testet verifierar minimisökningen, alla kopplingar i de tre urvalen, motexemplet och 150 extra radgeometrier. Nästa kommando skriver om experiments/local/results.json med lokala tider i millisekunder per steg. Flödets tidsserier följer tabellens kolumnordning, de tre geometrimåtten följer ordningen strikt, kontroll, rad. Det sista kommandot skriver om experiments/local/bridge.json.</p>
+<h2>Matematisk bakgrund</h2>
+<p>Fourierformen av Eulers ekvationer och Hermites normalform är etablerade verktyg. De numeriska försöken och de ändliga minimisökningarna ovan gäller detta projekt. Ingen allmän nyhetsprioritet görs gällande.</p>
+<ul>
+<li><a href="https://arxiv.org/pdf/1505.01667">Dullin, Marangell och Worthington, om Poissonstrukturen för 2D-Euler, avsnitt 2</a></li>
+<li><a href="https://arminstraub.com/downloads/math/hermitenormalform.pdf">Hermites normalform och uppräkning av delgitter</a></li>
+<li><a href="https://github.com/izaxon/dot-product-checks/">Projektets källkod på GitHub</a></li>
+</ul>
+</main>
+<script>
+const $=id=>document.getElementById(id),lo=[1,-6,-9,-8,-10,-8,1],hi=[7,5,10,8,10,6,8],S=[];
+for(let y=0;y<7;y++)for(let x=lo[y];x<=hi[y];x++)S.push([x,y]);
+const options=S.map(([x,y],i)=>'<option value="'+i+'">('+x+', '+y+')</option>').join('');
+$('p').innerHTML=$('q').innerHTML=options;
+const presets=[[[1,2],[-1,2]],[[1,0],[1,2]],[[1,0],[2,0]],[[8,6],[1,2]]];
+const index=([x,y])=>S.findIndex(([u,v])=>x===u&&y===v);
+const col=['#007566','#c04c0b','#7352a3'],buttons=[...document.querySelectorAll('button')];
+function choose(n){$('p').value=index(presets[n][0]);$('q').value=index(presets[n][1]);$('z').value=1;draw()}
+function draw(){
+ const i=+$('p').value,j=+$('q').value,[x,y]=S[i],[u,v]=S[j],k=index([x+u,y+v]),D=x*v-y*u;
+ buttons.forEach((b,t)=>b.setAttribute('aria-pressed',String(index(presets[t][0])===i&&index(presets[t][1])===j)));
+ $('sum').textContent='k = ('+(x+u)+', '+(y+v)+')';
+ let dots='';
+ for(let r=0;r<=6;r++)dots+='<text x="12" y="'+(211-r*30)+'" fill="#435969">'+r+'</text>';
+ for(let a=-10;a<=10;a+=2)dots+='<text x="'+(330+28*a)+'" y="237" text-anchor="middle" fill="#435969">'+a+'</text>';
+ S.forEach(([a,b],n)=>{const t=[i,j,k].indexOf(n);dots+='<circle cx="'+(330+28*a)+'" cy="'+(206-30*b)+'" r="'+(t<0?5:10)+'" fill="'+(col[t]||'#aec2c3')+'"><title>('+a+', '+b+')</title></circle>'});
+ $('map').innerHTML=dots;
+ $('demo').hidden=k<0||!D;
+ if(!D||k<0){$('explain').textContent=!D?'Ingen koppling. Vektorerna är parallella och determinanten är noll.':'Ingen koppling. Summan ligger utanför urvalet, även om vektorerna har olika riktning.';return;}
+ const a=x*x+y*y,b=u*u+v*v,c=(x+u)**2+(y+v)**2,g=D/Math.sqrt(a*b*c);
+ const A=g*(b-c),B=g*(c-a),C=g*(a-b);
+ $('explain').textContent='Vikterna är '+[a,b,c].join(', ')+'. '+(!C?'X och Y roterar. Z är konstant.':!A?'X är konstant. Y och Z roterar.':!B?'Y är konstant. X och Z roterar.':'Alla tre kan ändras. De två bevarandelagarna binder ihop deras rörelser.');
+ const initial=+$('z').value;$('value').textContent=initial.toFixed(2).replace('.',',');
+ const f=([X,Y,Z])=>[A*Y*Z,B*X*Z,C*X*Y],add=(r,d,h)=>r.map((v,l)=>v+h*d[l]);
+ let state=[1,0,initial],paths=['','',''],dt=4/2400;
+ for(let n=0;n<=2400;n++){
+   if(n%5===0)state.forEach((v,l)=>paths[l]+=(n?'L':'M')+(30+450*n/2400).toFixed(2)+' '+(121-65*v).toFixed(2));
+   const a=f(state),b=f(add(state,a,dt/2)),c=f(add(state,b,dt/2)),d=f(add(state,c,dt));
+   state=state.map((v,l)=>v+dt*(a[l]+2*b[l]+2*c[l]+d[l])/6);
+ }
+ let graph='<path d="M30 56H480M30 121H480M30 186H480" stroke="#cfddda"/><g fill="#4a6374"><text x="6" y="60">1</text><text x="6" y="126">0</text><text x="1" y="190">−1</text><text x="30" y="231">0</text><text x="230" y="231">tid</text><text x="472" y="231">4</text></g>';
+ paths.forEach((p,t)=>graph+='<path d="'+p+'" stroke="'+col[t]+'" fill="none" stroke-width="2.5"/><text x="'+(130+t*100)+'" y="20" fill="'+col[t]+'">'+'XYZ'[t]+'</text>');
+ $('plot').innerHTML=graph;
+}
+buttons.forEach((b,n)=>b.onclick=()=>choose(n));for(const key of ['p','q','z'])$(key).oninput=draw;choose(0);
+</script></body></html>

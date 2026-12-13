@@ -1,0 +1,2770 @@
+{
+  "flows": [
+    {
+      "seeds": [
+        [
+          1,
+          0,
+          1.6
+        ],
+        [
+          1,
+          2,
+          1.4
+        ]
+      ],
+      "modes": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          -7,
+          2
+        ],
+        [
+          -6,
+          2
+        ],
+        [
+          -5,
+          2
+        ],
+        [
+          -4,
+          2
+        ],
+        [
+          -3,
+          2
+        ],
+        [
+          -2,
+          2
+        ],
+        [
+          -1,
+          2
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          5,
+          2
+        ],
+        [
+          6,
+          2
+        ],
+        [
+          7,
+          2
+        ]
+      ],
+      "complex": false,
+      "three": false,
+      "gateCount": 50,
+      "tolerance": 0.01,
+      "runs": [
+        {
+          "dt": 0.02,
+          "energyBalance": 2.5574243114671622e-15,
+          "enstrophyBalance": 2.947494755642009e-15,
+          "heat": 0.15497017944084202,
+          "enstrophyLoss": 0.4950983074042562,
+          "maxIterations": 3,
+          "sameSupport": {
+            "velocityRelativeL2": 6.294185953965509e-05,
+            "fluctuationEnergyRelative": 1.3637299206896175e-06,
+            "dissipationRateRelative": 1.8356344784009176e-05,
+            "finalHeatRelative": 5.130657258156646e-06
+          },
+          "full": {
+            "velocityRelativeL2": 0.00997038889522443,
+            "fluctuationEnergyRelative": 4.9256278212482204e-05,
+            "dissipationRateRelative": 0.0006174865358208364,
+            "finalHeatRelative": 0.00016257321798307522
+          },
+          "passes": true,
+          "halvingRatio": null
+        },
+        {
+          "dt": 0.01,
+          "energyBalance": 1.429148879937532e-14,
+          "enstrophyBalance": 5.108990909779482e-15,
+          "heat": 0.15496958315879092,
+          "enstrophyLoss": 0.49510704787785276,
+          "maxIterations": 3,
+          "sameSupport": {
+            "velocityRelativeL2": 1.573609235032555e-05,
+            "fluctuationEnergyRelative": 3.4100140036013897e-07,
+            "dissipationRateRelative": 4.589435438422007e-06,
+            "finalHeatRelative": 1.2829162761018864e-06
+          },
+          "full": {
+            "velocityRelativeL2": 0.00997655887935759,
+            "fluctuationEnergyRelative": 4.870290706861475e-05,
+            "dissipationRateRelative": 0.0006147943964550502,
+            "finalHeatRelative": 0.00015872487120605072
+          },
+          "passes": true,
+          "halvingRatio": 3.9998405028649273
+        },
+        {
+          "dt": 0.005,
+          "energyBalance": 2.5724679838875576e-14,
+          "enstrophyBalance": 2.5348454898521275e-14,
+          "heat": 0.15496943405143335,
+          "enstrophyLoss": 0.4951092332112804,
+          "maxIterations": 3,
+          "sameSupport": {
+            "velocityRelativeL2": 3.934056368751407e-06,
+            "fluctuationEnergyRelative": 8.525608381472867e-08,
+            "dissipationRateRelative": 1.1473693832314658e-06,
+            "finalHeatRelative": 3.2074327527276125e-07
+          },
+          "full": {
+            "velocityRelativeL2": 0.009978132787227409,
+            "fluctuationEnergyRelative": 4.856451740098001e-05,
+            "dissipationRateRelative": 0.000614120996688812,
+            "finalHeatRelative": 0.00015776254671906464
+          },
+          "passes": true,
+          "halvingRatio": 3.999966160962732
+        },
+        {
+          "dt": 0.0025,
+          "energyBalance": 2.888385104715854e-14,
+          "enstrophyBalance": 3.36014402143189e-14,
+          "heat": 0.1549693967722914,
+          "enstrophyLoss": 0.4951097795580763,
+          "maxIterations": 3,
+          "sameSupport": {
+            "velocityRelativeL2": 9.835102462634578e-07,
+            "fluctuationEnergyRelative": 2.131579607470629e-08,
+            "dissipationRateRelative": 2.8683170282500693e-07,
+            "finalHeatRelative": 8.018516717278601e-08
+          },
+          "full": {
+            "velocityRelativeL2": 0.009978528226137772,
+            "fluctuationEnergyRelative": 4.852991705506915e-05,
+            "dissipationRateRelative": 0.0006139526239246077,
+            "finalHeatRelative": 0.0001575219507368164
+          },
+          "passes": true,
+          "halvingRatio": 4.000015641624104
+        }
+      ],
+      "projectionBaseline": {
+        "velocityRelativeL2": 0.009978660212125331,
+        "fluctuationEnergyRelative": 4.8518381277803585e-05,
+        "dissipationRateRelative": 0.0006138965078671923,
+        "finalHeatRelative": 0.0001574417529452976
+      }
+    },
+    {
+      "seeds": [
+        [
+          1,
+          0,
+          1.6
+        ],
+        [
+          1,
+          2,
+          1.4
+        ]
+      ],
+      "modes": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          5,
+          0
+        ],
+        [
+          6,
+          0
+        ],
+        [
+          7,
+          0
+        ],
+        [
+          -9,
+          2
+        ],
+        [
+          -8,
+          2
+        ],
+        [
+          -7,
+          2
+        ],
+        [
+          -6,
+          2
+        ],
+        [
+          -5,
+          2
+        ],
+        [
+          -4,
+          2
+        ],
+        [
+          -3,
+          2
+        ],
+        [
+          -2,
+          2
+        ],
+        [
+          -1,
+          2
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          5,
+          2
+        ],
+        [
+          6,
+          2
+        ],
+        [
+          7,
+          2
+        ],
+        [
+          8,
+          2
+        ],
+        [
+          9,
+          2
+        ],
+        [
+          -10,
+          4
+        ],
+        [
+          -9,
+          4
+        ],
+        [
+          -8,
+          4
+        ],
+        [
+          -7,
+          4
+        ],
+        [
+          -6,
+          4
+        ],
+        [
+          -5,
+          4
+        ],
+        [
+          -4,
+          4
+        ],
+        [
+          -3,
+          4
+        ],
+        [
+          -2,
+          4
+        ],
+        [
+          -1,
+          4
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          5,
+          4
+        ],
+        [
+          6,
+          4
+        ],
+        [
+          7,
+          4
+        ],
+        [
+          8,
+          4
+        ],
+        [
+          9,
+          4
+        ],
+        [
+          10,
+          4
+        ]
+      ],
+      "complex": false,
+      "three": false,
+      "gateCount": 363,
+      "tolerance": 0.001,
+      "runs": [
+        {
+          "dt": 0.02,
+          "energyBalance": 7.070526037585684e-15,
+          "enstrophyBalance": 7.466986714293088e-15,
+          "heat": 0.15494640803725318,
+          "enstrophyLoss": 0.4947910583949761,
+          "maxIterations": 4,
+          "sameSupport": {
+            "velocityRelativeL2": 6.581198383157117e-05,
+            "fluctuationEnergyRelative": 1.3160501219386442e-06,
+            "dissipationRateRelative": 1.8094962716837236e-05,
+            "finalHeatRelative": 4.952234706312453e-06
+          },
+          "full": {
+            "velocityRelativeL2": 0.0009948816541261603,
+            "fluctuationEnergyRelative": 2.432881166993442e-06,
+            "dissipationRateRelative": 3.317511349395958e-05,
+            "finalHeatRelative": 9.154874736738705e-06
+          },
+          "passes": true,
+          "halvingRatio": null
+        },
+        {
+          "dt": 0.01,
+          "energyBalance": 1.3388868454151614e-14,
+          "enstrophyBalance": 7.466986714293088e-15,
+          "heat": 0.15494583257789704,
+          "enstrophyLoss": 0.49479967856180834,
+          "maxIterations": 3,
+          "sameSupport": {
+            "velocityRelativeL2": 1.6453599852458375e-05,
+            "fluctuationEnergyRelative": 3.290763687833592e-07,
+            "dissipationRateRelative": 4.524116574568724e-06,
+            "finalHeatRelative": 1.2382912000230561e-06
+          },
+          "full": {
+            "velocityRelativeL2": 0.0009952995965539333,
+            "fluctuationEnergyRelative": 1.4459085161225356e-06,
+            "dissipationRateRelative": 2.0578013674513634e-05,
+            "finalHeatRelative": 5.44091562204585e-06
+          },
+          "passes": true,
+          "halvingRatio": 3.999853188464288
+        },
+        {
+          "dt": 0.005,
+          "energyBalance": 2.9184724495566444e-14,
+          "enstrophyBalance": 3.065394545867689e-14,
+          "heat": 0.1549456886790315,
+          "enstrophyLoss": 0.4948018338347519,
+          "maxIterations": 3,
+          "sameSupport": {
+            "velocityRelativeL2": 4.11343041965461e-06,
+            "fluctuationEnergyRelative": 8.227459295229244e-08,
+            "dissipationRateRelative": 1.131040942786004e-06,
+            "finalHeatRelative": 3.0958572061479117e-07
+          },
+          "full": {
+            "velocityRelativeL2": 0.000995748150038135,
+            "fluctuationEnergyRelative": 1.1991070159277169e-06,
+            "dissipationRateRelative": 1.753441748109808e-05,
+            "finalHeatRelative": 4.512206239759564e-06
+          },
+          "passes": true,
+          "halvingRatio": 3.999970383318147
+        },
+        {
+          "dt": 0.0025,
+          "energyBalance": 6.619215864973833e-14,
+          "enstrophyBalance": 6.6023882526381e-14,
+          "heat": 0.15494565270218572,
+          "enstrophyLoss": 0.49480237266744675,
+          "maxIterations": 3,
+          "sameSupport": {
+            "velocityRelativeL2": 1.0283522745210674e-06,
+            "fluctuationEnergyRelative": 2.0570539773192454e-08,
+            "dissipationRateRelative": 2.8274922330791945e-07,
+            "finalHeatRelative": 7.739560792252576e-08
+          },
+          "full": {
+            "velocityRelativeL2": 0.0009958817600220628,
+            "fluctuationEnergyRelative": 1.1374030316617098e-06,
+            "dissipationRateRelative": 1.6790206153217852e-05,
+            "finalHeatRelative": 4.28001515118126e-06
+          },
+          "passes": true,
+          "halvingRatio": 4.000020733722158
+        }
+      ],
+      "projectionBaseline": {
+        "velocityRelativeL2": 0.0009959282029434746,
+        "fluctuationEnergyRelative": 1.116832514862365e-06,
+        "dissipationRateRelative": 1.6542150683533907e-05,
+        "finalHeatRelative": 4.202619217963388e-06
+      }
+    },
+    {
+      "seeds": [
+        [
+          1,
+          0,
+          1.6
+        ],
+        [
+          1,
+          2,
+          1.4
+        ],
+        [
+          0,
+          3,
+          0.12
+        ]
+      ],
+      "modes": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          -1,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          -2,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          -3,
+          2
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          -4,
+          2
+        ],
+        [
+          5,
+          2
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          -5,
+          2
+        ],
+        [
+          6,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          -1,
+          3
+        ],
+        [
+          -6,
+          2
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          -2,
+          3
+        ],
+        [
+          7,
+          2
+        ],
+        [
+          -7,
+          2
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          -3,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          5,
+          4
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          -2,
+          1
+        ],
+        [
+          -4,
+          4
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          6,
+          4
+        ],
+        [
+          -5,
+          4
+        ],
+        [
+          -3,
+          1
+        ],
+        [
+          -1,
+          1
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          -3,
+          4
+        ],
+        [
+          8,
+          2
+        ],
+        [
+          -4,
+          3
+        ],
+        [
+          -6,
+          4
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          7,
+          4
+        ],
+        [
+          5,
+          0
+        ],
+        [
+          -2,
+          4
+        ],
+        [
+          -8,
+          2
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          5,
+          3
+        ],
+        [
+          -7,
+          4
+        ],
+        [
+          6,
+          0
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          -4,
+          1
+        ],
+        [
+          -5,
+          3
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          8,
+          4
+        ],
+        [
+          -8,
+          4
+        ],
+        [
+          6,
+          3
+        ],
+        [
+          -1,
+          4
+        ],
+        [
+          9,
+          2
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          9,
+          4
+        ],
+        [
+          -6,
+          3
+        ],
+        [
+          -9,
+          4
+        ],
+        [
+          -5,
+          1
+        ],
+        [
+          -9,
+          2
+        ],
+        [
+          -3,
+          5
+        ],
+        [
+          7,
+          3
+        ],
+        [
+          -4,
+          5
+        ],
+        [
+          -2,
+          5
+        ],
+        [
+          -5,
+          5
+        ],
+        [
+          -1,
+          5
+        ],
+        [
+          -7,
+          3
+        ],
+        [
+          10,
+          4
+        ],
+        [
+          -6,
+          5
+        ],
+        [
+          -10,
+          4
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          10,
+          2
+        ],
+        [
+          8,
+          3
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          -7,
+          5
+        ],
+        [
+          7,
+          0
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          6,
+          5
+        ],
+        [
+          7,
+          6
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          -8,
+          3
+        ],
+        [
+          -6,
+          1
+        ],
+        [
+          8,
+          6
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          -8,
+          5
+        ]
+      ],
+      "complex": false,
+      "three": false,
+      "gateCount": 1677,
+      "tolerance": 0.001,
+      "runs": [
+        {
+          "dt": 0.02,
+          "energyBalance": 1.593765447051281e-14,
+          "enstrophyBalance": 1.4103044772937769e-14,
+          "heat": 0.15519222856135068,
+          "enstrophyLoss": 0.49813326382486245,
+          "maxIterations": 4,
+          "sameSupport": {
+            "velocityRelativeL2": 5.1060659364833785e-05,
+            "fluctuationEnergyRelative": 9.360730108602603e-08,
+            "dissipationRateRelative": 3.867305781386173e-06,
+            "finalHeatRelative": 2.829562233408467e-07
+          },
+          "full": {
+            "velocityRelativeL2": 0.0009339812739927958,
+            "fluctuationEnergyRelative": 9.963281477395367e-07,
+            "dissipationRateRelative": 1.3020908376461997e-05,
+            "finalHeatRelative": 3.7441786324698967e-06
+          },
+          "passes": true,
+          "halvingRatio": null
+        },
+        {
+          "dt": 0.01,
+          "energyBalance": 2.2252574166376376e-14,
+          "enstrophyBalance": 2.0175189050174864e-14,
+          "heat": 0.15519219567032455,
+          "enstrophyLoss": 0.4981351066604297,
+          "maxIterations": 3,
+          "sameSupport": {
+            "velocityRelativeL2": 1.2765598121326854e-05,
+            "fluctuationEnergyRelative": 2.3363749874807908e-08,
+            "dissipationRateRelative": 9.673228852789501e-07,
+            "finalHeatRelative": 7.10188361452424e-08
+          },
+          "full": {
+            "velocityRelativeL2": 0.0009330124517034281,
+            "fluctuationEnergyRelative": 9.399314260992857e-07,
+            "dissipationRateRelative": 1.1345625945690805e-05,
+            "finalHeatRelative": 3.5322405118609623e-06
+          },
+          "passes": true,
+          "halvingRatio": 3.999864235074835
+        },
+        {
+          "dt": 0.005,
+          "energyBalance": 2.6312165399431523e-14,
+          "enstrophyBalance": 2.0762815915713938e-14,
+          "heat": 0.15519218740659266,
+          "enstrophyLoss": 0.49813556767263356,
+          "maxIterations": 3,
+          "sameSupport": {
+            "velocityRelativeL2": 3.1914194054629103e-06,
+            "fluctuationEnergyRelative": 5.83709711683376e-09,
+            "dissipationRateRelative": 2.4184979561510094e-07,
+            "finalHeatRelative": 1.7770459548316353e-08
+          },
+          "full": {
+            "velocityRelativeL2": 0.0009330033203681928,
+            "fluctuationEnergyRelative": 9.257620212337187e-07,
+            "dissipationRateRelative": 1.100295809456077e-05,
+            "finalHeatRelative": 3.478991950967014e-06
+          },
+          "passes": true,
+          "halvingRatio": 3.9999750892895336
+        },
+        {
+          "dt": 0.0025,
+          "energyBalance": 9.081455943575224e-14,
+          "enstrophyBalance": 6.424720396560539e-14,
+          "heat": 0.1551921853380917,
+          "enstrophyLoss": 0.49813568294465327,
+          "maxIterations": 3,
+          "sameSupport": {
+            "velocityRelativeL2": 7.978489420504782e-07,
+            "fluctuationEnergyRelative": 1.4575198200917275e-09,
+            "dissipationRateRelative": 6.045161644128667e-08,
+            "finalHeatRelative": 4.4418182465477685e-09
+          },
+          "full": {
+            "velocityRelativeL2": 0.0009330156147222359,
+            "fluctuationEnergyRelative": 9.222153364593566e-07,
+            "dissipationRateRelative": 1.0917258993069537e-05,
+            "finalHeatRelative": 3.4656632634799678e-06
+          },
+          "passes": true,
+          "halvingRatio": 4.000029626235935
+        }
+      ],
+      "projectionBaseline": {
+        "velocityRelativeL2": 0.0009330210086728464,
+        "fluctuationEnergyRelative": 9.210304566743211e-07,
+        "dissipationRateRelative": 1.0888707381737455e-05,
+        "finalHeatRelative": 3.4612214299123423e-06
+      }
+    },
+    {
+      "seeds": [
+        [
+          1,
+          0,
+          1.6,
+          0.23
+        ],
+        [
+          1,
+          2,
+          1.4,
+          -0.71
+        ],
+        [
+          0,
+          3,
+          0.12,
+          1.19
+        ]
+      ],
+      "modes": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          -1,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          -2,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          -3,
+          2
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          -4,
+          2
+        ],
+        [
+          5,
+          2
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          -5,
+          2
+        ],
+        [
+          6,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          -1,
+          3
+        ],
+        [
+          -6,
+          2
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          -2,
+          3
+        ],
+        [
+          7,
+          2
+        ],
+        [
+          -7,
+          2
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          -3,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          5,
+          4
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          -2,
+          1
+        ],
+        [
+          -4,
+          4
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          6,
+          4
+        ],
+        [
+          -5,
+          4
+        ],
+        [
+          -3,
+          1
+        ],
+        [
+          -1,
+          1
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          -3,
+          4
+        ],
+        [
+          8,
+          2
+        ],
+        [
+          -4,
+          3
+        ],
+        [
+          -6,
+          4
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          7,
+          4
+        ],
+        [
+          5,
+          0
+        ],
+        [
+          -2,
+          4
+        ],
+        [
+          -8,
+          2
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          5,
+          3
+        ],
+        [
+          -7,
+          4
+        ],
+        [
+          6,
+          0
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          -4,
+          1
+        ],
+        [
+          -5,
+          3
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          8,
+          4
+        ],
+        [
+          -8,
+          4
+        ],
+        [
+          6,
+          3
+        ],
+        [
+          -1,
+          4
+        ],
+        [
+          9,
+          2
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          9,
+          4
+        ],
+        [
+          -6,
+          3
+        ],
+        [
+          -9,
+          4
+        ],
+        [
+          -5,
+          1
+        ],
+        [
+          -9,
+          2
+        ],
+        [
+          -3,
+          5
+        ],
+        [
+          7,
+          3
+        ],
+        [
+          -4,
+          5
+        ],
+        [
+          -2,
+          5
+        ],
+        [
+          -5,
+          5
+        ],
+        [
+          -1,
+          5
+        ],
+        [
+          -7,
+          3
+        ],
+        [
+          10,
+          4
+        ],
+        [
+          -6,
+          5
+        ],
+        [
+          -10,
+          4
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          10,
+          2
+        ],
+        [
+          8,
+          3
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          -7,
+          5
+        ],
+        [
+          7,
+          0
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          6,
+          5
+        ],
+        [
+          7,
+          6
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          -8,
+          3
+        ],
+        [
+          -6,
+          1
+        ],
+        [
+          8,
+          6
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          -8,
+          5
+        ]
+      ],
+      "complex": true,
+      "three": false,
+      "gateCount": 6708,
+      "tolerance": 0.001,
+      "runs": [
+        {
+          "dt": 0.02,
+          "energyBalance": 1.2479484160873235e-14,
+          "enstrophyBalance": 1.5278298504015917e-14,
+          "heat": 0.15519228693373277,
+          "enstrophyLoss": 0.4981314637148834,
+          "maxIterations": 4,
+          "sameSupport": {
+            "velocityRelativeL2": 5.4309356749049984e-05,
+            "fluctuationEnergyRelative": 1.7609069676841558e-07,
+            "dissipationRateRelative": 4.470301110976767e-06,
+            "finalHeatRelative": 6.617333692116034e-07
+          },
+          "full": {
+            "velocityRelativeL2": 0.0009386618695746175,
+            "fluctuationEnergyRelative": 1.0883301052848981e-06,
+            "dissipationRateRelative": 1.3614204226025836e-05,
+            "finalHeatRelative": 4.089920858874052e-06
+          },
+          "passes": true,
+          "halvingRatio": null
+        },
+        {
+          "dt": 0.01,
+          "energyBalance": 2.6462520630285417e-14,
+          "enstrophyBalance": 1.6453552235094064e-14,
+          "heat": 0.1551922099548588,
+          "enstrophyLoss": 0.49813359393491874,
+          "maxIterations": 3,
+          "sameSupport": {
+            "velocityRelativeL2": 1.3577816508008213e-05,
+            "fluctuationEnergyRelative": 4.4098536083454266e-08,
+            "dissipationRateRelative": 1.118082320292407e-06,
+            "finalHeatRelative": 1.6571049066271826e-07
+          },
+          "full": {
+            "velocityRelativeL2": 0.0009375425171289471,
+            "fluctuationEnergyRelative": 9.563380650084087e-07,
+            "dissipationRateRelative": 1.1408017090554637e-05,
+            "finalHeatRelative": 3.5938962799075824e-06
+          },
+          "passes": true,
+          "halvingRatio": 3.9998593821781476
+        },
+        {
+          "dt": 0.005,
+          "energyBalance": 6.329955218948955e-14,
+          "enstrophyBalance": 2.5072079596333812e-14,
+          "heat": 0.155192190669543,
+          "enstrophyLoss": 0.4981341267995819,
+          "maxIterations": 3,
+          "sameSupport": {
+            "velocityRelativeL2": 3.394476852523276e-06,
+            "fluctuationEnergyRelative": 1.1030949709840402e-08,
+            "dissipationRateRelative": 2.7954028587580253e-07,
+            "finalHeatRelative": 4.144317733434377e-08
+          },
+          "full": {
+            "velocityRelativeL2": 0.0009375255669015944,
+            "fluctuationEnergyRelative": 9.232705088003555e-07,
+            "dissipationRateRelative": 1.0924689102986666e-05,
+            "finalHeatRelative": 3.469628540475611e-06
+          },
+          "passes": true,
+          "halvingRatio": 3.99997322059073
+        },
+        {
+          "dt": 0.0025,
+          "energyBalance": 7.577903635036278e-14,
+          "enstrophyBalance": 5.308229352036299e-14,
+          "heat": 0.1551921858456838,
+          "enstrophyLoss": 0.49813426003513367,
+          "maxIterations": 3,
+          "sameSupport": {
+            "velocityRelativeL2": 8.486135783840826e-07,
+            "fluctuationEnergyRelative": 2.7596926654349194e-09,
+            "dissipationRateRelative": 6.987431469284675e-08,
+            "finalHeatRelative": 1.0360045044066624e-08
+          },
+          "full": {
+            "velocityRelativeL2": 0.0009375377729216794,
+            "fluctuationEnergyRelative": 9.14999259301318e-07,
+            "dissipationRateRelative": 1.0803824829881298e-05,
+            "finalHeatRelative": 3.4385453016039236e-06
+          },
+          "passes": true,
+          "halvingRatio": 4.0000265597764635
+        }
+      ],
+      "projectionBaseline": {
+        "velocityRelativeL2": 0.0009375433033331191,
+        "fluctuationEnergyRelative": 9.122395691533839e-07,
+        "dissipationRateRelative": 1.0763551394608343e-05,
+        "finalHeatRelative": 3.42818522103272e-06
+      }
+    },
+    {
+      "seeds": [
+        [
+          1,
+          0,
+          1.6,
+          0.23
+        ],
+        [
+          1,
+          2,
+          1.4,
+          -0.71
+        ],
+        [
+          0,
+          3,
+          0.12,
+          1.19
+        ]
+      ],
+      "modes": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          -1,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          -2,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          -3,
+          2
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          -4,
+          2
+        ],
+        [
+          5,
+          2
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          -5,
+          2
+        ],
+        [
+          6,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          -1,
+          3
+        ],
+        [
+          -6,
+          2
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          -2,
+          3
+        ],
+        [
+          7,
+          2
+        ],
+        [
+          -7,
+          2
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          -3,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          5,
+          4
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          -2,
+          1
+        ],
+        [
+          -4,
+          4
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          6,
+          4
+        ],
+        [
+          -5,
+          4
+        ],
+        [
+          -3,
+          1
+        ],
+        [
+          -1,
+          1
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          -3,
+          4
+        ],
+        [
+          8,
+          2
+        ],
+        [
+          -4,
+          3
+        ],
+        [
+          -6,
+          4
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          7,
+          4
+        ],
+        [
+          5,
+          0
+        ],
+        [
+          -2,
+          4
+        ],
+        [
+          -8,
+          2
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          5,
+          3
+        ],
+        [
+          -7,
+          4
+        ],
+        [
+          6,
+          0
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          -4,
+          1
+        ],
+        [
+          -5,
+          3
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          8,
+          4
+        ],
+        [
+          -8,
+          4
+        ],
+        [
+          6,
+          3
+        ],
+        [
+          -1,
+          4
+        ],
+        [
+          9,
+          2
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          9,
+          4
+        ],
+        [
+          -6,
+          3
+        ],
+        [
+          -9,
+          4
+        ],
+        [
+          -5,
+          1
+        ],
+        [
+          -9,
+          2
+        ],
+        [
+          -3,
+          5
+        ],
+        [
+          7,
+          3
+        ],
+        [
+          -4,
+          5
+        ],
+        [
+          -2,
+          5
+        ],
+        [
+          -5,
+          5
+        ],
+        [
+          -1,
+          5
+        ],
+        [
+          -7,
+          3
+        ],
+        [
+          10,
+          4
+        ],
+        [
+          -6,
+          5
+        ],
+        [
+          -10,
+          4
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          10,
+          2
+        ],
+        [
+          8,
+          3
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          -7,
+          5
+        ],
+        [
+          7,
+          0
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          6,
+          5
+        ],
+        [
+          7,
+          6
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          -8,
+          3
+        ],
+        [
+          -6,
+          1
+        ],
+        [
+          8,
+          6
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          -8,
+          5
+        ]
+      ],
+      "complex": true,
+      "three": true,
+      "gateCount": 5031,
+      "tolerance": 0.001,
+      "runs": [
+        {
+          "dt": 0.02,
+          "energyBalance": 1.9245469549298485e-14,
+          "enstrophyBalance": 1.4103044772937769e-14,
+          "heat": 0.15519242034228992,
+          "enstrophyLoss": 0.498130763626625,
+          "maxIterations": 4,
+          "sameSupport": {
+            "velocityRelativeL2": 5.972049903605303e-05,
+            "fluctuationEnergyRelative": 4.048403218348145e-07,
+            "dissipationRateRelative": 5.571994297530298e-06,
+            "finalHeatRelative": 1.5213678785652718e-06
+          },
+          "full": {
+            "velocityRelativeL2": 0.0009389769247749807,
+            "fluctuationEnergyRelative": 1.3170795216768376e-06,
+            "dissipationRateRelative": 1.496368334404757e-05,
+            "finalHeatRelative": 4.949558315203717e-06
+          },
+          "passes": true,
+          "halvingRatio": null
+        },
+        {
+          "dt": 0.01,
+          "energyBalance": 6.074351326497334e-14,
+          "enstrophyBalance": 2.7226711436643747e-14,
+          "heat": 0.15519224331053472,
+          "enstrophyLoss": 0.49813341887821505,
+          "maxIterations": 3,
+          "sameSupport": {
+            "velocityRelativeL2": 1.493076707732435e-05,
+            "fluctuationEnergyRelative": 1.012920659608382e-07,
+            "dissipationRateRelative": 1.39356008122542e-06,
+            "finalHeatRelative": 3.806419066609834e-07
+          },
+          "full": {
+            "velocityRelativeL2": 0.0009375618328270994,
+            "fluctuationEnergyRelative": 1.0135315427115915e-06,
+            "dissipationRateRelative": 1.1767773502183692e-05,
+            "finalHeatRelative": 3.8088284326498467e-06
+          },
+          "passes": true,
+          "halvingRatio": 3.9998279208810197
+        },
+        {
+          "dt": 0.005,
+          "energyBalance": 9.833232097844695e-14,
+          "enstrophyBalance": 6.620596018406898e-14,
+          "heat": 0.15519219900868406,
+          "enstrophyLoss": 0.49813408303322015,
+          "maxIterations": 3,
+          "sameSupport": {
+            "velocityRelativeL2": 3.7327247872126778e-06,
+            "fluctuationEnergyRelative": 2.5329739417316813e-08,
+            "dissipationRateRelative": 3.4841310888869975e-07,
+            "finalHeatRelative": 9.517746213383305e-08
+          },
+          "full": {
+            "velocityRelativeL2": 0.0009375266726948798,
+            "fluctuationEnergyRelative": 9.375692854639101e-07,
+            "dissipationRateRelative": 1.1014631908525077e-05,
+            "finalHeatRelative": 3.5233630095721225e-06
+          },
+          "passes": true,
+          "halvingRatio": 3.9999646179308974
+        },
+        {
+          "dt": 0.0025,
+          "energyBalance": 7.111802419389206e-14,
+          "enstrophyBalance": 2.409270148710202e-14,
+          "heat": 0.15519218793048328,
+          "enstrophyLoss": 0.49813424909338905,
+          "maxIterations": 3,
+          "sameSupport": {
+            "velocityRelativeL2": 9.331761780717077e-07,
+            "fluctuationEnergyRelative": 6.334314660209044e-09,
+            "dissipationRateRelative": 8.709282095661629e-08,
+            "finalHeatRelative": 2.379370767080502e-08
+          },
+          "full": {
+            "velocityRelativeL2": 0.0009375378166497504,
+            "fluctuationEnergyRelative": 9.185738780351804e-07,
+            "dissipationRateRelative": 1.0826310752469041e-05,
+            "finalHeatRelative": 3.45197901041594e-06
+          },
+          "passes": true,
+          "halvingRatio": 4.000021512471405
+        }
+      ],
+      "projectionBaseline": {
+        "velocityRelativeL2": 0.0009375433033331191,
+        "fluctuationEnergyRelative": 9.122395691533839e-07,
+        "dissipationRateRelative": 1.0763551394608343e-05,
+        "finalHeatRelative": 3.42818522103272e-06
+      }
+    },
+    {
+      "seeds": [
+        [
+          1,
+          0,
+          1.6,
+          0.23
+        ],
+        [
+          1,
+          2,
+          1.4,
+          -0.71
+        ],
+        [
+          0,
+          3,
+          0.12,
+          1.19
+        ]
+      ],
+      "modes": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          -1,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          -2,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          -3,
+          2
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          -4,
+          2
+        ],
+        [
+          5,
+          2
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          -5,
+          2
+        ],
+        [
+          6,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          -1,
+          3
+        ],
+        [
+          -6,
+          2
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          -2,
+          3
+        ],
+        [
+          7,
+          2
+        ],
+        [
+          -7,
+          2
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          -3,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          5,
+          4
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          -2,
+          1
+        ],
+        [
+          -4,
+          4
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          6,
+          4
+        ],
+        [
+          -5,
+          4
+        ],
+        [
+          -3,
+          1
+        ],
+        [
+          -1,
+          1
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          -3,
+          4
+        ],
+        [
+          8,
+          2
+        ],
+        [
+          -4,
+          3
+        ],
+        [
+          -6,
+          4
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          7,
+          4
+        ],
+        [
+          5,
+          0
+        ],
+        [
+          -2,
+          4
+        ],
+        [
+          -8,
+          2
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          5,
+          3
+        ],
+        [
+          -7,
+          4
+        ],
+        [
+          6,
+          0
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          -4,
+          1
+        ],
+        [
+          -5,
+          3
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          8,
+          4
+        ],
+        [
+          -8,
+          4
+        ],
+        [
+          6,
+          3
+        ],
+        [
+          -1,
+          4
+        ],
+        [
+          9,
+          2
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          9,
+          4
+        ],
+        [
+          -6,
+          3
+        ],
+        [
+          -9,
+          4
+        ],
+        [
+          -5,
+          1
+        ],
+        [
+          -9,
+          2
+        ],
+        [
+          -3,
+          5
+        ],
+        [
+          7,
+          3
+        ],
+        [
+          -4,
+          5
+        ],
+        [
+          -2,
+          5
+        ],
+        [
+          -5,
+          5
+        ],
+        [
+          -1,
+          5
+        ],
+        [
+          -7,
+          3
+        ],
+        [
+          10,
+          4
+        ],
+        [
+          -6,
+          5
+        ],
+        [
+          -10,
+          4
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          10,
+          2
+        ],
+        [
+          8,
+          3
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          -7,
+          5
+        ],
+        [
+          7,
+          0
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          6,
+          5
+        ],
+        [
+          7,
+          6
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          -8,
+          3
+        ],
+        [
+          -6,
+          1
+        ],
+        [
+          8,
+          6
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          -8,
+          5
+        ]
+      ],
+      "complex": true,
+      "three": "grouped",
+      "gateCount": 5031,
+      "tolerance": 0.001,
+      "runs": [
+        {
+          "dt": 0.02,
+          "energyBalance": 1.5426446685609567e-13,
+          "enstrophyBalance": 1.5572111936785452e-13,
+          "heat": 0.15519302246400207,
+          "enstrophyLoss": 0.49812503151129417,
+          "maxIterations": 4,
+          "sameSupport": {
+            "velocityRelativeL2": 7.497050865614256e-05,
+            "fluctuationEnergyRelative": 1.4372713137711348e-06,
+            "dissipationRateRelative": 1.4750009718544069e-05,
+            "finalHeatRelative": 5.401213472033817e-06
+          },
+          "full": {
+            "velocityRelativeL2": 0.000940376320183089,
+            "fluctuationEnergyRelative": 2.3495095717887548e-06,
+            "dissipationRateRelative": 2.4915572135215585e-05,
+            "finalHeatRelative": 8.829417209588186e-06
+          },
+          "passes": true,
+          "halvingRatio": null
+        },
+        {
+          "dt": 0.01,
+          "energyBalance": 3.252183643369736e-13,
+          "enstrophyBalance": 3.2456590539941504e-13,
+          "heat": 0.15519239387891928,
+          "enstrophyLoss": 0.49813198603945247,
+          "maxIterations": 3,
+          "sameSupport": {
+            "velocityRelativeL2": 1.8743645091546878e-05,
+            "fluctuationEnergyRelative": 3.5946518725331583e-07,
+            "dissipationRateRelative": 3.6878405995033172e-06,
+            "finalHeatRelative": 1.3508478826640413e-06
+          },
+          "full": {
+            "velocityRelativeL2": 0.0009377170668048234,
+            "fluctuationEnergyRelative": 1.271704428488332e-06,
+            "dissipationRateRelative": 1.4247407344325545e-05,
+            "finalHeatRelative": 4.779037734659042e-06
+          },
+          "passes": true,
+          "halvingRatio": 3.999782768505002
+        },
+        {
+          "dt": 0.005,
+          "energyBalance": 6.075854878805873e-13,
+          "enstrophyBalance": 6.038845421523214e-13,
+          "heat": 0.15519223665311296,
+          "enstrophyLoss": 0.498133724835228,
+          "maxIterations": 3,
+          "sameSupport": {
+            "velocityRelativeL2": 4.685969233216936e-06,
+            "fluctuationEnergyRelative": 8.987758293006575e-08,
+            "dissipationRateRelative": 9.219685624725852e-07,
+            "finalHeatRelative": 3.3774398766617253e-07
+          },
+          "full": {
+            "velocityRelativeL2": 0.0009375532693163992,
+            "fluctuationEnergyRelative": 1.0021170700935622e-06,
+            "dissipationRateRelative": 1.1634542606690987e-05,
+            "finalHeatRelative": 3.7659303666615074e-06
+          },
+          "passes": true,
+          "halvingRatio": 3.999950524361273
+        },
+        {
+          "dt": 0.0025,
+          "energyBalance": 1.1721693797369607e-12,
+          "enstrophyBalance": 1.1815217509772309e-12,
+          "heat": 0.1551921973416454,
+          "enstrophyLoss": 0.49813415954420975,
+          "maxIterations": 3,
+          "sameSupport": {
+            "velocityRelativeL2": 1.1714904617632414e-06,
+            "fluctuationEnergyRelative": 2.2472707463237734e-08,
+            "dissipationRateRelative": 2.3047937150207481e-07,
+            "finalHeatRelative": 8.443569288196784e-08
+          },
+          "full": {
+            "velocityRelativeL2": 0.0009375437022406196,
+            "fluctuationEnergyRelative": 9.347122561161287e-07,
+            "dissipationRateRelative": 1.098128755920701e-05,
+            "finalHeatRelative": 3.512621203460853e-06
+          },
+          "passes": true,
+          "halvingRatio": 4.000006304928816
+        }
+      ],
+      "projectionBaseline": {
+        "velocityRelativeL2": 0.0009375433033331191,
+        "fluctuationEnergyRelative": 9.122395691533839e-07,
+        "dissipationRateRelative": 1.0763551394608343e-05,
+        "finalHeatRelative": 3.42818522103272e-06
+      }
+    }
+  ],
+  "closedRuns": [
+    {
+      "pairs": 19,
+      "complex": false,
+      "steps": 3000,
+      "dt": 0.02,
+      "gateCount": 50,
+      "rule": "pairsOnly",
+      "energyDrift": 3.774758283725532e-14,
+      "enstrophyDrift": 2.4666914662074824e-05,
+      "maxIterations": 0
+    },
+    {
+      "pairs": 19,
+      "complex": false,
+      "steps": 3000,
+      "dt": 0.02,
+      "gateCount": 50,
+      "rule": "midpoint",
+      "energyDrift": 2.020605904817785e-14,
+      "enstrophyDrift": 3.341771304121721e-14,
+      "maxIterations": 4
+    },
+    {
+      "pairs": 47,
+      "complex": false,
+      "steps": 3000,
+      "dt": 0.02,
+      "gateCount": 363,
+      "rule": "midpoint",
+      "energyDrift": 8.471001677889944e-14,
+      "enstrophyDrift": 2.6778579353958776e-13,
+      "maxIterations": 4
+    },
+    {
+      "pairs": 100,
+      "complex": true,
+      "steps": 600,
+      "dt": 0.005,
+      "gateCount": 6708,
+      "rule": "midpoint",
+      "energyDrift": 2.2648549702353193e-14,
+      "enstrophyDrift": 3.175237850427948e-14,
+      "maxIterations": 3
+    },
+    {
+      "pairs": 100,
+      "complex": true,
+      "steps": 600,
+      "dt": 0.005,
+      "gateCount": 5031,
+      "rule": "three",
+      "energyDrift": 8.915090887740007e-14,
+      "enstrophyDrift": 9.947598300641403e-14,
+      "maxIterations": 3
+    },
+    {
+      "pairs": 100,
+      "complex": true,
+      "steps": 600,
+      "dt": 0.005,
+      "gateCount": 5031,
+      "rule": "grouped",
+      "energyDrift": 6.782352457435081e-13,
+      "enstrophyDrift": 8.941736240331011e-13,
+      "maxIterations": 3
+    }
+  ],
+  "reverseErrors": [
+    2.9889394303943647e-15,
+    3.9215367606595234e-14,
+    3.542044723527543e-14,
+    2.2913310396821307e-13
+  ],
+  "waves": [
+    {
+      "id": "symmetric",
+      "checks": [
+        {
+          "time": 0,
+          "mass": 0.9999999999999902,
+          "detected": 0,
+          "escaped": 0,
+          "balance": 9.769962616701378e-15,
+          "waveRelativeL2": 0,
+          "detectorAbsoluteL1": 0,
+          "escapeAbsoluteL1": 0
+        },
+        {
+          "time": 24,
+          "mass": 0.9640188370953179,
+          "detected": 3.7551915414921525e-08,
+          "escaped": 0.035981125352963536,
+          "balance": 1.9695356456850277e-13,
+          "waveRelativeL2": 0,
+          "detectorAbsoluteL1": 2.2943648665822846e-21,
+          "escapeAbsoluteL1": 2.0016830886030407e-16
+        },
+        {
+          "time": 48,
+          "mass": 0.4439361792204541,
+          "detected": 0.03505429684931018,
+          "escaped": 0.5210095239306219,
+          "balance": 3.8613556796462944e-13,
+          "waveRelativeL2": 0,
+          "detectorAbsoluteL1": 8.001798609953874e-16,
+          "escapeAbsoluteL1": 2.1218113633971224e-15
+        },
+        {
+          "time": 72,
+          "mass": 0.12475635837843453,
+          "detected": 0.15201875575561158,
+          "escaped": 0.7232248858663883,
+          "balance": 4.3431924723336124e-13,
+          "waveRelativeL2": 0,
+          "detectorAbsoluteL1": 2.6093539418990728e-15,
+          "escapeAbsoluteL1": 3.0694651816460354e-15
+        }
+      ]
+    },
+    {
+      "id": "asymmetric",
+      "checks": [
+        {
+          "time": 0,
+          "mass": 0.9999999999999931,
+          "detected": 0,
+          "escaped": 0,
+          "balance": 6.8833827526759706e-15,
+          "waveRelativeL2": 0,
+          "detectorAbsoluteL1": 0,
+          "escapeAbsoluteL1": 0
+        },
+        {
+          "time": 24,
+          "mass": 0.9061127150469949,
+          "detected": 2.8203365072603954e-08,
+          "escaped": 0.09388725674983736,
+          "balance": 1.9739765377835283e-13,
+          "waveRelativeL2": 0,
+          "detectorAbsoluteL1": 1.7538522983329715e-21,
+          "escapeAbsoluteL1": 5.27405998337198e-16
+        },
+        {
+          "time": 48,
+          "mass": 0.3258121179241819,
+          "detected": 0.022164604820500804,
+          "escaped": 0.6520232772556664,
+          "balance": 3.490541189421492e-13,
+          "waveRelativeL2": 0,
+          "detectorAbsoluteL1": 5.01175536912131e-16,
+          "escapeAbsoluteL1": 2.882325514428806e-15
+        },
+        {
+          "time": 72,
+          "mass": 0.07924029227923664,
+          "detected": 0.08767571758153336,
+          "escaped": 0.8330839901396173,
+          "balance": 3.872457909892546e-13,
+          "waveRelativeL2": 0,
+          "detectorAbsoluteL1": 1.4788706089778226e-15,
+          "escapeAbsoluteL1": 3.736741095497928e-15
+        }
+      ]
+    }
+  ],
+  "reference": {
+    "grid": 64,
+    "dt": 0.0025,
+    "nu": 0.03,
+    "mean": [
+      0.35,
+      -0.2
+    ],
+    "samples": 31,
+    "end": 3
+  }
+}

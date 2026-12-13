@@ -279,3 +279,10 @@ Conditions and caveats:
   case on even cycles in [Adamczak et al. (2007), Corollary 5](https://arxiv.org/pdf/0708.2096).
   See the [representation study](docs/representation-study.md) for the exact symmetry conditions,
   earlier work and the difference between changing coordinates and discarding information.
+
+## Wave and flow experiments
+
+Each study includes its commands and measurements. Open the interactive HTML files locally.
+
+- **04** [Generate local interactions](docs/local.md) · [Interactive report](docs/lokala-regler.html).
+  Tests geometry, memory and runtime tradeoffs and a calibrated triad rotation.
