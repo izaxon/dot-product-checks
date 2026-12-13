@@ -1,0 +1,32 @@
+[
+  {
+    "n": 19,
+    "scale2": 1,
+    "hand": -1,
+    "calibration": 13,
+    "pairChecks": 171,
+    "coefficientChecks": 150,
+    "steps": 600,
+    "maxRelativeError": 0
+  },
+  {
+    "n": 47,
+    "scale2": 1,
+    "hand": 1,
+    "calibration": 5,
+    "pairChecks": 1081,
+    "coefficientChecks": 1089,
+    "steps": 600,
+    "maxRelativeError": 0
+  },
+  {
+    "n": 100,
+    "scale2": 1,
+    "hand": -1,
+    "calibration": 5,
+    "pairChecks": 4950,
+    "coefficientChecks": 5031,
+    "steps": 600,
+    "maxRelativeError": 0
+  }
+]

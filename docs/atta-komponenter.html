@@ -1,0 +1,278 @@
+<!doctype html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ett rum ur sju tripplar</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#153245;background:#f6f7f4;font:17px/1.6 system-ui,sans-serif}
+main{width:min(100%,974px);margin:auto;padding:36px clamp(14px,4vw,48px) 72px}header,.tag{font-weight:730;color:#006b64;letter-spacing:.13em;font-size:12px}
+h1,h2,h3{line-height:1.13;letter-spacing:-.03em}h1{font-size:clamp(35px,5vw,56px);margin:18px 0}
+h2{font-size:29px;margin-top:48px}h3{font-size:22px;margin-top:36px}a{color:#006b64}li{margin:14px 0}
+h1+p{font-size:20px}strong{color:#005d5a}section{border-radius:20px;padding:clamp(14px,3vw,26px);background:white;box-shadow:0 6px 26px #17394210;border:1px solid #d5e0dc;margin:28px 0}
+button,select{font:inherit;font-size:15px;padding:7px 10px;border:1px solid #b1c8c2;background:#f8faf8;color:#183746;border-radius:8px;cursor:pointer;max-width:100%}
+button:hover,button[aria-pressed=true]{color:white;background:#075e5a}label{font-weight:600;font-size:15px}.line{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+svg{display:block;width:100%;height:auto}section h2{margin:6px 0 16px}
+input{accent-color:#007870;flex:1;min-width:100px}output{font-variant-numeric:tabular-nums;font-weight:650;min-width:66px}small{display:block;color:#466271;font-size:14px;margin:10px 0 0}
+.scroll{overflow:auto}table{width:100%;font-size:15px;border-collapse:collapse;font-variant-numeric:tabular-nums;background:#fff}td,th{padding:9px 10px;border-bottom:1px solid #d4dfdc;min-width:56px}th{background:#e2eeeb;color:#174943;text-align:left}pre{padding:16px;background:#133244;color:white;border-radius:9px;font-size:15px;overflow:auto}code{white-space:pre-wrap;overflow-wrap:anywhere}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font-size:15px}.cards b{display:block;font-size:clamp(23px,4vw,32px);font-variant-numeric:tabular-nums;color:#075e5a}.cards>div{background:#eff6f5;padding:12px;border-radius:10px}.cards>div+div{background:#fff3e8}.cards>div+div b{color:#a34206}
+#explain{min-height:3em}#roots{margin-top:0}.tag{letter-spacing:.1em}summary{cursor:pointer;color:#026c64}
+@media(max-width:540px){body{font-size:16px}button{font-size:14px}td,th{padding:7px}h1+p{font-size:18px}h2{font-size:24px}.cards{font-size:12px;gap:4px}.cards>div{padding:8px}pre{font-size:13px}}
+
+#board{display:grid;grid-template-columns:45% 1fr;gap:21px;align-items:center}#plot{background:#102839;border-radius:12px}
+#tokens{display:flex;flex-wrap:wrap;gap:6px}#tokens button{font:600 16px ui-monospace,monospace;padding:7px 9px}
+#tokens .extra{color:#8f3208;background:#ffedd9;border-color:#efb881}
+#tokens .off{color:#617185;background:#fff;border:1px dashed #adbabb;text-decoration:line-through}
+#tokens button:hover,#tokens button[aria-pressed=true]{box-shadow:0 0 0 2px #177b7b}
+#status{margin-top:12px;line-height:1.45;font-size:16px;min-height:3em}#proof{border-top:1px solid #d5e0dc;padding-top:12px;margin:10px 0 0;font-size:16px}output{min-width:42px}
+#metrics{font-variant-numeric:tabular-nums;font-weight:650;font-size:16px}
+@media(max-width:680px){#board{grid-template-columns:1fr;gap:12px}#plot{max-height:300px}#board .line{margin:8px 0}}
+</style></head>
+<body><main><header>DOT PRODUCT CHECKS　 /　 EXPERIMENT 07</header><h1>Ett rum ur sju tripplar</h1>
+<p><strong>Åtta Fourierpar räcker för att bestämma en plan geometri ur en komplett lista över vilka tripplar som har tre nollskilda kopplingskoefficienter.</strong> Vi behöver veta vilka namn som ingår i varje trippel. Vi behöver varken rangordna namnen, peka ut summan eller ange en enda koefficient. För den exakta observationsregel som används här är åtta också det minsta möjliga antalet komponenter i ett system med minst en sådan trippel.</p>
+
+<section><div class="tag">TESTA SJÄLV</div><h2>Vilken geometri passar listan?</h2>
+<p>Varje punkt står för ett par motsatta vågvektorer. Vi håller G fast och flyttar B. Alla nio additioner gäller hela tiden. Prova vad som händer med de två luckorna.</p>
+<div class="line"><button id="answer">Exakt lösning</button><button id="stretch">Sträck ut</button><button id="skew">Ändra vinkeln</button><button id="both">Ändra båda</button></div>
+<div id="board"><svg id="plot" viewBox="0 0 340 384" role="img" aria-label="De åtta representanterna med den valda trippeln markerad"></svg>
+<div><div class="line"><label for="x">B i x-led</label><input id="x" type="range" min="125" max="325" step="1" value="200"><output id="xo"></output></div>
+<div class="line"><label for="y">B i y-led</label><input id="y" type="range" min="-60" max="60" step="1" value="0"><output id="yo"></output></div>
+<p id="metrics"></p><div id="tokens"></div><small>Tryck på en trippel för att granska den. Överstrukna tripplar har lika längder. Orange markerar en extra trippel.</small>
+<div id="status" aria-live="polite"></div></div></div>
+<p id="proof"></p>
+</section>
+<h2>Vad innehåller en observation?</h2>
+<p>Vi antar den periodiska, tvådimensionella flödesmodellens kopplingslag. En komponent är ett oordnat par {p, −p} av motsatta, nollskilda vågvektorer. Paren har namn och är olika. Tre namn kommer med på listan precis när följande villkor gäller samtidigt.</p>
+<ol>
+<li>Det går att välja tecken så att p + q = k.</li>
+<li>Vektorerna är inte parallella.</li>
+<li>De tre längderna är parvis olika.</li>
+</ol>
+<p>Vi kallar en sådan trippel <strong>fullt kopplad</strong>. I den reella modellen med amplituder normaliserade som virvelstyrka delad med vågtalets längd har en isolerad trippel koefficienterna</p>
+<pre><code>u = |p|²,   v = |q|²,   w = |k|²
+g = det(p,q) / √(uvw)
+(A, B, C) = g (v−w, w−u, u−v)
+</code></pre>
+<p>Därför räcker det att veta om alla tre koefficienterna är nollskilda. Om två längder är lika kan de andra två leden fortfarande överföra energi. En frånvarande trippel betyder heller inte att en amplitud är noll i ett visst ögonblick. Listan handlar om de isolerade kopplingslagarna, oberoende av startvärdena.</p>
+<p>Med bestämd geometri menas att alla relativa längder och vinklar mellan oorienterade vektorer är bestämda. Gemensam rotation, spegling, skala och byte av representant p ↔ −p för varje namn saknar betydelse. Vi tillåter godtyckliga reella plana vektorer och kräver ingen förutbestämd kvadratisk låda.</p>
+<h2>Beviset för åtta komponenter</h2>
+<p>All indata är de åtta namnen och den här listan, där bokstävernas ordning inom varje trippel saknar betydelse.</p>
+<pre><code>ABG    BCG    CDG    CEH    DEG    DFH    EFG
+</code></pre>
+<h3>1 · Återskapa additionen</h3>
+<p>B och G är oberoende, eftersom de ingår i ABG. När två vektorer p och q är kända finns bara två möjliga tredje par, representerade av p + q och p − q. Vi kan välja tecknen så att A = B + G. Då måste C = B − G eftersom A och C är olika. Nästa steg ger D = B − 2G, sedan E = B − 3G och F = B − 4G. Varje gång är det andra alternativet redan upptaget.</p>
+<p>Genom CEH måste H vara antingen 2G eller 2B − 4G upp till tecken. DFH tillåter 2G eller 2B − 6G. Endast 2G är gemensamt. Alla åtta ligger därmed i samma tvådimensionella spann. Detta gäller även om vi från början tillåter fler dimensioner för additionen och kräver att en observerad trippel är icke-parallell.</p>
+<p>Additionerna överlever varje inverterbar linjär avbildning. De bestämmer alltså ännu inga vinklar. Detta visar också varför informationen om vilka andra tripplar som saknas är avgörande.</p>
+<h3>2 · Använd de två luckorna</h3>
+<p>När vi räknar upp samtliga icke-parallella additionsmöjligheter hittar vi nio. Två saknas i den kompletta inlistan, ACH och BDH. Båda måste innehålla minst två lika långa vektorer. Skriv |G| = 1 så att |H| = 2.</p>
+<ul>
+<li>I ACH kan C och H inte ha samma längd, eftersom CEH finns med. Alltså är |A| = |C| eller |A| = |H|.</li>
+<li>I BDH kan D och H inte ha samma längd, eftersom DFH finns med. Alltså är |B| = |D| eller |B| = |H|.</li>
+</ul>
+<p>Anta |A| = |H|. Om |B| = |H| skulle ABG falla bort. Då måste |B| = |D|, vilket för D = B − 2G ger B·G = 1. Men |A|² = |B+G|² = 4 ger då |B|² = 1. Det motsäger BCG och oberoendet.</p>
+<p>Alltså är |A| = |C|. Identiteten</p>
+<pre><code>|B + G|² − |B − G|² = 4 B·G
+</code></pre>
+<p>ger <strong>B·G = 0</strong>. Nu är |D|² = |B|² + 4, så bara |B| = |H| återstår. Därför är <strong>|B| = 2 |G|</strong>.</p>
+<p>Vi har återfått en rät vinkel och ett längdförhållande på 2 till 1. I basen B,G blir matrisen av skalärprodukter diagonal med värdena 4 och 1.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th>Namn</th>
+  <th style="text-align:right">A</th>
+  <th style="text-align:right">B</th>
+  <th style="text-align:right">C</th>
+  <th style="text-align:right">D</th>
+  <th style="text-align:right">E</th>
+  <th style="text-align:right">F</th>
+  <th style="text-align:right">G</th>
+  <th style="text-align:right">H</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>x</td>
+  <td style="text-align:right">2</td>
+  <td style="text-align:right">2</td>
+  <td style="text-align:right">2</td>
+  <td style="text-align:right">2</td>
+  <td style="text-align:right">2</td>
+  <td style="text-align:right">2</td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">0</td>
+</tr>
+<tr>
+  <td>y</td>
+  <td style="text-align:right">1</td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">−1</td>
+  <td style="text-align:right">−2</td>
+  <td style="text-align:right">−3</td>
+  <td style="text-align:right">−4</td>
+  <td style="text-align:right">1</td>
+  <td style="text-align:right">2</td>
+</tr>
+<tr>
+  <td>Längd²</td>
+  <td style="text-align:right">5</td>
+  <td style="text-align:right">4</td>
+  <td style="text-align:right">5</td>
+  <td style="text-align:right">8</td>
+  <td style="text-align:right">13</td>
+  <td style="text-align:right">20</td>
+  <td style="text-align:right">1</td>
+  <td style="text-align:right">4</td>
+</tr>
+</tbody>
+</table></div>
+<p>Insättning ger precis de sju angivna tripplarna. Alternativa basval i koden kan ge andra koordinater och andra matriser för samma geometri.</p>
+<h2>Varför sju komponenter inte räcker</h2>
+<p>Detta är ett datorassisterat bevis inom den angivna modellen. Övre gränsen ovan kan kontrolleras för hand. Den undre gränsen använder en ändlig uppräkning med heltal. Den gäller antalet komponenter, inte minsta antal mätningar eller bitar.</p>
+<p><strong>Första reduktionen.</strong> Om listan är osammanhängande kan en del skalas relativt resten. En generisk liten ändring undviker nya exakta summor mellan delarna. Vi behöver därför bara undersöka sammanhängande listor.</p>
+<p>Välj för varje synlig trippel de tecken som gäller i en tänkt realisering. Varje ekvation ger en rad med tre tecknade ettor. Om raderna har rang r på n namn är det formella vektorrummets dimension d = n−r. En realisering i planet fås genom en linjär avbildning av de formella vektorerna. Här krävs d ≥ 2. Minst en trippel har oberoende bilder.</p>
+<p>Låt T vara alla icke-parallella tecknade additionsmöjligheter som redan är tvingade i detta formella rum, räknade en gång per oordnad trippel. Den observerade listan E är en delmängd av T. För entydighet krävs</p>
+<pre><code>r ≤ antal(E) ≤ antal(T) − 2.
+</code></pre>
+<p>Den första olikheten följer av rang. För den andra, anta att högst en tvingad trippel saknas. Om d = 2 kan vi variera den positiva matrisen av skalärprodukter, efter skalnormalisering i två parametrar. Högst ett villkor om lika längder måste bevaras. En enda sådan linjär ekvation lämnar en kontinuerlig familj. Om d &gt; 2 kan vi hålla de två oberoende formella vektorerna i den eventuella saknade trippeln fasta och variera avbildningen på ett komplement. Detta bevarar luckan även om bilderna är parallella. Alla synliga tripplar förblir synliga vid små ändringar. Oavsiktliga summor som inte är tvingade kan undvikas, eftersom det bara finns ändligt många tecknade summor och vi börjar med en giltig realisering. Formellt parallella tripplar förblir parallella. Det finns därför en variation som ändrar den relativa geometrin.</p>
+<h3>Den ändliga sökningen</h3>
+<p>Skriptet lower.py använder följande steg.</p>
+<ol>
+<li>Börja med två formella basvektorer och deras summa. Varje sammanhängande lista med minst en trippel medger detta val efter teckenbyten och omnumrering.</li>
+<li>En ny observation som träffar två kända namn kan föra in deras summa eller differens. Om den bara träffar ett känt namn inför vi en ny fri basvektor och dess summa med det kända namnet. De två nya namnen kan teckenväljas så att detta räcker. Upprepa till högst sju namn. Övriga ekvationer mellan redan kända namn kan vänta.</li>
+<li>Lägg till oberoende ekvationer mellan befintliga namn genom att ta kvoten med varje möjlig tecknad trerelation. Koden eliminerar en koordinat genom heltalsmultiplikation. Den stannar före dimension ett. En nollvektor eller två identiska par kan inte repareras av ytterligare kvoter. De grenarna förkastas.</li>
+<li>Räkna upp alla delmängder av T som uppfyller olikheten och täcker namnen. Det gör inget om detta inkluderar extra fall. Sortera om namnen efter grad och pröva alla permutationer inom varje gradgrupp.</li>
+</ol>
+<p>Antalet startkonfigurationer är 2 908. Sökningen besöker 52 288 fall inklusive upprepningar. För tre till sex namn överlever inget efter gallringen. För sju namn återstår 17 olika listor upp till omnumrering.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th>Utfall för de 17 listorna</th>
+  <th style="text-align:right">Antal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Ingen tillåten plan realisering</td>
+  <td style="text-align:right">5</td>
+</tr>
+<tr>
+  <td>En kontinuerlig familj av geometrier</td>
+  <td style="text-align:right">8</td>
+</tr>
+<tr>
+  <td>Två explicit verifierade alternativ med olika längdförhållanden</td>
+  <td style="text-align:right">4</td>
+</tr>
+</tbody>
+</table></div>
+<p>För de fyra sista finns heltalskoordinater i witnesses.json. Dessa räcker som motexempel oavsett om ännu fler lösningar finns. I övriga 13 fall går det att generera alla namn ur ett par. Då kan vi gå igenom alla summor och differenser och lösa det återstående problemet exakt enligt nästa avsnitt.</p>
+<h3>Hur sökningen efter längder fungerar</h3>
+<p>Fixera ett startpar som formell bas och välj tecken så att det tredje namnet är summan. Detta tar bort friheten att byta tecken på en enskild representant och att göra ett gemensamt linjärt basbyte. För varje följande namn prövas alla tillåtna summor och differenser som ännu inte är upptagna. Krav från flera tripplar skärs med varandra. Denna del av lösaren kräver att ett startpar kan nå alla namn. De fyra explicita motexemplen ovan täcker de återstående fallen i minimibeviset.</p>
+<p>För varje möjlig konfiguration blir kvadrerade längder linjära uttryck i tre okända tal.</p>
+<pre><code>|p|² = a x² + 2b xy + c y²,    a &gt; 0,    ac &gt; b².
+</code></pre>
+<p>Varje synlig trippel förbjuder tre likheter. Varje lucka bland tvingade tripplar kräver minst en av tre likheter. Efter skalnormalisering är varje likhet en linje. En isolerad lösning måste vara skärningen mellan minst två olika linjer. Vi prövar samtliga sådana skärningar och kontrollerar även om en hel linje eller ett öppet område fungerar. Samma lucka räknas bara en gång även om alla tre längderna är lika. Besluten kräver bara heltalsaritmetik.</p>
+<h2>Återspelning av de tidigare försöken</h2>
+<p>Vi slumpade om namnen med frö 422 i tre av projektets tidigare urval. Den separata lösaren fick bara antalet namn och den kompletta oordnade listan över fullt kopplade tripplar. Koefficienterna beräknades från den tidigare modellen för att skapa testdata. Det är ett syntetiskt test med känd kopplingslag.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th>Fourierpar</th>
+  <th style="text-align:right">Visade tripplar</th>
+  <th style="text-align:right">Dolda additionsmöjligheter</th>
+  <th style="text-align:right">Luckor förklarade av bästa alternativa geometri med samma additionsstruktur</th>
+  <th style="text-align:right">Återskapade reella koefficienter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>19</td>
+  <td style="text-align:right">46</td>
+  <td style="text-align:right">4</td>
+  <td style="text-align:right">2</td>
+  <td style="text-align:right">150</td>
+</tr>
+<tr>
+  <td>47</td>
+  <td style="text-align:right">336</td>
+  <td style="text-align:right">27</td>
+  <td style="text-align:right">15</td>
+  <td style="text-align:right">1 089</td>
+</tr>
+<tr>
+  <td>100</td>
+  <td style="text-align:right">1 565</td>
+  <td style="text-align:right">112</td>
+  <td style="text-align:right">46</td>
+  <td style="text-align:right">5 031</td>
+</tr>
+</tbody>
+</table></div>
+<p>I alla tre fallen blev additionsstrukturen entydig redan innan luckorna användes. Geometrin förklarade sedan alla luckor. Efter en enda längdkalibrering stämde alla längder och absolutbeloppen av samtliga parvisa skalärprodukter. Detta omfattar 4 950 parvisa kontroller i det största fallet.</p>
+<p>För att återspela <strong>den reella modellen</strong> använde vi dessutom tecknet på en nollskild kopplingskoefficient för att välja orientering. Den gamla modellen gav startamplituderna. Båda fick samma viskositet 0,03, steglängd 0,005 och sortering av tripplar. Alla koefficienter inklusive nollorna stämde exakt. Största relativa skillnad i tillstånden var noll i alla tre fallen över 600 tidssteg. Det är en reproduktion av den diskreta modellen. Orientering, fysisk skala och starttillstånd ingick inte i den blinda återvinningen. En godtycklig komplex fas per komponent skulle kräva ytterligare information.</p>
+<h3>Vad hände med bevarandelagarna?</h3>
+<p>För odämpade reella amplituder är en diagonal kvadratisk summa med vikter h bevarad för alla tillstånd precis när varje trippel uppfyller</p>
+<pre><code>(v−w) hᵢ + (w−u) hⱼ + (u−v) hₖ = 0.
+</code></pre>
+<p>Det följer genom att derivera summan. Olika oordnade tripplar ger olika kubiska monom. Konstanta vikter och kvadrerade vågtalslängder uppfyller båda villkoret. I åttafallet och de tre större fallen är rangtalen 6, 17, 45 respektive 98. En nollskild minor modulo ett primtal ger en undre gräns för rangen. De två kända oberoende lösningarna ger samma övre gräns. Inom denna klass är alltså alla bevarade summor linjärkombinationer av energi och enstrofi. Tecknade additionsrader och rader för bevarandelagar är olika matriser.</p>
+<h2>Ett enda fel kan ändra slutsatsen</h2>
+<p>Om CEH saknas i den lilla listan finns en annan konstruktion. Välj s = 2 eller 3 och låt A, B, C, D, E, F, G, H ha följande representanter i ordning.</p>
+<pre><code>(s,3) (s,2) (s,1) (s,0) (−s,1) (−s,2) (0,1) (−2s,2)
+</code></pre>
+<p>Båda ger exakt de sex återstående tripplarna, medan |D|/|G| skiljer sig. Om en koppling bara är för svag för att synas är frånvaron alltså ett osäkert villkor. Även en godtyckligt liten förändring av exakta längdlikheter kan ändra listan. Ingen robusthet mot mätbrus följer av beviset.</p>
+<h2>Reproducera</h2>
+<p>Kör från den uppackade katalogen. Testat med Python 3.11 och Node.js 26. Inga externa paket behövs. Behåll Pythons kontroller aktiva.</p>
+<pre><code>python experiments/recover/minimum.py
+python experiments/recover/lower.py
+python experiments/recover/tests.py
+python experiments/recover/generate.py
+python experiments/recover/recover.py
+node experiments/recover/check.mjs
+</code></pre>
+<p>Skriptet minimum.py söker ett litet exempel som kan genereras från ett par. lower.py testar den undre gränsen även för listor som kräver fler startnamn. tests.py varierar namnen 100 gånger och kontrollerar motexempel. generate.py skiljer den synliga listan input.json från facit truth.json. recover.py läser bara den synliga listan. check.mjs jämför med den tidigare rotationskoden efteråt.</p>
+<h3>Avgränsning och bakgrund</h3>
+<p>Att analysera triader och bevarandelagar med linjär algebra är etablerat. Se <a href="https://arxiv.org/abs/1212.3156">Harper, Bustamante och Nazarenko</a>. För den tvådimensionella virvelekvationen och när ett par saknar överföring, se <a href="https://arxiv.org/abs/1511.02530">Elgindi, Hu och Šverák, avsnitt 5</a>. <a href="https://github.com/izaxon/dot-product-checks/">Projektet på GitHub</a> är utgångspunkten för testfallen.</p>
+<p>Det särskilda resultatet här gäller en fullständig binär observation per oordnad trippel av märkta Fourierpar. Det säger inget om minsta antal komponenter i naturen, rumtidens dimension eller hur man återställer geometri ur godtyckliga nätverk. Beviset har inte granskats oberoende och litteratursökningen fastställer inte vetenskaplig prioritet.</p>
+</main><script>
+const $=id=>document.getElementById(id);
+const fmt=(x,n=2)=>x.toFixed(n).replace('.',',').replace('-','−');
+const target=['ABG','BCG','CDG','CEH','DEG','DFH','EFG'];
+const names=[...target,'ACH','BDH'],buttons=[];
+let current='ACH';
+for(const e of names){
+ const b=document.createElement('button');b.textContent=e;b.onclick=()=>{current=e;draw()};buttons.push(b);$('tokens').appendChild(b);
+}
+function draw(){
+ const x=+$('x').value,y=+$('y').value;
+ const p={A:[x,y+100],B:[x,y],C:[x,y-100],D:[x,y-200],E:[x,y-300],F:[x,y-400],G:[0,100],H:[0,200]};
+ const Q=k=>p[k][0]**2+p[k][1]**2;
+ const active=e=>new Set([...e].map(Q)).size===3;
+ const add=names.filter(e=>active(e)&&!target.includes(e)),miss=target.filter(e=>!active(e));
+ $('xo').textContent=fmt(x/100);$('yo').textContent=fmt(y/100);
+ $('metrics').textContent='|B| / |G| = '+fmt(Math.hypot(x,y)/100)+'　 ∠(B, G) = '+fmt(Math.atan2(x,y)*180/Math.PI,1)+'°';
+ names.forEach((e,i)=>{
+  const b=buttons[i];b.className=active(e)?(target.includes(e)?'':'extra'):'off';
+  b.setAttribute('aria-pressed',String(e===current));
+ });
+ let text=[];
+ if(add.length)text.push('Tillkommer '+add.join(', ')+'.');
+ if(miss.length)text.push('Saknas '+miss.join(', ')+'.');
+ $('status').innerHTML=text.join(' ')||'<strong>Alla sju stämmer. Precis ACH och BDH faller bort.</strong>';
+ const equal=[...current].filter(k=>[...current].some(t=>t!==k&&Q(t)===Q(k)));
+ $('proof').textContent=current+'　·　'+[...current].map(k=>'|'+k+'|² = '+fmt(Q(k)/10000,4)).join('　')+'　·　'+(equal.length?equal.join(' och ')+' har samma längd.':'Alla tre längderna är olika.');
+ const X=u=>93+u*.48,Y=v=>132-v*.48;
+ let s='';
+ for(let i=-1;i<=4;i++)s+='<path d="M'+X(i*100)+' 12V372" stroke="#284559"/>';
+ for(let i=-4;i<=2;i++)s+='<path d="M14 '+Y(100*i)+'H326" stroke="#284559"/>';
+ s+='<path d="M93 13V371M14 132H326" stroke="#5c7888"/>';
+ for(const k of [...current]){
+  const [u,v]=p[k];
+  s+='<path d="M93 132L'+X(u)+' '+Y(v)+'" stroke="'+(equal.includes(k)?'#ffc16b':'#54c9c0')+'" stroke-width="2.5"/>';
+ }
+ s+='<circle cx="93" cy="132" r="4" fill="white"/><text x="74" y="136" fill="#e1e9ee">0</text>';
+ for(const k of Object.keys(p)){
+  const [u,v]=p[k],color=equal.includes(k)?'#ffd084':current.includes(k)?'#6effda':'#bed7e5';
+  s+='<circle cx="'+X(u)+'" cy="'+Y(v)+'" r="'+(current.includes(k)?7.5:5)+'" fill="'+color+'"/><text font-size="17" font-weight="650" x="'+(X(u)+(u?15:-27))+'" y="'+(Y(v)+6)+'" fill="'+color+'">'+k+'</text>';
+ }
+ $('plot').innerHTML=s;
+}
+function set(x,y,focus){$('x').value=x;$('y').value=y;current=focus;draw()}
+$('answer').onclick=()=>set(200,0,'ACH');$('stretch').onclick=()=>set(275,0,'BDH');
+$('skew').onclick=()=>set(192,56,'ACH');$('both').onclick=()=>set(250,25,'BDH');
+$('x').oninput=$('y').oninput=draw;draw();
+</script></body></html>

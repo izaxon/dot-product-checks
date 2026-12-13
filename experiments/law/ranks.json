@@ -1,0 +1,170 @@
+[
+  {
+    "pairs": 8,
+    "unknown": 9,
+    "interior": [
+      {
+        "inputs": 2,
+        "equations": 6,
+        "rank": 6,
+        "free": 3
+      },
+      {
+        "inputs": 3,
+        "equations": 11,
+        "rank": 8,
+        "free": 1
+      },
+      {
+        "inputs": 4,
+        "equations": 14,
+        "rank": 8,
+        "free": 1
+      }
+    ],
+    "violatedAfterProjection": 32,
+    "rankProjected": 9,
+    "matched": 9,
+    "anchor": [
+      [
+        -2,
+        1
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        2,
+        0
+      ]
+    ],
+    "anchorValue": 2
+  },
+  {
+    "pairs": 19,
+    "unknown": 50,
+    "interior": [
+      {
+        "inputs": 2,
+        "equations": 39,
+        "rank": 39,
+        "free": 11
+      },
+      {
+        "inputs": 3,
+        "equations": 69,
+        "rank": 46,
+        "free": 4
+      },
+      {
+        "inputs": 4,
+        "equations": 155,
+        "rank": 49,
+        "free": 1
+      }
+    ],
+    "violatedAfterProjection": 346,
+    "rankProjected": 50,
+    "matched": 50,
+    "anchor": [
+      [
+        -1,
+        2
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "anchorValue": 2
+  },
+  {
+    "pairs": 47,
+    "unknown": 363,
+    "interior": [
+      {
+        "inputs": 2,
+        "equations": 234,
+        "rank": 234,
+        "free": 129
+      },
+      {
+        "inputs": 3,
+        "equations": 532,
+        "rank": 307,
+        "free": 56
+      },
+      {
+        "inputs": 4,
+        "equations": 2728,
+        "rank": 362,
+        "free": 1
+      }
+    ],
+    "violatedAfterProjection": 5042,
+    "rankProjected": 363,
+    "matched": 363,
+    "anchor": [
+      [
+        -1,
+        2
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "anchorValue": 2
+  },
+  {
+    "pairs": 100,
+    "unknown": 1677,
+    "interior": [
+      {
+        "inputs": 2,
+        "equations": 1047,
+        "rank": 1047,
+        "free": 630
+      },
+      {
+        "inputs": 3,
+        "equations": 2377,
+        "rank": 1448,
+        "free": 229
+      },
+      {
+        "inputs": 4,
+        "equations": 23457,
+        "rank": 1676,
+        "free": 1
+      }
+    ],
+    "violatedAfterProjection": 47483,
+    "rankProjected": 1677,
+    "matched": 1677,
+    "anchor": [
+      [
+        -1,
+        1
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "anchorValue": 1
+  }
+]

@@ -1,0 +1,53 @@
+<!doctype html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Kan en våg bli en partikel?</title><style>
+STYLE_HERE
+main{width:min(100%,1080px)}.intro,article{max-width:864px;margin:auto}section{background:#0b2132;color:#f5fbfb;border:0;padding:clamp(14px,3vw,30px)}
+section .tag{color:#77dbc8}section small{color:#c3d6e0}section select,section button{background:#18384b;border:1px solid #536a7b;color:#f6fafc}
+section button:hover,button#play{background:#79edcc;color:#0a2334}select{flex:1}
+#play{min-width:94px;font-weight:650}section input{accent-color:#77dbc8;width:100%;margin:0;cursor:pointer}
+#time{min-width:88px}#tip{font-size:15px;min-height:3em;color:#e3edef;margin:0 0 15px}
+.viz{display:grid;grid-template-columns:32% 1fr;gap:22px;align-items:center}.side{min-width:0}
+#trail{width:100%;height:clamp(175px,23vw,255px);image-rendering:pixelated;display:block}
+#stage{position:relative;cursor:crosshair;outline:1px solid #496375}
+#needle{position:absolute;width:2px;top:-3px;bottom:-3px;background:white;box-shadow:0 0 5px #061625;pointer-events:none}
+.spread{display:flex;justify-content:space-between;font-size:13px;color:#cad8de;align-items:center;margin:5px 0}
+#values{font-size:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;column-gap:18px;border-top:1px solid #345266;padding:10px 0 0}
+#values b{color:#83f0d7;font-weight:700;font-variant-numeric:tabular-nums}#values div+div b{color:#ffe28c}
+#gradient{display:inline-block;background:linear-gradient(to right,#09182e,#137486,#53e3c2,#ffdc75,#ffffe7);width:64px;height:7px;border-radius:6px;vertical-align:middle}
+@media(max-width:640px){.viz{grid-template-columns:1fr;gap:0}#ring{width:200px;margin:auto}.line{gap:6px}#time{min-width:74px}select{flex-basis:100%}#tip{min-height:0}#scrub{order:4;flex-basis:100%;margin:10px 0}#trail{height:150px}#values{font-size:14px}}
+</style></head>
+<body><main><div class="intro"><header>VÅGOR &amp; NÄTVERK &nbsp; / &nbsp; FÖRSÖK 13</header>
+INTRO_HERE</div>
+<section aria-label="Spela upp simuleringarna">
+<div class="tag">LABB &nbsp; / &nbsp; SPARADE SIMULERINGAR</div>
+<div class="line"><label for="scenario">Välj försök</label><select id="scenario">
+<optgroup label="Från jämn intensitet">
+<option value="dynamic">01 · Se ett paket växa fram</option>
+<option value="static">02 · Samma start på ett fast nät</option>
+<option value="long">03 · Följ paketet till t = 1 200</option></optgroup>
+<optgroup label="Ingrepp vid t = 300">
+<option value="live">04 · Fortsätt utan ingrepp</option>
+<option value="frozen">05 · Frys nätet under paketet</option>
+<option value="flat">06 · Återställ nätet och lås det</option>
+<option value="restart">07 · Återställ nätet och släpp det</option>
+<option value="plus">08 · Ändra fasen med +1 varv</option>
+<option value="minus">09 · Ändra fasen med −1 varv</option></optgroup>
+<optgroup label="Dubbelt så stor ring">
+<option value="two">10 · Se två paket bildas</option>
+<option value="meet">11 · Styr paketen mot varandra</option></optgroup>
+</select>
+<select id="kick" aria-label="Styrka för fasändring" hidden>
+<option value="0">k = 0 · Ingen styrning</option><option value="1">k = 1</option><option value="2">k = 2</option><option value="3" selected>k = 3 · Mötet</option><option value="4">k = 4</option><option value="5">k = 5</option><option value="6">k = 6</option></select></div>
+<p id="tip"></p><div class="viz">
+<svg id="ring" viewBox="-150 -150 300 300" role="img" aria-label="Intensitet på ringarna vid vald tid"></svg>
+<div class="side"><div class="spread"><span id="top"></span><span>Lågt &nbsp;<i id="gradient"></i>&nbsp; Högt</span></div>
+<div id="stage"><canvas id="trail" role="img" aria-label="Vågens intensitet per plats från vänster till höger över tid"></canvas><div id="needle"></div></div>
+<div class="spread"><span id="left"></span><span>Tid →</span><span id="right"></span></div></div></div>
+<div class="line"><button id="play">Spela</button><button id="rewind">Till start</button>
+<input id="scrub" aria-label="Vald tidpunkt" type="range" min="0" step="1" value="0"><output id="time"></output></div>
+<div id="values"><div>Starkaste sju &nbsp;<b id="mass"></b></div><div><span id="label"></span> &nbsp;<b id="metric"></b></div></div>
+<small>Varje rad i färgkartan motsvarar ett nodpar. Plats 0 är överst på ringen och i kartan. Numreringen går medurs. Kartans över- och underkant möts. Ljusstyrkan ökar med intensiteten och mättas vid 30 % per plats. Tryck i kartan för att välja tid.</small>
+</section>
+<article>BODY_HERE</article></main>
+<script>const d=DATA_HERE;
+SCRIPT_HERE
+</script></body></html>

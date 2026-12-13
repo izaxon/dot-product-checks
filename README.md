@@ -292,3 +292,13 @@ Each study includes its commands and measurements. Open the interactive HTML fil
 - **06** [Can a flow generate the wave couplings?](docs/unified.md)
   Tests free lattice waves against 2D Euler sidebands and a passive tracer.
   Includes a phase test, a longer run and resolution controls.
+- **06b** [Where the phase rule breaks down](docs/depth.md) · [Interactive report](docs/fasens-ordning.html).
+- **07** [Reconstruct a geometry from triples](docs/recover.md) · [Interactive report](docs/atta-komponenter.html).
+- **08** [Identify a flow law](docs/law.md) · [Interactive report](docs/flodets-lag.html).
+- **09** [Recover scale weights](docs/scale.md) · [Interactive report](docs/vag-och-virvel.html).
+- **10** [Three dynamics on one network](docs/network.md) · [Interactive report](docs/tre-dynamiker.html).
+- **11** [Infer a surface from wave propagation](docs/inverse.md) · [Interactive report](docs/vag-till-yta.html).
+- **12** [Let the wave change the network](docs/feedback.md) · [Interactive report](docs/vag-och-geometri.html).
+- **13** [Can a wave form a particle-like packet?](docs/particles.md) · [Interactive report](docs/vagpaket.html).
+  Equal initial intensities, paired controls, linear instability and an exploratory two-packet encounter.
+  Rebuild with `python build_particles.py` and check playback with `node work/test13.cjs`.

@@ -1,0 +1,14 @@
+
+*{box-sizing:border-box}body{margin:0;color:#153245;background:#f6f7f4;font:17px/1.6 system-ui,sans-serif}
+main{width:min(100%,974px);margin:auto;padding:36px clamp(14px,4vw,48px) 72px}header,.tag{font-weight:730;color:#006b64;letter-spacing:.13em;font-size:12px}
+h1,h2,h3{line-height:1.13;letter-spacing:-.03em}h1{font-size:clamp(35px,5vw,56px);margin:18px 0}
+h2{font-size:29px;margin-top:48px}h3{font-size:22px;margin-top:36px}a{color:#006b64}li{margin:14px 0}
+h1+p{font-size:20px}strong{color:#005d5a}section{border-radius:20px;padding:clamp(14px,3vw,26px);background:white;box-shadow:0 6px 26px #17394210;border:1px solid #d5e0dc;margin:28px 0}
+button,select{font:inherit;font-size:15px;padding:7px 10px;border:1px solid #b1c8c2;background:#f8faf8;color:#183746;border-radius:8px;cursor:pointer;max-width:100%}
+button:hover,button[aria-pressed=true]{color:white;background:#075e5a}label{font-weight:600;font-size:15px}.line{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+svg{display:block;width:100%;height:auto}section h2{margin:6px 0 16px}
+input{accent-color:#007870;flex:1;min-width:100px}output{font-variant-numeric:tabular-nums;font-weight:650;min-width:66px}small{display:block;color:#466271;font-size:14px;margin:10px 0 0}
+.scroll{overflow:auto}table{width:100%;font-size:15px;border-collapse:collapse;font-variant-numeric:tabular-nums;background:#fff}td,th{padding:9px 10px;border-bottom:1px solid #d4dfdc;min-width:56px}th{background:#e2eeeb;color:#174943;text-align:left}pre{padding:16px;background:#133244;color:white;border-radius:9px;font-size:15px;overflow:auto}code{white-space:pre-wrap;overflow-wrap:anywhere}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font-size:15px}.cards b{display:block;font-size:clamp(23px,4vw,32px);font-variant-numeric:tabular-nums;color:#075e5a}.cards>div{background:#eff6f5;padding:12px;border-radius:10px}.cards>div+div{background:#fff3e8}.cards>div+div b{color:#a34206}
+#explain{min-height:3em}#roots{margin-top:0}.tag{letter-spacing:.1em}summary{cursor:pointer;color:#026c64}
+@media(max-width:540px){body{font-size:16px}button{font-size:14px}td,th{padding:7px}h1+p{font-size:18px}h2{font-size:24px}.cards{font-size:12px;gap:4px}.cards>div{padding:8px}pre{font-size:13px}}

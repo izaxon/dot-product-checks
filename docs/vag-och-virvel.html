@@ -1,0 +1,288 @@
+<!doctype html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Vågens frekvens och flödets vikt</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#153245;background:#f6f7f4;font:17px/1.6 system-ui,sans-serif}
+main{width:min(100%,974px);margin:auto;padding:36px clamp(14px,4vw,48px) 72px}header,.tag{font-weight:730;color:#006b64;letter-spacing:.13em;font-size:12px}
+h1,h2,h3{line-height:1.13;letter-spacing:-.03em}h1{font-size:clamp(35px,5vw,56px);margin:18px 0}
+h2{font-size:29px;margin-top:48px}h3{font-size:22px;margin-top:36px}a{color:#006b64}li{margin:14px 0}
+h1+p{font-size:20px}strong{color:#005d5a}section{border-radius:20px;padding:clamp(14px,3vw,26px);background:white;box-shadow:0 6px 26px #17394210;border:1px solid #d5e0dc;margin:28px 0}
+button,select{font:inherit;font-size:15px;padding:7px 10px;border:1px solid #b1c8c2;background:#f8faf8;color:#183746;border-radius:8px;cursor:pointer;max-width:100%}
+button:hover,button[aria-pressed=true]{color:white;background:#075e5a}label{font-weight:600;font-size:15px}.line{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+svg{display:block;width:100%;height:auto}section h2{margin:6px 0 16px}
+input{accent-color:#007870;flex:1;min-width:100px}output{font-variant-numeric:tabular-nums;font-weight:650;min-width:66px}small{display:block;color:#466271;font-size:14px;margin:10px 0 0}
+.scroll{overflow:auto}table{width:100%;font-size:15px;border-collapse:collapse;font-variant-numeric:tabular-nums;background:#fff}td,th{padding:9px 10px;border-bottom:1px solid #d4dfdc;min-width:56px}th{background:#e2eeeb;color:#174943;text-align:left}pre{padding:16px;background:#133244;color:white;border-radius:9px;font-size:15px;overflow:auto}code{white-space:pre-wrap;overflow-wrap:anywhere}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font-size:15px}.cards b{display:block;font-size:clamp(23px,4vw,32px);font-variant-numeric:tabular-nums;color:#075e5a}.cards>div{background:#eff6f5;padding:12px;border-radius:10px}.cards>div+div{background:#fff3e8}.cards>div+div b{color:#a34206}
+#explain{min-height:3em}#roots{margin-top:0}.tag{letter-spacing:.1em}summary{cursor:pointer;color:#026c64}
+@media(max-width:540px){body{font-size:16px}button{font-size:14px}td,th{padding:7px}h1+p{font-size:18px}h2{font-size:24px}.cards{font-size:12px;gap:4px}.cards>div{padding:8px}pre{font-size:13px}}
+
+#frame{display:grid;grid-template-columns:1.55fr 1fr;gap:22px;align-items:center;margin-top:18px}
+#plane{background:#102839;border-radius:12px}
+#legend{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px;font-size:14px}
+.dot{width:12px;height:12px;border-radius:50%;display:block}
+#stats{font-size:14px}
+#stats b{font-size:clamp(23px,3vw,34px);line-height:1.2;color:#00665e;display:block}
+.nums{display:flex;gap:21px;margin:12px 0 16px}
+#hint{background:#e8f4f1;padding:13px;border-radius:12px;line-height:1.45;margin:16px 0 0}
+#cap{min-width:46px}#sl{width:100%}
+@media(max-width:630px){#frame{grid-template-columns:1fr;gap:4px}#legend{grid-template-columns:auto 1fr auto 1fr;font-size:13px}#hint{font-size:15px}.line button{padding:7px}.nums{gap:28px}}
+</style></head>
+<body><main><header>DOT PRODUCT CHECKS　/　EXPERIMENT 09</header><h1>Varför just ett genom k²?</h1>
+<p>En våg med dubbelt vågtal får fyra gånger så hög vinkelfrekvens i den fria Schrödingermodellen. I vårt ideala tvådimensionella flöde får samma mönster en fjärdedel så stor vikt i rörelseenergin när virvelamplituden hålls fast. Kan båda sambanden räknas fram var för sig?</p>
+
+<section><div class="tag">FÖRSÖK　/　158 FOURIERPAR</div>
+<h2>Vilka vikter går att bestämma?</h2>
+<p>Varje punkt i den inre cirkeln hör till ett vågmönster. Motstående punkter bildar ett par. Flytta gränsen utåt eller lägg till bara de tio hjälpparen.</p>
+<div class="line"><button id="whole">Hel cirkel</button><button id="few">Tio hjälppar</button><button id="back">Från början</button></div>
+<div class="line"><label for="sl">Största |k|²</label><input id="sl" type="range" min="100" max="194" value="100"><output id="cap" for="sl">100</output></div>
+<div id="frame"><svg id="plane" viewBox="-15 -15 30 30" role="img" aria-label="Fouriergitter med bestämda och fria vikter"></svg>
+<div id="stats">
+<div class="nums"><div><b id="used"></b>par totalt</div><div><b id="left"></b>fria vikter*</div></div>
+<div id="legend"><i class="dot" style="background:#3ebdb2"></i>Bestämd i målet<i class="dot" style="background:#f69037"></i>Fortfarande fri<i class="dot" style="background:#8198ae"></i>Extra ingång<i class="dot" style="background:#ae89f7"></i>Valt hjälppar</div>
+<p id="hint" aria-live="polite"></p>
+</div></div>
+<small>* Efter val av tidsskala och konstant. En fri vikt gäller alla punkter som fås genom kvartsvarv. Gränsen gäller ingångar vid jämförelser av samma form. Endast vikter i den inre cirkeln räknas som mål.</small>
+</section>
+<h2>Resultatet</h2>
+<p>Ja, under två olika villkor som går att testa. Vi använder en kvadratisk periodisk yta och arbetar med heltalsvektorer k = (x,y). Skriv N(k) = x² + y² och uteslut nollmoden.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th>System</th>
+  <th>Extra villkor</th>
+  <th>Resultat efter normalisering</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Fri våg</td>
+  <td>Vinkelfrekvenser för vinkelräta riktningar adderas. Ett kvarts varv ändrar inget.</td>
+  <td>σ(k) = N(k)</td>
+</tr>
+<tr>
+  <td>Idealt flöde</td>
+  <td>Samma form hos ett par vågvektorer ger samma signerade kopplingshastighet vid oförändrad amplitud.</td>
+  <td>g(k) = 1/N(k)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Produkten σ(k) g(k) blir ett.</strong> Den gemensamma operatorn är den positiva Laplaceoperatorn L = −Δ på fält med medelvärde noll. Vågens fas utvecklas med L. Flödets strömfunktion fås genom att tillämpa L⁻¹ på virvelstyrkan. I strömfunktionen har vi valt den vanliga teckenkonventionen för Euler.</p>
+<p>Detta är en koppling mellan två delar av ekvationerna. Hela det olinjära flödet är inte den linjära vågens invers. En akustisk våg med frekvens proportionell mot |k| uppfyller exempelvis inte vågvillkoret.</p>
+<h2>Vad som måste läggas till</h2>
+<p>Vi tar med oss transportformen från experiment 08, fram till och med steg 4 i dess härledning. Där använde vi en tidsoberoende homogen kvadratisk lag för ett reellt fält θ med medelvärde noll, translationer, halvvarvssymmetri och bevarande av medelvärdena av θ² och θ³ för alla trigonometriska startfält. Vi använder <strong>ingen förutbestämd energi</strong> i detta steg.</p>
+<pre><code>dθₖ/dt = ½ Σ F(p,q) θₚ θq      för p+q = k
+F(p,q) = det(p,q) [h(p) − h(q)]
+det(p,q) = pₓ qᵧ − pᵧ qₓ
+</code></pre>
+<p>h är reell och jämn. Alla sådana h ger divergensfri transport och bevarar alla rumsliga moment av θ för släta lösningar där uttrycken är definierade. Vi kallar ännu inte θ för hastighetens virvelstyrka. Det skulle redan binda θ till en viss hastighet.</p>
+<p>Som motexempel välj h(k) = −|k|⁻ᵅ för valfritt α &gt; 0. Alla dessa lagar har samma nollor i F och samma momentbevarande. Alla har en skalningslag. Om båda vågvektorerna multipliceras med s blir hastigheten för samma amplituder multiplicerad med s upphöjt till 2−α. Kopplingarna går dubbelt så fort i SQG-fallet α = 1 vid dubbelt vågtal. För Euler, α = 2, går de lika fort.</p>
+<p><strong>Det avgörande antagandet är alltså att tidsskalan är oförändrad.</strong> Det är ett fysikaliskt villkor som går utöver allmän skalningssymmetri. Vi visar nu att det räcker även utan att anta en potenslag eller att h bara beror på längden.</p>
+<h2>Flödet från kopior av samma form</h2>
+<p>Starta fältet med 2 cos(p·x) + 2 cos(q·x) för två icke-parallella vektorer. Den komplexa Fourierkoefficienten vid p+q är tom vid start. Dess signerade tidsderivata är exakt F(p,q), eftersom varje startkoefficient är ett och båda ordningarna i summan bidrar. Det är denna derivata som jämförs. Enbart kvadraten skulle tappa tecknet.</p>
+<p>Två ordnade par har samma form om en gemensam rotation och positiv skalning tar det ena paret till det andra. Kravet gäller alla sådana kopior med heltalskoordinater. En spegling ingår inte. Vi utgår från en kvadratisk torus med lika längdenheter längs axlarna.</p>
+<h3>Ett kort bevis</h3>
+<p>Låt e = (1,0) och låt T vrida 45° och skala längden med √2. Då är T(x,y) = (x−y,x+y), N(Tk) = 2N(k) och det(k,Tk) = N(k). Sätt C = F(e,Te). Genom att jämföra samma form på olika platser får vi</p>
+<pre><code>F(k,Tk) = C       ⇒       h(Tk) = h(k) − C/N(k).
+</code></pre>
+<p>Jämför nu p,q med Tp,Tq. Determinanten fördubblas. För alla icke-parallella p,q ger insättning</p>
+<pre><code>h(p) − h(q) = 2 [h(Tp) − h(Tq)]
+             = 2 [h(p) − h(q) − C/N(p) + C/N(q)].
+</code></pre>
+<p>Flytta över termerna. För parallella p,q används en tredje vektor som är oberoende av båda. Vi får</p>
+<pre><code>h(k) = B + 2C/N(k).
+</code></pre>
+<p>Omvänt har denna lösning samma F för alla kopior eftersom determinantens area och den kvadrerade längden ändras med samma faktor. C = 0 ger stillastående dynamik. För C ≠ 0 bestämmer ett enda signerat värde den gemensamma tidsfaktorn om lagen redan är känd till denna form.</p>
+<h3>Vilken energi följer?</h3>
+<p>B försvinner i alla skillnader. Välj representanten som går mot noll för höga vågtal och välj tecken och tidsenhet så att 2C = −1. Då är h = −g med g(k) = 1/N(k). För en trippel p+q+r = 0 är determinanterna cykliskt lika. Följande summa blir noll genom parvis förkortning.</p>
+<pre><code>g(r)[g(q) − g(p)] + g(p)[g(r) − g(q)] + g(q)[g(p) − g(r)] = 0.
+</code></pre>
+<p>Det visar att E = ½ Σ g(k) |θₖ|² bevaras. För den valda representanten är uₖ = i(kᵧ,−kₓ) g(k) θₖ. Då är curl u = θ och |uₖ|² = g(k)|θₖ|². E är alltså rörelseenergin för denna hastighet.</p>
+<p><strong>Två friheter spelar roll.</strong> En gemensam faktor ändrar tidsskalan och eventuellt riktningen. En konstant i h kan ge en extra hastighet längs nivåkurvorna som lämnar transporten av θ oförändrad. Ett rent skalärförsök väljer inte den fysiska hastigheten entydigt. Även E plus en godtycklig multipel av ½ Σ |θₖ|² bevaras. Vi väljer den avtagande vikten och anger normaliseringen öppet.</p>
+<h2>Vågen från två vinkelräta riktningar</h2>
+<p>Skriv en fri Fouriermod som exp(i k·x − i σ(k)t). Dra bort en eventuell gemensam frekvens så att σ(0) = 0. Anta att σ är invariant under ett kvarts varv och att σ(p+q) = σ(p)+σ(q) när p·q = 0. Det senare är ett krav på separerbarhet även i vridna koordinater.</p>
+<p>Sätt d(n) = σ(n,0). Axlarna ger σ(x,y) = d(x)+d(y) och d(−n) = d(n). Vektorerna (n,n) och (1,−1) står vinkelrätt. Summera deras frekvenser och dela sedan upp resultatet längs axlarna.</p>
+<pre><code>d(n+1) + d(n−1) = 2d(n) + 2d(1).
+</code></pre>
+<p>Andradifferensen är konstant. Med d(0) = 0 och d(1) = 1 ger induktion d(n) = n². Flödets vikter har inte använts i härledningen. I koden byggs tabellen över d först med denna rekursion och multipliceras därefter med de separat återvunna vikterna. Alla 158 produkter blev exakt ett med rationell aritmetik.</p>
+<p>Detta gäller den fria kontinuummodellen på en periodisk yta. Den tidigare tredimensionella dubbelspalten har väggar, diskretisering och absorption. Ingen exakt likhet för den simuleringen följer av beviset.</p>
+<h2>Varför dyker primtal upp?</h2>
+<p>Anta att vi bara jämför par av <strong>ingående</strong> vektorer med N ≤ M. Vi kan läsa av den resulterande komponentens derivata även när dess vågtal hamnar utanför cirkeln. En Fourierkomponent och dess negativa räknas som ett par. Vi arbetar direkt inom klassen av h från transportformen och gör inga ytterligare antaganden om dess riktningsberoende.</p>
+<p><strong>Sats för den ändliga cirkeln.</strong> För M ≥ 2 har lösningsrummet för alla jämförelser av samma form dimension två plus antalet gaussiska primtal upp till kvartsvarv med 2 &lt; N ≤ M och 2N &gt; M. De två grunddimensionerna är tidsfaktorn och konstanten. För en mindre målcirkel räknas bara de primtal som ligger i den.</p>
+<h3>Varför inga andra friheter återstår</h3>
+<ol>
+<li>Ett kvarts varv J byter (k,Jk) mot (Jk,−k). Likhet mellan kopplingarna och jämnhet ger h(Jk) = h(k).</li>
+<li>För 2N(k) ≤ M finns både k och Tk med. Det korta beviset ovan kan då tillämpas mellan k och e, eller Je om k ligger längs första axeln. Vid M = 2 eller 3 finns bara de två längderna 1 och √2. De bestämmer redan B och C.</li>
+<li>Identifiera (x,y) med det gaussiska heltalet x+iy. Multiplikation med ett sådant tal är rotation och skalning. Om k = ab med N(a), N(b) ≥ 2, så ligger båda faktorerna i den inre cirkeln eftersom N(k) = N(a)N(b). Jämför (1,b) med (a,ab). Om b är reellt ersätt det med ib och a med −ia. Då är paren icke-parallella. Likheten bestämmer h(k) från de redan kända värdena.</li>
+</ol>
+<h3>Varför ett ytterprimtal förblir fritt</h3>
+<p>Varje direkt likformighet mellan två heltalspar kan skrivas som multiplikation med ett förkortat bråk z/w av gaussiska heltal. Nämnaren delar båda ingångarna eftersom den är relativt prim med täljaren. Anta att ena ingången är det gaussiska primtalet π och att 2N(π) &gt; M.</p>
+<ul>
+<li>Om w är en enhet måste z också vara en enhet för att bilden av π ska rymmas. Då jämför vi bara kvartsvarv.</li>
+<li>Annars är w lika med π upp till en enhet. Den andra ingången måste också vara en multipel av π. Inom cirkeln återstår bara kvartsvarv av π, så båda jämförda kopplingarna är noll.</li>
+</ul>
+<p>Samma argument gäller om primtalet ligger i det andra paret, genom att vända jämförelsen. Dess värde kan därför ändras fritt på hela kvartsvarvsbanan. Det bevisar dimensionsformeln. Antas dessutom lika vikt i alla riktningar med samma längd, slås spegelvända banor ihop. Våra tal gäller utan detta tillägg.</p>
+<h2>Tio hjälppar räcker</h2>
+<p>Målet är alla N ≤ 100, alltså 158 Fourierpar. Vid M = 100 har ekvationssystemet rang 146. Utöver de två grunddimensionerna saknas tio villkor på målets vikter. De tio banorna finns vid N = 53, 61, 73, 89 och 97, med två spegelvända banor per värde.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th style="text-align:right">Största tillåtna N för ingångar</th>
+  <th style="text-align:right">Tillgängliga par</th>
+  <th style="text-align:right">Obestämda dimensioner i målet utöver de två grunddimensionerna</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:right">100</td>
+  <td style="text-align:right">158</td>
+  <td style="text-align:right">10</td>
+</tr>
+<tr>
+  <td style="text-align:right">106</td>
+  <td style="text-align:right">170</td>
+  <td style="text-align:right">8</td>
+</tr>
+<tr>
+  <td style="text-align:right">122</td>
+  <td style="text-align:right">192</td>
+  <td style="text-align:right">6</td>
+</tr>
+<tr>
+  <td style="text-align:right">146</td>
+  <td style="text-align:right">232</td>
+  <td style="text-align:right">4</td>
+</tr>
+<tr>
+  <td style="text-align:right">178</td>
+  <td style="text-align:right">280</td>
+  <td style="text-align:right">2</td>
+</tr>
+<tr>
+  <td style="text-align:right">193</td>
+  <td style="text-align:right">300</td>
+  <td style="text-align:right">2</td>
+</tr>
+<tr>
+  <td style="text-align:right">194</td>
+  <td style="text-align:right">304</td>
+  <td style="text-align:right">0</td>
+</tr>
+</tbody>
+</table></div>
+<p>Väljer vi en hel cirkel behövs M = 194. Det sista hindret är N = 97, exempelvis k = (9,4). Lägg i stället till endast Tk för en representant k per fri bana. Jämför (e,k) med (Te,Tk) och (e,Te) med (k,Tk). Dessa två likheter bestämmer både k och hjälpparet via det korta beviset.</p>
+<p><strong>158 + 10 = 168 par i stället för 304.</strong> Alla 20 extra likheter var oberoende. Med ett hjälppar i taget borttaget och alla kvarvarande jämförelser aktiverade återstod i varje fall en extra frihet i målet.</p>
+<p>Tio är också ett minimum för extra ingångspar inom M ≤ 194 i detta försök. För att få information om π krävs en ny icke-trivial multipel av π, enligt argumentet med z/w. Ett par kan inte vara en sådan multipel för två olika primtalsbanor inom gränsen, eftersom dess norm då vore minst 53². Detta är ett minimum för urvalet av frekvenser vid jämförelser av samma form. Antalet verkliga mätningar, beräkningstid och brus är andra frågor.</p>
+<h3>En ändring som går att gömma</h3>
+<p>Öka g med 5 procent enbart vid N = 97. Vikten förblir strikt avtagande över de möjliga längderna. Ändringen klarar varje likformighetsjämförelse till och med M = 193. Med två cosinustermer med amplitud 2 beräknade vi den tomma summamodens startderivata i två separata FFT-upplösningar, 96² och 192².</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th>Ingångar</th>
+  <th style="text-align:right">Euler</th>
+  <th style="text-align:right">Ändrad vikt</th>
+  <th style="text-align:right">SQG</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>(1,0) och (−1,−1)</td>
+  <td style="text-align:right">0,500000</td>
+  <td style="text-align:right">0,500000</td>
+  <td style="text-align:right">0,292893</td>
+</tr>
+<tr>
+  <td>(9,4) och (−5,−13)</td>
+  <td style="text-align:right">0,500000</td>
+  <td style="text-align:right">0,550000</td>
+  <td style="text-align:right">2,884664</td>
+</tr>
+<tr>
+  <td>(9,4) och (0,1)</td>
+  <td style="text-align:right">8,907216</td>
+  <td style="text-align:right">8,902577</td>
+  <td style="text-align:right">8,086188</td>
+</tr>
+</tbody>
+</table></div>
+<p>Första och andra raden är geometriska kopior. Andra raden kräver N = 194. Sista raden visar att en direkt mätning av en känd absolut hastighet kan skilja lagarna redan inom N ≤ 100. Gränsen handlar alltså specifikt om vad man kan sluta sig till bara genom likformighet.</p>
+<h2>Tillbaka till förra experimentet</h2>
+<p>Vi tog de tidigare koordinaterna och lade till referensriktningar samt vridna kopior. Vi bestämde h med jämförelser av samma form. Först därefter hämtade vi de tidigare kopplingsstyrkorna som facit. De tidigare koordinaterna är givna här. Detta steg börjar inte med en anonym lista av tripplar.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th style="text-align:right">Tidigare par</th>
+  <th style="text-align:right">Med kopior och referenser</th>
+  <th style="text-align:right">Tripplar</th>
+  <th style="text-align:right">Kontrollerade koefficienter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:right">8</td>
+  <td style="text-align:right">17</td>
+  <td style="text-align:right">9</td>
+  <td style="text-align:right">27</td>
+</tr>
+<tr>
+  <td style="text-align:right">19</td>
+  <td style="text-align:right">36</td>
+  <td style="text-align:right">50</td>
+  <td style="text-align:right">150</td>
+</tr>
+<tr>
+  <td style="text-align:right">47</td>
+  <td style="text-align:right">87</td>
+  <td style="text-align:right">363</td>
+  <td style="text-align:right">1 089</td>
+</tr>
+<tr>
+  <td style="text-align:right">100</td>
+  <td style="text-align:right">155</td>
+  <td style="text-align:right">1 677</td>
+  <td style="text-align:right">5 031</td>
+</tr>
+</tbody>
+</table></div>
+<p>Alla tre cykliska koefficienter per trippel stämde exakt efter val av gemensam orientering per fall. För 8 och 47 par var koordinatsystemen spegelvända relativt tidigare facit. De diagonala kvadratiska bevarandelagarna för vart och ett av de fyra trippelsystemen hade dimension två, med den konstanta vikten och 1/N som bas.</p>
+<h2>Reproducera</h2>
+<p>Kör från den uppackade katalogen med Python 3.11 eller senare och kontroller aktiverade. De två första skripten kräver endast standardbiblioteket. Det tredje använder NumPy.</p>
+<pre><code>python experiments/scale/identify.py
+python experiments/scale/sparse.py
+python experiments/scale/measure.py
+</code></pre>
+<p>identify.py grupperar ordnade par efter deras exakta komplexa kvot. Den första förekomsten av varje form används som referens. Heltalselimination räknar rangen utan att använda någon föreslagen energivikt. Den kontrollerar sedan dimensionsformeln för alla 19 900 kombinationer 2 ≤ mål ≤ M ≤ 200. Vid M = 194 bestäms vikterna genom återinsättning med h(e) = 0 och h(Te) = 1. Den positiva normaliserade vikten är då 1 − h/2. Resultaten finns i disks.json och recovered.json.</p>
+<p>sparse.py kontrollerar hjälpparen och de tidigare fallen. sparse.json innehåller även de tjugo jämförelserna. measure.py jämför med vågrekursionen och beräknar de tre FFT-försöken via den tidigare flödeskoden. Se measure.json. Simuleringarna är syntetiska kontroller av algebra och implementation, inga mätningar av verkliga vätskor.</p>
+<h2>Bakgrund och status</h2>
+<p>Familjen med varierande α beskrivs av <a href="https://arxiv.org/abs/nlin/0403002">Tran</a>. Sambandet mellan virvelstyrka och invers Laplaceoperator för Euler beskrivs i <a href="https://virtualmath1.stanford.edu/~ryzhik/STANFORD/STANF272-17/book-split-chapt1and12.pdf">Ryzhiks föreläsningsanteckningar, avsnitt 3.4</a>. Se även <a href="https://www.imo.universite-paris-saclay.fr/~antoine.levitt/blog/quantum-mechanics/sec_schrodinger_particle.html">Levitt om den fria Schrödingerekvationen</a> och <a href="https://kconrad.math.uconn.edu/blurbs/ugradnumthy/Zinotes.pdf">Conrad om gaussiska heltal</a>.</p>
+<p>Härledningarna om jämförelser, den ändliga cirkeln och hjälpparen är arbetsresultat för <a href="https://github.com/izaxon/dot-product-checks/">dot-product-checks</a>. De har inte sakkunniggranskats. Ingen vetenskaplig prioritet hävdas. Nästa öppna fråga är hur exakt man kan återvinna vikterna när jämförelserna bara stämmer inom en känd feltolerans.</p>
+</main>
+<script>
+const data={"cases":[{"cutoff":100,"variables":158,"rank":146,"comparisons":32726,"hidden":[[2,7],[3,8],[4,9],[5,6],[5,8],[6,5],[7,2],[8,3],[8,5],[9,4]],"targetFree":12},{"cutoff":101,"variables":162,"rank":148,"comparisons":34006,"hidden":[[1,10],[2,7],[3,8],[4,9],[5,6],[5,8],[6,5],[7,2],[8,3],[8,5],[9,4],[10,1]],"targetFree":12},{"cutoff":102,"variables":162,"rank":148,"comparisons":34006,"hidden":[[1,10],[2,7],[3,8],[4,9],[5,6],[5,8],[6,5],[7,2],[8,3],[8,5],[9,4],[10,1]],"targetFree":12},{"cutoff":103,"variables":162,"rank":148,"comparisons":34006,"hidden":[[1,10],[2,7],[3,8],[4,9],[5,6],[5,8],[6,5],[7,2],[8,3],[8,5],[9,4],[10,1]],"targetFree":12},{"cutoff":104,"variables":166,"rank":152,"comparisons":35998,"hidden":[[1,10],[2,7],[3,8],[4,9],[5,6],[5,8],[6,5],[7,2],[8,3],[8,5],[9,4],[10,1]],"targetFree":12},{"cutoff":105,"variables":166,"rank":152,"comparisons":35998,"hidden":[[1,10],[2,7],[3,8],[4,9],[5,6],[5,8],[6,5],[7,2],[8,3],[8,5],[9,4],[10,1]],"targetFree":12},{"cutoff":106,"variables":170,"rank":158,"comparisons":38038,"hidden":[[1,10],[3,8],[4,9],[5,6],[5,8],[6,5],[8,3],[8,5],[9,4],[10,1]],"targetFree":10},{"cutoff":107,"variables":170,"rank":158,"comparisons":38038,"hidden":[[1,10],[3,8],[4,9],[5,6],[5,8],[6,5],[8,3],[8,5],[9,4],[10,1]],"targetFree":10},{"cutoff":108,"variables":170,"rank":158,"comparisons":38038,"hidden":[[1,10],[3,8],[4,9],[5,6],[5,8],[6,5],[8,3],[8,5],[9,4],[10,1]],"targetFree":10},{"cutoff":109,"variables":174,"rank":160,"comparisons":39414,"hidden":[[1,10],[3,8],[3,10],[4,9],[5,6],[5,8],[6,5],[8,3],[8,5],[9,4],[10,1],[10,3]],"targetFree":10},{"cutoff":110,"variables":174,"rank":160,"comparisons":39414,"hidden":[[1,10],[3,8],[3,10],[4,9],[5,6],[5,8],[6,5],[8,3],[8,5],[9,4],[10,1],[10,3]],"targetFree":10},{"cutoff":111,"variables":174,"rank":160,"comparisons":39414,"hidden":[[1,10],[3,8],[3,10],[4,9],[5,6],[5,8],[6,5],[8,3],[8,5],[9,4],[10,1],[10,3]],"targetFree":10},{"cutoff":112,"variables":174,"rank":160,"comparisons":39414,"hidden":[[1,10],[3,8],[3,10],[4,9],[5,6],[5,8],[6,5],[8,3],[8,5],[9,4],[10,1],[10,3]],"targetFree":10},{"cutoff":113,"variables":178,"rank":162,"comparisons":40822,"hidden":[[1,10],[3,8],[3,10],[4,9],[5,6],[5,8],[6,5],[7,8],[8,3],[8,5],[8,7],[9,4],[10,1],[10,3]],"targetFree":10},{"cutoff":114,"variables":178,"rank":162,"comparisons":40822,"hidden":[[1,10],[3,8],[3,10],[4,9],[5,6],[5,8],[6,5],[7,8],[8,3],[8,5],[8,7],[9,4],[10,1],[10,3]],"targetFree":10},{"cutoff":115,"variables":178,"rank":162,"comparisons":40822,"hidden":[[1,10],[3,8],[3,10],[4,9],[5,6],[5,8],[6,5],[7,8],[8,3],[8,5],[8,7],[9,4],[10,1],[10,3]],"targetFree":10},{"cutoff":116,"variables":182,"rank":166,"comparisons":42974,"hidden":[[1,10],[3,8],[3,10],[4,9],[5,6],[5,8],[6,5],[7,8],[8,3],[8,5],[8,7],[9,4],[10,1],[10,3]],"targetFree":10},{"cutoff":117,"variables":186,"rank":170,"comparisons":44662,"hidden":[[1,10],[3,8],[3,10],[4,9],[5,6],[5,8],[6,5],[7,8],[8,3],[8,5],[8,7],[9,4],[10,1],[10,3]],"targetFree":10},{"cutoff":118,"variables":186,"rank":170,"comparisons":44662,"hidden":[[1,10],[3,8],[3,10],[4,9],[5,6],[5,8],[6,5],[7,8],[8,3],[8,5],[8,7],[9,4],[10,1],[10,3]],"targetFree":10},{"cutoff":119,"variables":186,"rank":170,"comparisons":44662,"hidden":[[1,10],[3,8],[3,10],[4,9],[5,6],[5,8],[6,5],[7,8],[8,3],[8,5],[8,7],[9,4],[10,1],[10,3]],"targetFree":10},{"cutoff":120,"variables":186,"rank":170,"comparisons":44662,"hidden":[[1,10],[3,8],[3,10],[4,9],[5,6],[5,8],[6,5],[7,8],[8,3],[8,5],[8,7],[9,4],[10,1],[10,3]],"targetFree":10},{"cutoff":121,"variables":188,"rank":171,"comparisons":45370,"hidden":[[1,10],[3,8],[3,10],[4,9],[5,6],[5,8],[6,5],[7,8],[8,3],[8,5],[8,7],[9,4],[10,1],[10,3],[11,0]],"targetFree":10},{"cutoff":122,"variables":192,"rank":177,"comparisons":47650,"hidden":[[1,10],[3,8],[3,10],[4,9],[5,8],[7,8],[8,3],[8,5],[8,7],[9,4],[10,1],[10,3],[11,0]],"targetFree":8},{"cutoff":123,"variables":192,"rank":177,"comparisons":47650,"hidden":[[1,10],[3,8],[3,10],[4,9],[5,8],[7,8],[8,3],[8,5],[8,7],[9,4],[10,1],[10,3],[11,0]],"targetFree":8},{"cutoff":124,"variables":192,"rank":177,"comparisons":47650,"hidden":[[1,10],[3,8],[3,10],[4,9],[5,8],[7,8],[8,3],[8,5],[8,7],[9,4],[10,1],[10,3],[11,0]],"targetFree":8},{"cutoff":125,"variables":200,"rank":185,"comparisons":51530,"hidden":[[1,10],[3,8],[3,10],[4,9],[5,8],[7,8],[8,3],[8,5],[8,7],[9,4],[10,1],[10,3],[11,0]],"targetFree":8},{"cutoff":126,"variables":200,"rank":185,"comparisons":51530,"hidden":[[1,10],[3,8],[3,10],[4,9],[5,8],[7,8],[8,3],[8,5],[8,7],[9,4],[10,1],[10,3],[11,0]],"targetFree":8},{"cutoff":127,"variables":200,"rank":185,"comparisons":51530,"hidden":[[1,10],[3,8],[3,10],[4,9],[5,8],[7,8],[8,3],[8,5],[8,7],[9,4],[10,1],[10,3],[11,0]],"targetFree":8},{"cutoff":128,"variables":202,"rank":187,"comparisons":52662,"hidden":[[1,10],[3,8],[3,10],[4,9],[5,8],[7,8],[8,3],[8,5],[8,7],[9,4],[10,1],[10,3],[11,0]],"targetFree":8},{"cutoff":129,"variables":202,"rank":187,"comparisons":52662,"hidden":[[1,10],[3,8],[3,10],[4,9],[5,8],[7,8],[8,3],[8,5],[8,7],[9,4],[10,1],[10,3],[11,0]],"targetFree":8},{"cutoff":130,"variables":210,"rank":195,"comparisons":58022,"hidden":[[1,10],[3,8],[3,10],[4,9],[5,8],[7,8],[8,3],[8,5],[8,7],[9,4],[10,1],[10,3],[11,0]],"targetFree":8},{"cutoff":131,"variables":210,"rank":195,"comparisons":58022,"hidden":[[1,10],[3,8],[3,10],[4,9],[5,8],[7,8],[8,3],[8,5],[8,7],[9,4],[10,1],[10,3],[11,0]],"targetFree":8},{"cutoff":132,"variables":210,"rank":195,"comparisons":58022,"hidden":[[1,10],[3,8],[3,10],[4,9],[5,8],[7,8],[8,3],[8,5],[8,7],[9,4],[10,1],[10,3],[11,0]],"targetFree":8},{"cutoff":133,"variables":210,"rank":195,"comparisons":58022,"hidden":[[1,10],[3,8],[3,10],[4,9],[5,8],[7,8],[8,3],[8,5],[8,7],[9,4],[10,1],[10,3],[11,0]],"targetFree":8},{"cutoff":134,"variables":210,"rank":195,"comparisons":58022,"hidden":[[1,10],[3,8],[3,10],[4,9],[5,8],[7,8],[8,3],[8,5],[8,7],[9,4],[10,1],[10,3],[11,0]],"targetFree":8},{"cutoff":135,"variables":210,"rank":195,"comparisons":58022,"hidden":[[1,10],[3,8],[3,10],[4,9],[5,8],[7,8],[8,3],[8,5],[8,7],[9,4],[10,1],[10,3],[11,0]],"targetFree":8},{"cutoff":136,"variables":214,"rank":199,"comparisons":60606,"hidden":[[1,10],[3,8],[3,10],[4,9],[5,8],[7,8],[8,3],[8,5],[8,7],[9,4],[10,1],[10,3],[11,0]],"targetFree":8},{"cutoff":137,"variables":218,"rank":201,"comparisons":62334,"hidden":[[1,10],[3,8],[3,10],[4,9],[4,11],[5,8],[7,8],[8,3],[8,5],[8,7],[9,4],[10,1],[10,3],[11,0],[11,4]],"targetFree":8},{"cutoff":138,"variables":218,"rank":201,"comparisons":62334,"hidden":[[1,10],[3,8],[3,10],[4,9],[4,11],[5,8],[7,8],[8,3],[8,5],[8,7],[9,4],[10,1],[10,3],[11,0],[11,4]],"targetFree":8},{"cutoff":139,"variables":218,"rank":201,"comparisons":62334,"hidden":[[1,10],[3,8],[3,10],[4,9],[4,11],[5,8],[7,8],[8,3],[8,5],[8,7],[9,4],[10,1],[10,3],[11,0],[11,4]],"targetFree":8},{"cutoff":140,"variables":218,"rank":201,"comparisons":62334,"hidden":[[1,10],[3,8],[3,10],[4,9],[4,11],[5,8],[7,8],[8,3],[8,5],[8,7],[9,4],[10,1],[10,3],[11,0],[11,4]],"targetFree":8},{"cutoff":141,"variables":218,"rank":201,"comparisons":62334,"hidden":[[1,10],[3,8],[3,10],[4,9],[4,11],[5,8],[7,8],[8,3],[8,5],[8,7],[9,4],[10,1],[10,3],[11,0],[11,4]],"targetFree":8},{"cutoff":142,"variables":218,"rank":201,"comparisons":62334,"hidden":[[1,10],[3,8],[3,10],[4,9],[4,11],[5,8],[7,8],[8,3],[8,5],[8,7],[9,4],[10,1],[10,3],[11,0],[11,4]],"targetFree":8},{"cutoff":143,"variables":218,"rank":201,"comparisons":62334,"hidden":[[1,10],[3,8],[3,10],[4,9],[4,11],[5,8],[7,8],[8,3],[8,5],[8,7],[9,4],[10,1],[10,3],[11,0],[11,4]],"targetFree":8},{"cutoff":144,"variables":220,"rank":203,"comparisons":63626,"hidden":[[1,10],[3,8],[3,10],[4,9],[4,11],[5,8],[7,8],[8,3],[8,5],[8,7],[9,4],[10,1],[10,3],[11,0],[11,4]],"targetFree":8},{"cutoff":145,"variables":228,"rank":211,"comparisons":68042,"hidden":[[1,10],[3,8],[3,10],[4,9],[4,11],[5,8],[7,8],[8,3],[8,5],[8,7],[9,4],[10,1],[10,3],[11,0],[11,4]],"targetFree":8},{"cutoff":146,"variables":232,"rank":217,"comparisons":70802,"hidden":[[1,10],[3,10],[4,9],[4,11],[5,8],[7,8],[8,5],[8,7],[9,4],[10,1],[10,3],[11,0],[11,4]],"targetFree":6},{"cutoff":147,"variables":232,"rank":217,"comparisons":70802,"hidden":[[1,10],[3,10],[4,9],[4,11],[5,8],[7,8],[8,5],[8,7],[9,4],[10,1],[10,3],[11,0],[11,4]],"targetFree":6},{"cutoff":148,"variables":236,"rank":221,"comparisons":73610,"hidden":[[1,10],[3,10],[4,9],[4,11],[5,8],[7,8],[8,5],[8,7],[9,4],[10,1],[10,3],[11,0],[11,4]],"targetFree":6},{"cutoff":149,"variables":240,"rank":223,"comparisons":75514,"hidden":[[1,10],[3,10],[4,9],[4,11],[5,8],[7,8],[7,10],[8,5],[8,7],[9,4],[10,1],[10,3],[10,7],[11,0],[11,4]],"targetFree":6},{"cutoff":150,"variables":240,"rank":223,"comparisons":75514,"hidden":[[1,10],[3,10],[4,9],[4,11],[5,8],[7,8],[7,10],[8,5],[8,7],[9,4],[10,1],[10,3],[10,7],[11,0],[11,4]],"targetFree":6},{"cutoff":151,"variables":240,"rank":223,"comparisons":75514,"hidden":[[1,10],[3,10],[4,9],[4,11],[5,8],[7,8],[7,10],[8,5],[8,7],[9,4],[10,1],[10,3],[10,7],[11,0],[11,4]],"targetFree":6},{"cutoff":152,"variables":240,"rank":223,"comparisons":75514,"hidden":[[1,10],[3,10],[4,9],[4,11],[5,8],[7,8],[7,10],[8,5],[8,7],[9,4],[10,1],[10,3],[10,7],[11,0],[11,4]],"targetFree":6},{"cutoff":153,"variables":244,"rank":227,"comparisons":77714,"hidden":[[1,10],[3,10],[4,9],[4,11],[5,8],[7,8],[7,10],[8,5],[8,7],[9,4],[10,1],[10,3],[10,7],[11,0],[11,4]],"targetFree":6},{"cutoff":154,"variables":244,"rank":227,"comparisons":77714,"hidden":[[1,10],[3,10],[4,9],[4,11],[5,8],[7,8],[7,10],[8,5],[8,7],[9,4],[10,1],[10,3],[10,7],[11,0],[11,4]],"targetFree":6},{"cutoff":155,"variables":244,"rank":227,"comparisons":77714,"hidden":[[1,10],[3,10],[4,9],[4,11],[5,8],[7,8],[7,10],[8,5],[8,7],[9,4],[10,1],[10,3],[10,7],[11,0],[11,4]],"targetFree":6},{"cutoff":156,"variables":244,"rank":227,"comparisons":77714,"hidden":[[1,10],[3,10],[4,9],[4,11],[5,8],[7,8],[7,10],[8,5],[8,7],[9,4],[10,1],[10,3],[10,7],[11,0],[11,4]],"targetFree":6},{"cutoff":157,"variables":248,"rank":229,"comparisons":79682,"hidden":[[1,10],[3,10],[4,9],[4,11],[5,8],[6,11],[7,8],[7,10],[8,5],[8,7],[9,4],[10,1],[10,3],[10,7],[11,0],[11,4],[11,6]],"targetFree":6},{"cutoff":158,"variables":248,"rank":229,"comparisons":79682,"hidden":[[1,10],[3,10],[4,9],[4,11],[5,8],[6,11],[7,8],[7,10],[8,5],[8,7],[9,4],[10,1],[10,3],[10,7],[11,0],[11,4],[11,6]],"targetFree":6},{"cutoff":159,"variables":248,"rank":229,"comparisons":79682,"hidden":[[1,10],[3,10],[4,9],[4,11],[5,8],[6,11],[7,8],[7,10],[8,5],[8,7],[9,4],[10,1],[10,3],[10,7],[11,0],[11,4],[11,6]],"targetFree":6},{"cutoff":160,"variables":252,"rank":233,"comparisons":82810,"hidden":[[1,10],[3,10],[4,9],[4,11],[5,8],[6,11],[7,8],[7,10],[8,5],[8,7],[9,4],[10,1],[10,3],[10,7],[11,0],[11,4],[11,6]],"targetFree":6},{"cutoff":161,"variables":252,"rank":233,"comparisons":82810,"hidden":[[1,10],[3,10],[4,9],[4,11],[5,8],[6,11],[7,8],[7,10],[8,5],[8,7],[9,4],[10,1],[10,3],[10,7],[11,0],[11,4],[11,6]],"targetFree":6},{"cutoff":162,"variables":254,"rank":235,"comparisons":84318,"hidden":[[1,10],[3,10],[4,9],[4,11],[5,8],[6,11],[7,8],[7,10],[8,5],[8,7],[9,4],[10,1],[10,3],[10,7],[11,0],[11,4],[11,6]],"targetFree":6},{"cutoff":163,"variables":254,"rank":235,"comparisons":84318,"hidden":[[1,10],[3,10],[4,9],[4,11],[5,8],[6,11],[7,8],[7,10],[8,5],[8,7],[9,4],[10,1],[10,3],[10,7],[11,0],[11,4],[11,6]],"targetFree":6},{"cutoff":164,"variables":258,"rank":239,"comparisons":87382,"hidden":[[1,10],[3,10],[4,9],[4,11],[5,8],[6,11],[7,8],[7,10],[8,5],[8,7],[9,4],[10,1],[10,3],[10,7],[11,0],[11,4],[11,6]],"targetFree":6},{"cutoff":165,"variables":258,"rank":239,"comparisons":87382,"hidden":[[1,10],[3,10],[4,9],[4,11],[5,8],[6,11],[7,8],[7,10],[8,5],[8,7],[9,4],[10,1],[10,3],[10,7],[11,0],[11,4],[11,6]],"targetFree":6},{"cutoff":166,"variables":258,"rank":239,"comparisons":87382,"hidden":[[1,10],[3,10],[4,9],[4,11],[5,8],[6,11],[7,8],[7,10],[8,5],[8,7],[9,4],[10,1],[10,3],[10,7],[11,0],[11,4],[11,6]],"targetFree":6},{"cutoff":167,"variables":258,"rank":239,"comparisons":87382,"hidden":[[1,10],[3,10],[4,9],[4,11],[5,8],[6,11],[7,8],[7,10],[8,5],[8,7],[9,4],[10,1],[10,3],[10,7],[11,0],[11,4],[11,6]],"targetFree":6},{"cutoff":168,"variables":258,"rank":239,"comparisons":87382,"hidden":[[1,10],[3,10],[4,9],[4,11],[5,8],[6,11],[7,8],[7,10],[8,5],[8,7],[9,4],[10,1],[10,3],[10,7],[11,0],[11,4],[11,6]],"targetFree":6},{"cutoff":169,"variables":264,"rank":245,"comparisons":90770,"hidden":[[1,10],[3,10],[4,9],[4,11],[5,8],[6,11],[7,8],[7,10],[8,5],[8,7],[9,4],[10,1],[10,3],[10,7],[11,0],[11,4],[11,6]],"targetFree":6},{"cutoff":170,"variables":272,"rank":253,"comparisons":97698,"hidden":[[1,10],[3,10],[4,9],[4,11],[5,8],[6,11],[7,8],[7,10],[8,5],[8,7],[9,4],[10,1],[10,3],[10,7],[11,0],[11,4],[11,6]],"targetFree":6},{"cutoff":171,"variables":272,"rank":253,"comparisons":97698,"hidden":[[1,10],[3,10],[4,9],[4,11],[5,8],[6,11],[7,8],[7,10],[8,5],[8,7],[9,4],[10,1],[10,3],[10,7],[11,0],[11,4],[11,6]],"targetFree":6},{"cutoff":172,"variables":272,"rank":253,"comparisons":97698,"hidden":[[1,10],[3,10],[4,9],[4,11],[5,8],[6,11],[7,8],[7,10],[8,5],[8,7],[9,4],[10,1],[10,3],[10,7],[11,0],[11,4],[11,6]],"targetFree":6},{"cutoff":173,"variables":276,"rank":255,"comparisons":99890,"hidden":[[1,10],[2,13],[3,10],[4,9],[4,11],[5,8],[6,11],[7,8],[7,10],[8,5],[8,7],[9,4],[10,1],[10,3],[10,7],[11,0],[11,4],[11,6],[13,2]],"targetFree":6},{"cutoff":174,"variables":276,"rank":255,"comparisons":99890,"hidden":[[1,10],[2,13],[3,10],[4,9],[4,11],[5,8],[6,11],[7,8],[7,10],[8,5],[8,7],[9,4],[10,1],[10,3],[10,7],[11,0],[11,4],[11,6],[13,2]],"targetFree":6},{"cutoff":175,"variables":276,"rank":255,"comparisons":99890,"hidden":[[1,10],[2,13],[3,10],[4,9],[4,11],[5,8],[6,11],[7,8],[7,10],[8,5],[8,7],[9,4],[10,1],[10,3],[10,7],[11,0],[11,4],[11,6],[13,2]],"targetFree":6},{"cutoff":176,"variables":276,"rank":255,"comparisons":99890,"hidden":[[1,10],[2,13],[3,10],[4,9],[4,11],[5,8],[6,11],[7,8],[7,10],[8,5],[8,7],[9,4],[10,1],[10,3],[10,7],[11,0],[11,4],[11,6],[13,2]],"targetFree":6},{"cutoff":177,"variables":276,"rank":255,"comparisons":99890,"hidden":[[1,10],[2,13],[3,10],[4,9],[4,11],[5,8],[6,11],[7,8],[7,10],[8,5],[8,7],[9,4],[10,1],[10,3],[10,7],[11,0],[11,4],[11,6],[13,2]],"targetFree":6},{"cutoff":178,"variables":280,"rank":261,"comparisons":103242,"hidden":[[1,10],[2,13],[3,10],[4,9],[4,11],[6,11],[7,8],[7,10],[8,7],[9,4],[10,1],[10,3],[10,7],[11,0],[11,4],[11,6],[13,2]],"targetFree":4},{"cutoff":179,"variables":280,"rank":261,"comparisons":103242,"hidden":[[1,10],[2,13],[3,10],[4,9],[4,11],[6,11],[7,8],[7,10],[8,7],[9,4],[10,1],[10,3],[10,7],[11,0],[11,4],[11,6],[13,2]],"targetFree":4},{"cutoff":180,"variables":284,"rank":265,"comparisons":106882,"hidden":[[1,10],[2,13],[3,10],[4,9],[4,11],[6,11],[7,8],[7,10],[8,7],[9,4],[10,1],[10,3],[10,7],[11,0],[11,4],[11,6],[13,2]],"targetFree":4},{"cutoff":181,"variables":288,"rank":267,"comparisons":109170,"hidden":[[1,10],[2,13],[3,10],[4,9],[4,11],[6,11],[7,8],[7,10],[8,7],[9,4],[9,10],[10,1],[10,3],[10,7],[10,9],[11,0],[11,4],[11,6],[13,2]],"targetFree":4},{"cutoff":182,"variables":288,"rank":267,"comparisons":109170,"hidden":[[1,10],[2,13],[3,10],[4,9],[4,11],[6,11],[7,8],[7,10],[8,7],[9,4],[9,10],[10,1],[10,3],[10,7],[10,9],[11,0],[11,4],[11,6],[13,2]],"targetFree":4},{"cutoff":183,"variables":288,"rank":267,"comparisons":109170,"hidden":[[1,10],[2,13],[3,10],[4,9],[4,11],[6,11],[7,8],[7,10],[8,7],[9,4],[9,10],[10,1],[10,3],[10,7],[10,9],[11,0],[11,4],[11,6],[13,2]],"targetFree":4},{"cutoff":184,"variables":288,"rank":267,"comparisons":109170,"hidden":[[1,10],[2,13],[3,10],[4,9],[4,11],[6,11],[7,8],[7,10],[8,7],[9,4],[9,10],[10,1],[10,3],[10,7],[10,9],[11,0],[11,4],[11,6],[13,2]],"targetFree":4},{"cutoff":185,"variables":296,"rank":275,"comparisons":114866,"hidden":[[1,10],[2,13],[3,10],[4,9],[4,11],[6,11],[7,8],[7,10],[8,7],[9,4],[9,10],[10,1],[10,3],[10,7],[10,9],[11,0],[11,4],[11,6],[13,2]],"targetFree":4},{"cutoff":186,"variables":296,"rank":275,"comparisons":114866,"hidden":[[1,10],[2,13],[3,10],[4,9],[4,11],[6,11],[7,8],[7,10],[8,7],[9,4],[9,10],[10,1],[10,3],[10,7],[10,9],[11,0],[11,4],[11,6],[13,2]],"targetFree":4},{"cutoff":187,"variables":296,"rank":275,"comparisons":114866,"hidden":[[1,10],[2,13],[3,10],[4,9],[4,11],[6,11],[7,8],[7,10],[8,7],[9,4],[9,10],[10,1],[10,3],[10,7],[10,9],[11,0],[11,4],[11,6],[13,2]],"targetFree":4},{"cutoff":188,"variables":296,"rank":275,"comparisons":114866,"hidden":[[1,10],[2,13],[3,10],[4,9],[4,11],[6,11],[7,8],[7,10],[8,7],[9,4],[9,10],[10,1],[10,3],[10,7],[10,9],[11,0],[11,4],[11,6],[13,2]],"targetFree":4},{"cutoff":189,"variables":296,"rank":275,"comparisons":114866,"hidden":[[1,10],[2,13],[3,10],[4,9],[4,11],[6,11],[7,8],[7,10],[8,7],[9,4],[9,10],[10,1],[10,3],[10,7],[10,9],[11,0],[11,4],[11,6],[13,2]],"targetFree":4},{"cutoff":190,"variables":296,"rank":275,"comparisons":114866,"hidden":[[1,10],[2,13],[3,10],[4,9],[4,11],[6,11],[7,8],[7,10],[8,7],[9,4],[9,10],[10,1],[10,3],[10,7],[10,9],[11,0],[11,4],[11,6],[13,2]],"targetFree":4},{"cutoff":191,"variables":296,"rank":275,"comparisons":114866,"hidden":[[1,10],[2,13],[3,10],[4,9],[4,11],[6,11],[7,8],[7,10],[8,7],[9,4],[9,10],[10,1],[10,3],[10,7],[10,9],[11,0],[11,4],[11,6],[13,2]],"targetFree":4},{"cutoff":192,"variables":296,"rank":275,"comparisons":114866,"hidden":[[1,10],[2,13],[3,10],[4,9],[4,11],[6,11],[7,8],[7,10],[8,7],[9,4],[9,10],[10,1],[10,3],[10,7],[10,9],[11,0],[11,4],[11,6],[13,2]],"targetFree":4},{"cutoff":193,"variables":300,"rank":277,"comparisons":117250,"hidden":[[1,10],[2,13],[3,10],[4,9],[4,11],[6,11],[7,8],[7,10],[7,12],[8,7],[9,4],[9,10],[10,1],[10,3],[10,7],[10,9],[11,0],[11,4],[11,6],[12,7],[13,2]],"targetFree":4},{"cutoff":194,"variables":304,"rank":283,"comparisons":120858,"hidden":[[1,10],[2,13],[3,10],[4,11],[6,11],[7,8],[7,10],[7,12],[8,7],[9,10],[10,1],[10,3],[10,7],[10,9],[11,0],[11,4],[11,6],[12,7],[13,2]],"targetFree":2}],"extra":[[-5,9],[-5,11],[-5,13],[-1,11],[-3,13],[1,11],[5,9],[5,11],[3,13],[5,13]]};
+const el=id=>document.getElementById(id);
+let sparse=false;
+function paint(){
+ const M=sparse?194:Number(el('sl').value),r=data.cases[M-100];
+ const used=sparse?168:r.variables,left=sparse?0:r.targetFree-2;
+ el('cap').textContent=M;el('used').textContent=used;el('left').textContent=left;
+ el('whole').setAttribute('aria-pressed',String(!sparse));
+ el('few').setAttribute('aria-pressed',String(sparse));
+ let s='<path d="M -14 0 H 14 M 0 -14 V 14" stroke="#385469" stroke-width=".08"/>';
+ if(!sparse)s+='<circle r="'+Math.sqrt(M)+'" fill="#ffffff06" stroke="#a3b8c5" stroke-dasharray=".32 .23" stroke-width=".07"/>';
+ s+='<circle r="10" fill="#3ebdb210" stroke="#69cfc8" stroke-width=".08"/>';
+ for(let x=-13;x<=13;x++)for(let y=-13;y<=13;y++){
+   const n=x*x+y*y;if(n===0||n>M)continue;
+   const helper=sparse&&data.extra.some(([a,b])=>(x===a&&y===b)||(x===-a&&y===-b));
+   if(sparse&&n>100&&!helper)continue;
+   const free=!sparse&&n<=100&&r.hidden.some(([a,b])=>a*a+b*b===n);
+   const fill=helper?'#c3a2ff':n>100?'#8198ae':free?'#ffa650':'#50d5c6';
+   const rad=(helper||free) ? .32 : (n>100 ? .132 : .19);
+   s+='<circle cx="'+x+'" cy="'+(-y)+'" r="'+rad+'" fill="'+fill+'"><title>('+x+', '+y+') · N = '+n+'</title></circle>';
+ }
+ el('plane').innerHTML=s;
+ const msg=sparse?'Tio valda par bestämmer de sista tio vikterna. Vi sparar 136 ingångspar jämfört med en hel cirkel.':left===0?'Nu är alla vikter i målet bestämda. Prova tio hjälppar för att få samma resultat med färre ingångar.':'De fria vikterna ligger på |k|² = '+[...new Set(r.hidden.map(([a,b])=>a*a+b*b).filter(n=>n<=100))].sort((a,b)=>a-b).join(', ')+'. Nästa steg inträffar vid '+data.cases.find(d=>d.cutoff>M&&d.targetFree<r.targetFree).cutoff+'.';
+ el('hint').textContent=msg;
+}
+el('sl').oninput=()=>{sparse=false;paint()};
+el('few').onclick=()=>{sparse=true;el('sl').value=194;paint()};
+el('whole').onclick=()=>{sparse=false;paint()};
+el('back').onclick=()=>{sparse=false;el('sl').value=100;paint()};
+paint();
+</script></body></html>

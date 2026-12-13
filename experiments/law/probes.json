@@ -1,0 +1,26 @@
+[
+  {
+    "test": "pair",
+    "derivatives": {
+      "euler": "0",
+      "shape": "27/8",
+      "mod3": "0"
+    }
+  },
+  {
+    "test": "three",
+    "derivatives": {
+      "euler": "0",
+      "shape": "146313/24500",
+      "mod3": "0"
+    }
+  },
+  {
+    "test": "four",
+    "derivatives": {
+      "euler": "0",
+      "shape": "43186197432627/7529035514000",
+      "mod3": "432/13"
+    }
+  }
+]

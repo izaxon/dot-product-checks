@@ -1,0 +1,1103 @@
+{
+ "error": [
+  1.4626562996234958e-13,
+  1.0407230632836217e-12,
+  1.0164924457711777e-12
+ ],
+ "coarse": {
+  "same": {
+   "summary": {
+    "count": 32,
+    "hit": 0,
+    "mobile": 0,
+    "mean": 0.2206435566212819,
+    "duration": 0.0
+   },
+   "cases": [
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.2212775112671724,
+     "peak": 0.2231306881457814,
+     "minEnd": 0.21948953476637528
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22095157384502556,
+     "peak": 0.22296607511085836,
+     "minEnd": 0.2196428423141998
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.2205356166346932,
+     "peak": 0.2220076408374429,
+     "minEnd": 0.21952285198515742
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22090727943879235,
+     "peak": 0.22265410170856503,
+     "minEnd": 0.2194791270358279
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.21986376691456094,
+     "peak": 0.22068926697908725,
+     "minEnd": 0.2191586925867848
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22149965213671063,
+     "peak": 0.22343229182996371,
+     "minEnd": 0.2195132314043604
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.2200010677344926,
+     "peak": 0.22093374924607395,
+     "minEnd": 0.21916034734204023
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22017008372385455,
+     "peak": 0.22137635863786564,
+     "minEnd": 0.21926120401822857
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.2208154304511255,
+     "peak": 0.22274698968151013,
+     "minEnd": 0.21973401096084577
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.2201920573117511,
+     "peak": 0.2213274046549569,
+     "minEnd": 0.21932259338209487
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.2209178419405658,
+     "peak": 0.22263392126119957,
+     "minEnd": 0.21938168047704376
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22084438112559265,
+     "peak": 0.2225665288475701,
+     "minEnd": 0.21945080620872642
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.2206786254835788,
+     "peak": 0.22220519374787806,
+     "minEnd": 0.21938872043839538
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22078977115853374,
+     "peak": 0.2225937526775632,
+     "minEnd": 0.21956708519670573
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22008229661842285,
+     "peak": 0.22099899572077467,
+     "minEnd": 0.21934833850053564
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22003733007238815,
+     "peak": 0.22122887486147258,
+     "minEnd": 0.21910465155298897
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.220608487758985,
+     "peak": 0.22242394206172678,
+     "minEnd": 0.2195399448476122
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.21989924338309488,
+     "peak": 0.2207234617621273,
+     "minEnd": 0.21929297360674066
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.2205220360801762,
+     "peak": 0.22241778048227412,
+     "minEnd": 0.2193231269173732
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22033427222879873,
+     "peak": 0.22214476138998127,
+     "minEnd": 0.21942303044311423
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.2199074884989445,
+     "peak": 0.2207762233431987,
+     "minEnd": 0.2193292374684632
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22072336585942146,
+     "peak": 0.22210184063872493,
+     "minEnd": 0.21965967609061426
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.21996797807963098,
+     "peak": 0.22085373608879835,
+     "minEnd": 0.21936095460838412
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.2204150765749241,
+     "peak": 0.22172592422037862,
+     "minEnd": 0.2194011755130897
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22095772666754832,
+     "peak": 0.2226356956448742,
+     "minEnd": 0.21950082174442065
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22131539585833498,
+     "peak": 0.22296532043591905,
+     "minEnd": 0.2196007362397812
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22155431893743052,
+     "peak": 0.22362940707245327,
+     "minEnd": 0.21981268305738116
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22046359138895696,
+     "peak": 0.2215391147781273,
+     "minEnd": 0.21926990808444594
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22077882254470235,
+     "peak": 0.22242430143841288,
+     "minEnd": 0.21959958890049802
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22109551601170988,
+     "peak": 0.22329965536361054,
+     "minEnd": 0.21967833155827748
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.2203837768116977,
+     "peak": 0.22156074717073027,
+     "minEnd": 0.21938307343601615
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22070667339147165,
+     "peak": 0.22223862312401435,
+     "minEnd": 0.21965978954083243
+    }
+   ],
+   "drift": 6.349400017259879e-10,
+   "startEnergy": [
+    9.499329554889789e-05,
+    0.0001881630939863236,
+    0.0003642896627830879
+   ]
+  },
+  "circulating": {
+   "summary": {
+    "count": 32,
+    "hit": 0,
+    "mobile": 0,
+    "mean": 0.22253514739473268,
+    "duration": 0.0
+   },
+   "cases": [
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22225728769306477,
+     "peak": 0.225787480639149,
+     "minEnd": 0.2203571664296578
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.2250875925034537,
+     "peak": 0.2263519421992078,
+     "minEnd": 0.2237720416721255
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.2219981000321918,
+     "peak": 0.22434991037215124,
+     "minEnd": 0.21981476453073157
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22210499792490893,
+     "peak": 0.2260006713825488,
+     "minEnd": 0.22107043741834956
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22502748714811407,
+     "peak": 0.2283608855828547,
+     "minEnd": 0.22056230551243014
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.2205328781885578,
+     "peak": 0.22189384788944436,
+     "minEnd": 0.21947298498652168
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.2221925034874484,
+     "peak": 0.22444237959056282,
+     "minEnd": 0.21955448593398666
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22142583654072098,
+     "peak": 0.22376176438968653,
+     "minEnd": 0.21944469127433397
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22517365162186426,
+     "peak": 0.22902774243796914,
+     "minEnd": 0.22317122727282984
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22273759438126617,
+     "peak": 0.22392661043638717,
+     "minEnd": 0.22160585564356078
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22685545405145344,
+     "peak": 0.22914434612903273,
+     "minEnd": 0.2262726636781511
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.2262193874955054,
+     "peak": 0.23148154068252566,
+     "minEnd": 0.2208554843012017
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.2223868962565005,
+     "peak": 0.22548012982293536,
+     "minEnd": 0.21968776261499973
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.2217761316587802,
+     "peak": 0.2244956586348471,
+     "minEnd": 0.21968898609379928
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.21971992542260096,
+     "peak": 0.22039985736559572,
+     "minEnd": 0.21926782165069975
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.2215234641681859,
+     "peak": 0.22283777393129955,
+     "minEnd": 0.2206395488462391
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22705705705170462,
+     "peak": 0.22875869584971859,
+     "minEnd": 0.2253440537172881
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22504700827826463,
+     "peak": 0.23020523344486848,
+     "minEnd": 0.21956840354720109
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.2225819270244609,
+     "peak": 0.22383115869073567,
+     "minEnd": 0.22141087283917466
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22125888672737243,
+     "peak": 0.22215889697336508,
+     "minEnd": 0.22037034045372633
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22290697500361786,
+     "peak": 0.2271543480374724,
+     "minEnd": 0.22071926803612157
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22780670385247398,
+     "peak": 0.2300402090150847,
+     "minEnd": 0.22548562890368207
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22168061172866993,
+     "peak": 0.2232877874074062,
+     "minEnd": 0.2197388845415103
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.2245176858341101,
+     "peak": 0.2264146696231101,
+     "minEnd": 0.2219179243513727
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.2232949703996915,
+     "peak": 0.22673817304165986,
+     "minEnd": 0.22017693231807187
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22031904160831814,
+     "peak": 0.22141895557092484,
+     "minEnd": 0.219452743266837
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22082346859807253,
+     "peak": 0.22250274448822815,
+     "minEnd": 0.21951776194910866
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.2236516484126331,
+     "peak": 0.22533397685954543,
+     "minEnd": 0.2216006499756168
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22698831565826627,
+     "peak": 0.23002634749223053,
+     "minEnd": 0.22441001920530446
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22102450316910416,
+     "peak": 0.22215645296207404,
+     "minEnd": 0.22043099558369716
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.2224883677650045,
+     "peak": 0.22534560804441167,
+     "minEnd": 0.2209101173448979
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.2241863674577651,
+     "peak": 0.22819905351574088,
+     "minEnd": 0.22079618458511419
+    }
+   ],
+   "drift": 5.024335614223219e-09,
+   "startEnergy": [
+    1.9999991551306198,
+    2.000000008310354,
+    2.0000004448288546
+   ]
+  }
+ },
+ "fine": {
+  "same": {
+   "summary": {
+    "count": 32,
+    "hit": 0,
+    "mobile": 0,
+    "mean": 0.2206435568358569,
+    "duration": 0.0
+   },
+   "cases": [
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.2212775113777283,
+     "peak": 0.22313068608105374,
+     "minEnd": 0.21948953681393557
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.2209515738884398,
+     "peak": 0.22296607615280284,
+     "minEnd": 0.21964284710609527
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22053561653395065,
+     "peak": 0.22200764385472613,
+     "minEnd": 0.21952284722247262
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22090727949165534,
+     "peak": 0.22265410284929615,
+     "minEnd": 0.2194791231262889
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.21986376641250685,
+     "peak": 0.2206892636990021,
+     "minEnd": 0.21915869726869147
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22149965220768508,
+     "peak": 0.22343229130806452,
+     "minEnd": 0.21951322761328623
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22000106790681415,
+     "peak": 0.22093374714307565,
+     "minEnd": 0.21916035670351303
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22017008366265933,
+     "peak": 0.22137636241189815,
+     "minEnd": 0.2192612124330189
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22081543046507907,
+     "peak": 0.22274698886996572,
+     "minEnd": 0.21973402621493932
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22019205749730875,
+     "peak": 0.22132740383891764,
+     "minEnd": 0.21932259454541708
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22091784191810832,
+     "peak": 0.2226339199538584,
+     "minEnd": 0.2193816835691428
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22084438161394565,
+     "peak": 0.22256652765060725,
+     "minEnd": 0.21945080554794308
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22067862588245227,
+     "peak": 0.22220518937196118,
+     "minEnd": 0.21938872059163836
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22078977107279493,
+     "peak": 0.2225937509506626,
+     "minEnd": 0.21956708450447693
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22008229674828622,
+     "peak": 0.2209989977318037,
+     "minEnd": 0.21934833918987715
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22003733014269122,
+     "peak": 0.22122887816498607,
+     "minEnd": 0.21910465742233035
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22060848778926156,
+     "peak": 0.22242393688829207,
+     "minEnd": 0.21953994175442962
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.21989924364168523,
+     "peak": 0.22072345973962884,
+     "minEnd": 0.21929297242333812
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22052203605886198,
+     "peak": 0.2224177800612221,
+     "minEnd": 0.21932312800353063
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22033427233140357,
+     "peak": 0.22214476171235986,
+     "minEnd": 0.21942302764581428
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.21990748853404546,
+     "peak": 0.22077622610376985,
+     "minEnd": 0.21932924186876962
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.2207233656080601,
+     "peak": 0.22210184239533978,
+     "minEnd": 0.21965968292081747
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.2199679782692299,
+     "peak": 0.22085373457931842,
+     "minEnd": 0.21936095746805026
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22041507679772787,
+     "peak": 0.22172592728237184,
+     "minEnd": 0.21940117555000754
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22095772687645066,
+     "peak": 0.22263569535166683,
+     "minEnd": 0.21950082671537618
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22131539593775082,
+     "peak": 0.22296532037830313,
+     "minEnd": 0.21960073566658897
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22155431913058032,
+     "peak": 0.22362940734098768,
+     "minEnd": 0.2198126774830573
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.2204635913574156,
+     "peak": 0.22153911818931354,
+     "minEnd": 0.21926990982782518
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22077882299602777,
+     "peak": 0.22242430723667841,
+     "minEnd": 0.2195995938196559
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22109551607990846,
+     "peak": 0.22329965547636044,
+     "minEnd": 0.21967833251268087
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22038377714272056,
+     "peak": 0.22156074718181773,
+     "minEnd": 0.2193830604597792
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22070667329500027,
+     "peak": 0.22223861891658828,
+     "minEnd": 0.2196597841325419
+    }
+   ],
+   "drift": 1.9846353510252768e-11,
+   "startEnergy": [
+    9.499329554889789e-05,
+    0.0001881630939863236,
+    0.0003642896627830879
+   ]
+  },
+  "circulating": {
+   "summary": {
+    "count": 32,
+    "hit": 0,
+    "mobile": 0,
+    "mean": 0.2225351474385775,
+    "duration": 0.0
+   },
+   "cases": [
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22225728772987327,
+     "peak": 0.22578748069944118,
+     "minEnd": 0.22035716683885573
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22508759253609661,
+     "peak": 0.22635194240983614,
+     "minEnd": 0.22377204155324204
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.2219981000651642,
+     "peak": 0.2243499106067217,
+     "minEnd": 0.21981476487756746
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.2221049979433952,
+     "peak": 0.22600067135991342,
+     "minEnd": 0.2210704368886348
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22502748716773652,
+     "peak": 0.228360885658927,
+     "minEnd": 0.22056230518236522
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22053287822478712,
+     "peak": 0.22189384816265625,
+     "minEnd": 0.2194729854487838
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22219250352300876,
+     "peak": 0.22444237954630522,
+     "minEnd": 0.21955448610572434
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.2214258366004072,
+     "peak": 0.2237617642887036,
+     "minEnd": 0.2194446910640442
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22517365164428013,
+     "peak": 0.22902774229649617,
+     "minEnd": 0.2231712273363323
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.2227375944106836,
+     "peak": 0.22392661045165232,
+     "minEnd": 0.22160585572464594
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.2268554541026795,
+     "peak": 0.22914434637823541,
+     "minEnd": 0.22627266343440638
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22621938741120937,
+     "peak": 0.23148154107244362,
+     "minEnd": 0.22085548404171446
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22238689628469643,
+     "peak": 0.22548012974903137,
+     "minEnd": 0.2196877623907584
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.2217761317000721,
+     "peak": 0.22449565871395194,
+     "minEnd": 0.219688985821953
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.219719925455963,
+     "peak": 0.22039985729573255,
+     "minEnd": 0.21926782191632493
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22152346420133057,
+     "peak": 0.22283777368393948,
+     "minEnd": 0.22063954885637488
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22705705706543988,
+     "peak": 0.2287586959483333,
+     "minEnd": 0.22534405399271248
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22504700831408975,
+     "peak": 0.23020523354616887,
+     "minEnd": 0.2195684033690955
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22258192707665905,
+     "peak": 0.2238311586730998,
+     "minEnd": 0.22141087287099195
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.2212588867687243,
+     "peak": 0.22215889681277137,
+     "minEnd": 0.2203703403400255
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22290697502570317,
+     "peak": 0.22715434808877027,
+     "minEnd": 0.2207192678102997
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.2278067038345315,
+     "peak": 0.23004020900743388,
+     "minEnd": 0.22548562911611675
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22168061175340698,
+     "peak": 0.22328778702977262,
+     "minEnd": 0.21973888421905832
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22451768583957774,
+     "peak": 0.22641466971046087,
+     "minEnd": 0.22191792470317825
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22329497042157898,
+     "peak": 0.2267381731950825,
+     "minEnd": 0.2201769329901469
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22031904163220495,
+     "peak": 0.22141895564127384,
+     "minEnd": 0.21945274354812194
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22082346865996746,
+     "peak": 0.22250274470167414,
+     "minEnd": 0.21951776170443144
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.2236516484340302,
+     "peak": 0.22533397685852602,
+     "minEnd": 0.22160064994361933
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22698831566152353,
+     "peak": 0.2300263471724792,
+     "minEnd": 0.2244100188297
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22102450322753822,
+     "peak": 0.22215645358571454,
+     "minEnd": 0.22043099538745187
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22248836780049594,
+     "peak": 0.2253456080168455,
+     "minEnd": 0.22091011738285138
+    },
+    {
+     "duration": 0.0,
+     "hit": false,
+     "mobile": false,
+     "mean": 0.22418636749575108,
+     "peak": 0.22819905345053526,
+     "minEnd": 0.2207961846389668
+    }
+   ],
+   "drift": 1.5871792768962223e-10,
+   "startEnergy": [
+    1.9999991551306198,
+    2.000000008310354,
+    2.0000004448288546
+   ]
+  }
+ }
+}
