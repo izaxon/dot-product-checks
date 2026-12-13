@@ -289,3 +289,6 @@ Each study includes its commands and measurements. Open the interactive HTML fil
 - **05** [Phase and adaptive support](docs/birth.md) · [Interactive report](docs/fas-och-flode.html).
   Checks when symmetry suppresses a signal and when a sparse approximation misses it.
   Original NumPy version in [requirements.txt](experiments/birth/requirements.txt).
+- **06** [Can a flow generate the wave couplings?](docs/unified.md)
+  Tests free lattice waves against 2D Euler sidebands and a passive tracer.
+  Includes a phase test, a longer run and resolution controls.
