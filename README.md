@@ -305,3 +305,6 @@ Each study includes its commands and measurements. Open the interactive HTML fil
 - **14** [How much of a phase impulse persists?](docs/inertia.md) · [Interactive report](docs/troghet.html).
   Compares feedback, replayed and frozen geometry on 29 packets from 64 new starts.
   Run `python experiments/inertia/check.py` and `node experiments/inertia/check-report.cjs` to check the stored data and chart.
+- **15** [Can wave packets interact through the network?](docs/interaction.md) · [Interactive report](docs/vaxelverkan.html) · [Measured profiles](docs/vaxelverkan.png).
+  Two labelled fields share edge dynamics. A separate replay test isolates feedback in the original single field.
+  Check the data with `python experiments/interaction/check.py` and the playback with `node experiments/interaction/check-report.cjs`.
