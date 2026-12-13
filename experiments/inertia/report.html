@@ -1,0 +1,58 @@
+<!doctype html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Hur mycket av knuffen följer med vågen?</title>
+<style>CSS_HERE
+main{width:min(100%,1040px)}.intro,article{max-width:865px;margin:auto}
+section{background:#0b2132;color:#fff;padding:clamp(14px,3vw,30px);border:0}
+section .tag{color:#7fe3cc}section small{color:#b5cdd9}section h2{font-size:clamp(19px,3vw,25px);margin-top:10px}
+section input{accent-color:#69e8c1}section output{min-width:76px;text-align:right}
+section select{background:#17384b;color:white;border:1px solid #718590}
+#chart{touch-action:pan-y;cursor:crosshair}
+.readings{display:flex;flex-wrap:wrap;gap:8px}.readings div{flex:1;background:#173549;border-radius:12px;padding:12px;font-size:14px}.readings b{display:block;font-size:clamp(20px,3vw,27px);font-variant-numeric:tabular-nums}
+#live{color:#76efd2}#replay{color:#ffcb7c}#frozen{color:#b6baff}
+@media(max-width:580px){.readings div{padding:7px;font-size:12px}.readings{gap:4px}section select{flex-grow:1}.line{gap:6px}#chart{max-height:300px}#t{min-width:80px}}
+</style></head>
+<body><main><div class="intro"><header>DOT PRODUCT CHECKS　/　FÖRSÖK 14</header>INTRO_HERE</div>
+<section><div class="tag">MÄTSERIE　/　29 VÅGPAKET</div><h2>Vilken kopia ligger längst fram?</h2>
+<div class="line"><label for="seed">Visa</label><select id="seed"><option value="-1">Median för alla 29</option></select>
+<label for="mode">Mått</label><select id="mode"><option value="gap">Skillnad i platser</option><option value="ratio">Andel av startprognosen</option></select></div>
+<div class="readings"><div>Återkoppling<b id="live"></b></div><div>Uppspelning<b id="replay"></b></div><div>Fryst<b id="frozen"></b></div></div>
+<svg id="chart" role="img" aria-label="Skillnad mellan pluskopian och minuskopian över tid"></svg>
+<div class="line"><label for="t">Tid efter knuffen</label><input id="t" type="range" min="0" max="80" step="1" value="40"><output id="time"></output></div>
+<small id="caption"></small><small>Varje kurva visar ett par motsatta knuffar. Över noll ligger pluskopian före. Under noll har kopiorna bytt ordning. Välj ett enskilt försök för att se variationen mellan paketen.</small>
+</section>
+<article>BODY_HERE</article></main>
+<script>
+const d=DATA_HERE;
+const $=id=>document.getElementById(id),seed=$('seed'),mode=$('mode'),t=$('t'),chart=$('chart');
+const colors=['#76efd2','#ffcb7c','#b6baff'],keys=['live','replay','frozen'];
+function value(row){return +seed.value<0?[...row].sort((a,b)=>a-b)[14]:row[+seed.value]}
+function fmt(v,n){return v.toFixed(n).replace('.',',').replace('-','−')}
+const series={};
+for(const key of keys)series[key]=[d.slope,...d[key].series];
+seed.innerHTML+=d.seeds.map((s,i)=>'<option value="'+i+'">Frö '+s+'</option>').join('');
+function render(){
+ let i=+t.value,ratio=mode.value==='ratio',compact=chart.clientWidth<540;
+ const W=compact?420:800,H=compact?265:300,l=compact?55:68,b=H-35;
+ chart.setAttribute('viewBox','0 0 '+W+' '+H);
+ const lines=keys.map(key=>series[key].map((row,j)=>value(row.map((v,k)=>ratio?100*v/d.slope[k]:v*.005*j))));
+ const all=lines.flat(),unit=ratio?25:.25,lo=unit*Math.floor(Math.min(0,...all)/unit),hi=unit*Math.ceil(Math.max(.1,...all)/unit);
+ const x=j=>l+(W-20-l)*j/80,y=v=>b-(b-16)*(v-lo)/(hi-lo);
+ let svg='',step=Math.max(unit,unit*Math.ceil((hi-lo)/(5*unit)));
+ function label(X,Y,v,anchor){return '<text x="'+X+'" y="'+Y+'" fill="#c6d9e3" font-size="14" text-anchor="'+anchor+'">'+v+'</text>'}
+ for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step){
+  svg+='<path d="M'+l+' '+y(v)+' H'+(W-20)+'" stroke="'+(v===0?'#b5cbda':'#294353')+'"/>'+label(l-9,y(v)+5,fmt(v,ratio?0:2)+(ratio?'%':''),'end');
+ }
+ for(let j=0;j<=80;j+=20)svg+=label(x(j),H-10,j/4,'middle');
+ svg+='<path d="M'+x(i)+' 13 V'+b+'" stroke="white" opacity=".8" stroke-dasharray="3 4"/>';
+ lines.forEach((s,j)=>{
+   svg+='<polyline fill="none" stroke="'+colors[j]+'" stroke-width="2.8" stroke-linejoin="round" points="'+s.map((v,n)=>x(n)+','+y(v)).join(' ')+'"/>';
+   svg+='<circle cx="'+x(i)+'" cy="'+y(s[i])+'" r="4.3" stroke="#0b2132" stroke-width="1.5" fill="'+colors[j]+'"/>';
+   $(keys[j]).textContent=fmt(s[i],ratio?1:3)+(ratio?' %':'');
+ });
+ $('time').textContent=fmt(i/4,2);
+ chart.innerHTML=svg;
+ $('caption').textContent=(ratio?'Varje skillnad delas med prognosen från den första hastighetsändringen. Vid tid noll visas gränsvärdet 100 %.':'Skillnaden mäts i platser längs ringen. Knuffstyrkan är 0,01.')+' '+(+seed.value<0?'Medianen beräknas för varje tidpunkt.':'Det här paketets tröghetsmått är '+fmt(1/d.slope[+seed.value],3)+'.');
+ chart.onclick=e=>{let r=chart.getBoundingClientRect();t.value=Math.max(0,Math.min(80,Math.round(((e.clientX-r.left)/r.width*W-l)*80/(W-20-l))));render()};
+}
+seed.onchange=mode.onchange=t.oninput=window.onresize=render;
+render();
+</script></body></html>

@@ -302,3 +302,6 @@ Each study includes its commands and measurements. Open the interactive HTML fil
 - **13** [Can a wave form a particle-like packet?](docs/particles.md) · [Interactive report](docs/vagpaket.html).
   Equal initial intensities, paired controls, linear instability and an exploratory two-packet encounter.
   Rebuild with `python build_particles.py` and check playback with `node work/test13.cjs`.
+- **14** [How much of a phase impulse persists?](docs/inertia.md) · [Interactive report](docs/troghet.html).
+  Compares feedback, replayed and frozen geometry on 29 packets from 64 new starts.
+  Run `python experiments/inertia/check.py` and `node experiments/inertia/check-report.cjs` to check the stored data and chart.
