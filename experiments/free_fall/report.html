@@ -1,0 +1,56 @@
+<!doctype html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Faller alla vågpaket lika?</title>
+<style>CSS_HERE
+main{width:min(100%,1040px)}.intro,article{max-width:864px;margin:auto}section{background:#0b2132;color:#fff;padding:clamp(14px,3vw,30px);border:0}
+section .tag{color:#7fe3cc}section h2{margin:8px 0 16px;font-size:clamp(21px,3vw,27px)}section small{color:#cadde4}
+section button,section select{background:#18384b;color:white;border:1px solid #536a7b}
+section button:hover,button#play{background:#80edd4;color:#082338}section input{accent-color:#80edd4}#play{min-width:94px;font-weight:650}output{text-align:right}
+.val{display:flex;flex-wrap:wrap;gap:8px}.val div{flex:1;background:#173549;border-radius:12px;padding:12px;font-size:14px}.val b{display:block;color:#83f0d7;font-size:clamp(20px,3vw,26px);font-variant-numeric:tabular-nums}.val div+div b{color:#ffcd7a}
+#chart{margin-top:10px}#tip{color:#c6d9e3;font-size:15px;margin-top:8px}article pre{white-space:pre}
+@media(max-width:580px){.val div{padding:9px;font-size:13px}.line{gap:6px}#time{order:4;flex-basis:100%;margin:12px 0}section select{flex-grow:1}#mode{width:100%}}
+</style></head>
+<body><main><div class="intro"><header>DOT PRODUCT CHECKS　/　FÖRSÖK 17</header>INTRO_HERE</div>
+<section><div class="tag">LABB　/　TVÅ SEPARATA SLÄPP</div><h2>Vrid fasmönstret ett kvarts varv</h2>
+<div class="line"><select id="type" aria-label="Fasmönster"><option value="1">Minustecken längs kanterna</option><option value="3">Växlande tecken</option></select>
+<select id="field" aria-label="Geometri"><option value="live">Dynamiskt nät</option><option value="held">Låst nät</option></select></div>
+<svg id="chart" role="img" aria-label="Startfas och uppmätt tyngdpunktsförflyttning för två lika intensiva vågpaket"></svg>
+<div class="line"><button id="play">Spela</button><button id="reset">Till start</button>
+<input id="time" type="range" min="0" max="30" step="1" value="30" aria-label="Tid efter släppet"><output id="timeText"></output></div>
+<div class="val"><div>Paket A · Förflyttning<b id="a"></b></div><div>Paket B · Förflyttning<b id="b"></b></div></div>
+<small>Fältet pekar åt höger. Plus och minus visar fasen vid start. Punkten på varje linje är tyngdpunkten, med förstorad förflyttning. Skalan går från −0,12 till +0,12 platser. Testa växlande tecken för att se paketen gå åt olika håll.</small></section>
+<article>BODY_HERE</article></main>
+<script>
+const data=DATA_HERE;
+const $=id=>document.getElementById(id),mode=$('type'),field=$('field'),t=$('time'),chart=$('chart');
+const fmt=(x,n=4)=>x.toFixed(n).replace('.',',').replace('-','−');
+const A='#7bf3d3',B='#ffcc78',C='#c2d7e2',G='#325269';let clock=null;
+function draw(){
+ const i=+t.value,j=+mode.value,H=275,W=chart.clientWidth<540?405:805,L=146,R=W-20,mid=(R+L)/2;
+ let s='';
+ function line(x,y,x1,y1,c=G,w=1){s+='<path d="M'+x+' '+y+' L'+x1+' '+y1+'" stroke="'+c+'" stroke-width="'+w+'"/>'}
+ function txt(x,y,v,c=C,anchor='middle'){s+='<text x="'+x+'" y="'+y+'" font-size="14" fill="'+c+'" text-anchor="'+anchor+'">'+v+'</text>'}
+ txt(68,16,'Fas vid start');txt(mid,16,'Förflyttning i fältets riktning →');
+ for(let k=0;k<2;k++){
+  const color=k===0?A:B, y=82+119*k,idx=j+k;
+  txt(11,y+4,k===0?'A':'B',color);
+  for(let m=0;m<5;m++)for(let n=0;n<5;n++){
+    let xx=74+(m-2)*19,yy=y+(n-2)*19,neg=data.phase[idx][n][m]<0;
+    s+='<circle cx="'+xx+'" cy="'+yy+'" r="8.5" fill="'+(neg?'#ffc68a':'#64dec5')+'"/>';
+    txt(xx,yy+4.5,neg?'−':'+','#0b2132');
+  }
+  const pos=data[field.value].positions[i][idx],x=mid+pos*(R-L)/.24;
+  line(L,y,R,y,'#78929d',1.5);line(mid,y-12,mid,y+12,C);line(mid,y,x,y,color,4);
+  s+='<circle cx="'+x+'" cy="'+y+'" r="7" stroke="#132733" fill="'+color+'"/>';
+  txt(mid,y-26,'Startacceleration '+fmt(.015*data[field.value].measured[idx],3),color);
+  for(let r=-1;r<=1;r++)txt(mid+r*(R-L)/2,y+31,fmt(.12*r,2));
+  $(k===0?'a':'b').textContent=fmt(pos);
+ }
+ $('timeText').textContent='t = '+fmt(i/10,1);
+ chart.setAttribute('viewBox','0 0 '+W+' '+H);chart.innerHTML=s;
+}
+function stop(){if(clock!==null)clearInterval(clock);clock=null;$('play').textContent='Spela'}
+mode.onchange=field.onchange=t.oninput=()=>{stop();draw()};$('reset').onclick=()=>{stop();t.value=0;draw()};
+$('play').onclick=()=>{if(clock!==null){stop();return}
+ if(+t.value>=+t.max)t.value=0;
+ draw();$('play').textContent='Pausa';clock=setInterval(()=>{t.value=+t.value+1;draw();if(+t.value===+t.max)stop()},135)};
+window.onresize=draw;draw();
+</script></body></html>

@@ -311,3 +311,6 @@ Each study includes its commands and measurements. Open the interactive HTML fil
 - **16** [Can geometry carry a signal?](docs/geometry-waves.md) · [Interactive report](docs/geometrivagor.html) · [Figure](docs/geometrivagor.png).
   A geometry pulse crosses a barrier closed to the wave. Static screening and packet acceleration are separate tests.
   Run `python experiments/geometry_waves/check.py` and `node experiments/geometry_waves/check-report.cjs` to verify the results.
+- **17** [Do all packets fall alike?](docs/free-fall.md) · [Interactive report](docs/fritt-fall.html) · [Orientation comparison](docs/fritt-fall.png).
+  Phase patterns with identical intensity, energy and initial velocity can accelerate differently in the same field.
+  Run `python experiments/free_fall/check.py` and `node experiments/free_fall/check-report.cjs` to verify the results.

@@ -1,0 +1,259 @@
+<!doctype html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Faller alla vågpaket lika?</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#153245;background:#f6f7f4;font:17px/1.6 system-ui,sans-serif}
+main{width:min(100%,974px);margin:auto;padding:36px clamp(14px,4vw,48px) 72px}header,.tag{font-weight:730;color:#006b64;letter-spacing:.13em;font-size:12px}
+h1,h2,h3{line-height:1.13;letter-spacing:-.03em}h1{font-size:clamp(35px,5vw,56px);margin:18px 0}
+h2{font-size:29px;margin-top:48px}h3{font-size:22px;margin-top:36px}a{color:#006b64}li{margin:14px 0}
+h1+p{font-size:20px}strong{color:#005d5a}section{border-radius:20px;padding:clamp(14px,3vw,26px);background:white;box-shadow:0 6px 26px #17394210;border:1px solid #d5e0dc;margin:28px 0}
+button,select{font:inherit;font-size:15px;padding:7px 10px;border:1px solid #b1c8c2;background:#f8faf8;color:#183746;border-radius:8px;cursor:pointer;max-width:100%}
+button:hover,button[aria-pressed=true]{color:white;background:#075e5a}label{font-weight:600;font-size:15px}.line{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+svg{display:block;width:100%;height:auto}section h2{margin:6px 0 16px}
+input{accent-color:#007870;flex:1;min-width:100px}output{font-variant-numeric:tabular-nums;font-weight:650;min-width:66px}small{display:block;color:#466271;font-size:14px;margin:10px 0 0}
+.scroll{overflow:auto}table{width:100%;font-size:15px;border-collapse:collapse;font-variant-numeric:tabular-nums;background:#fff}td,th{padding:9px 10px;border-bottom:1px solid #d4dfdc;min-width:56px}th{background:#e2eeeb;color:#174943;text-align:left}pre{padding:16px;background:#133244;color:white;border-radius:9px;font-size:15px;overflow:auto}code{white-space:pre-wrap;overflow-wrap:anywhere}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font-size:15px}.cards b{display:block;font-size:clamp(23px,4vw,32px);font-variant-numeric:tabular-nums;color:#075e5a}.cards>div{background:#eff6f5;padding:12px;border-radius:10px}.cards>div+div{background:#fff3e8}.cards>div+div b{color:#a34206}
+#explain{min-height:3em}#roots{margin-top:0}.tag{letter-spacing:.1em}summary{cursor:pointer;color:#026c64}
+@media(max-width:540px){body{font-size:16px}button{font-size:14px}td,th{padding:7px}h1+p{font-size:18px}h2{font-size:24px}.cards{font-size:12px;gap:4px}.cards>div{padding:8px}pre{font-size:13px}}
+
+main{width:min(100%,1040px)}.intro,article{max-width:864px;margin:auto}section{background:#0b2132;color:#fff;padding:clamp(14px,3vw,30px);border:0}
+section .tag{color:#7fe3cc}section h2{margin:8px 0 16px;font-size:clamp(21px,3vw,27px)}section small{color:#cadde4}
+section button,section select{background:#18384b;color:white;border:1px solid #536a7b}
+section button:hover,button#play{background:#80edd4;color:#082338}section input{accent-color:#80edd4}#play{min-width:94px;font-weight:650}output{text-align:right}
+.val{display:flex;flex-wrap:wrap;gap:8px}.val div{flex:1;background:#173549;border-radius:12px;padding:12px;font-size:14px}.val b{display:block;color:#83f0d7;font-size:clamp(20px,3vw,26px);font-variant-numeric:tabular-nums}.val div+div b{color:#ffcd7a}
+#chart{margin-top:10px}#tip{color:#c6d9e3;font-size:15px;margin-top:8px}article pre{white-space:pre}
+@media(max-width:580px){.val div{padding:9px;font-size:13px}.line{gap:6px}#time{order:4;flex-basis:100%;margin:12px 0}section select{flex-grow:1}#mode{width:100%}}
+</style></head>
+<body><main><div class="intro"><header>DOT PRODUCT CHECKS　/　FÖRSÖK 17</header><h1>Faller alla vågpaket lika?</h1>
+<p>Nej. I den här nätmodellen räcker det att vrida ett inre fasmönster ett kvarts varv för att ändra startaccelerationen. Två paket med exakt samma intensitet, energi och starthastighet får då olika rörelse i samma fält.</p>
+</div>
+<section><div class="tag">LABB　/　TVÅ SEPARATA SLÄPP</div><h2>Vrid fasmönstret ett kvarts varv</h2>
+<div class="line"><select id="type" aria-label="Fasmönster"><option value="1">Minustecken längs kanterna</option><option value="3">Växlande tecken</option></select>
+<select id="field" aria-label="Geometri"><option value="live">Dynamiskt nät</option><option value="held">Låst nät</option></select></div>
+<svg id="chart" role="img" aria-label="Startfas och uppmätt tyngdpunktsförflyttning för två lika intensiva vågpaket"></svg>
+<div class="line"><button id="play">Spela</button><button id="reset">Till start</button>
+<input id="time" type="range" min="0" max="30" step="1" value="30" aria-label="Tid efter släppet"><output id="timeText"></output></div>
+<div class="val"><div>Paket A · Förflyttning<b id="a"></b></div><div>Paket B · Förflyttning<b id="b"></b></div></div>
+<small>Fältet pekar åt höger. Plus och minus visar fasen vid start. Punkten på varje linje är tyngdpunkten, med förstorad förflyttning. Skalan går från −0,12 till +0,12 platser. Testa växlande tecken för att se paketen gå åt olika håll.</small></section>
+<article><h2>Ett test som bara ändrar fasen</h2>
+<p>Vi gör två separata släpp på samma plats. Vardera paketet täcker fem gånger fem platser. Amplitudens belopp är produkten av samma profil längs båda axlarna, med värden (1, 3, 4, 3, 1)/6. Alla startamplituder är reella. Ett minustecken betyder ett halvt varvs fasskillnad. Ingen kant har någon ström vid start.</p>
+<ul>
+<li><strong>A</strong> får minustecken i yttersta vänster- och högerkolumnen.</li>
+<li><strong>B</strong> får minustecken i översta och nedersta raden.</li>
+</ul>
+<p>Paketen har samma intensitet på varje plats. Antalet och styrkan av fasskillnaderna är lika, och därmed också energin, eftersom de längsgående vikterna är lika vid släppet. Bara riktningen i förhållande till fältet ändras. I första försöket förbereder vi tvärförbindelserna så att tanh q = F x lokalt, med F = 0,015 och x mätt från mitten. Fältet verkar genom exakt samma vågekvation som i <a href="geometry-waves.md">försök 16</a>. Det finns ingen direkt kraft på ett pakets centrum.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th>Storhet</th>
+  <th style="text-align:right">Paket A</th>
+  <th style="text-align:right">Paket B</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Startenergi inklusive nätet</td>
+  <td style="text-align:right">3,423496</td>
+  <td style="text-align:right">3,423496</td>
+</tr>
+<tr>
+  <td>Starthastighet</td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">0</td>
+</tr>
+<tr>
+  <td>Startacceleration</td>
+  <td style="text-align:right">0,015</td>
+  <td style="text-align:right">0,025</td>
+</tr>
+<tr>
+  <td>Förflyttning vid t = 3 med återkoppling</td>
+  <td style="text-align:right">0,05869</td>
+  <td style="text-align:right">0,09168</td>
+</tr>
+<tr>
+  <td>Förflyttning vid t = 3 med låst fält</td>
+  <td style="text-align:right">0,06749</td>
+  <td style="text-align:right">0,11248</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>A får 60 % av B:s startacceleration.</strong> I ett andra test växlar tecknet vid varje steg längs x respektive y. Då blir startaccelerationerna −0,025 och +0,025. Att ett särskilt fasmönster reagerar åt motsatt håll visar hur mycket nätets vågdynamik spelar in. Det innebär ingen slutsats om negativa fysikaliska massor.</p>
+<h2>Varför spelar orienteringen roll?</h2>
+<p>För ett normerat paket med amplituder z och enhetsvikt på de längsgående kanterna, låt X vara tyngdpunkten för intensiteten längs fältet. Då ger den lokala strömmen över alla kanter i x-led</p>
+<pre><code>X′ = 2 Σ Im(zⱼ* zⱼ₊ₓ)
+Dₓ = 2 Σ Re(zⱼ* zⱼ₊ₓ)
+</code></pre>
+<p>Stjärna är komplexkonjugering. Summan går över alla platser, även i tvärled. Ge vågen en liten fasändring exp(i k x). Derivatan av X′ med avseende på k vid noll är Dₓ. I <a href="inertia.md">försök 14</a> använde vi en besläktad mätning med en cirkulär centrumkoordinat. Här använder vi en rät axel. När Dₓ är positiv definierar vi ett lokalt tröghetsmått 1/Dₓ. Det är en egenskap hos tillståndet i en viss riktning. Vi kan därför inte justera detta mått oberoende av vågen.</p>
+<p>Tidsderivera samma ström vid släppet. Så länge de längsgående vikterna är ett, deras rörelse är noll och paketet ligger borta från randen tar de translationssymmetriska bidragen till accelerationen ut varandra. Den linjära potentialen −F x ger då exakt</p>
+<pre><code>X″(0) = F Dₓ
+Dₓ = 2 − Σ |zⱼ₊ₓ − zⱼ|²
+</code></pre>
+<p>För A är Dₓ = 1 och tröghetsmåttet 1. För B är Dₓ = 5/3 och tröghetsmåttet 3/5. Den totala energin begränsar summan av bidragen i olika riktningar. Den bestämmer inte hur stor del som ligger längs fältet. En omedelbar fasändring, en andra differens av tyngdpunkten och den analytiska formeln bekräftar samma samband.</p>
+<p>När man ökar hela vågens amplitud med en gemensam faktor i ett föreskrivet fält ändras inte den normerade rörelsen. Faktorn försvinner ur täljare och nämnare. Förändrad intern fas kan däremot ändra rörelsen även vid oförändrad norm.</p>
+<h2>Samma avståndslag, olika acceleration</h2>
+<p>I nästa kontroll skapar en källa på en plats ett tredimensionellt fält. Mottagaren har samma två fasmönster som ovan och ligger i ett plan i 3D-nätet. Både källa och mottagare påverkar geometrin. Vi använder försöket utan lokal återställning, med koppling κ = 4, g = 12 och q = 0 vid yttergränsen. Vi löser först det olinjära jämviktsproblemet för tvärförbindelserna. De längsgående kanterna är odeformerade vid släppet. Eftersom intensiteten är samma i A och B är geometrin exakt lika vid start.</p>
+<p>Vi mäter accelerationen mot källan med och utan källan och subtraherar. Tabellen visar den extra accelerationen multiplicerad med avståndet i kvadrat. En horisontell serie skulle följa 1/r² exakt.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th style="text-align:right">Avstånd</th>
+  <th style="text-align:right">A × r²</th>
+  <th style="text-align:right">B × r²</th>
+  <th style="text-align:right">A som andel av B</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:right">8</td>
+  <td style="text-align:right">0,1501</td>
+  <td style="text-align:right">0,2811</td>
+  <td style="text-align:right">53,4 %</td>
+</tr>
+<tr>
+  <td style="text-align:right">16</td>
+  <td style="text-align:right">0,1558</td>
+  <td style="text-align:right">0,2786</td>
+  <td style="text-align:right">55,9 %</td>
+</tr>
+<tr>
+  <td style="text-align:right">32</td>
+  <td style="text-align:right">0,1578</td>
+  <td style="text-align:right">0,2789</td>
+  <td style="text-align:right">56,6 %</td>
+</tr>
+<tr>
+  <td style="text-align:right">64</td>
+  <td style="text-align:right">0,1586</td>
+  <td style="text-align:right">0,2793</td>
+  <td style="text-align:right">56,8 %</td>
+</tr>
+</tbody>
+</table></div>
+<p>Anpassning till C/rᵅ vid de tre avstånden 16, 32 och 64 ger α = 1,987 för A och 1,998 för B. Med endast tre punkter är detta en beskrivning av intervallet. <strong>Nära samma exponent garanterar inte samma styrka.</strong> Ett motexempel räcker för att utesluta universellt lika startacceleration för godtyckliga paket i modellen.</p>
+<p>Även källstyrkan hos mottagaren spelar roll om den själv ändrar geometrin. För en endimensionell femplatsprofil i 3D vid avstånd 64 och yttergräns 256 blir r² gånger den extra accelerationen 0,294, 0,260 och 0,161 när mottagarens totala intensitet är 0,0001, 1 respektive 4. <strong>Då varierar det totala fältet</strong> mellan släppen. Detta är ett test av återkoppling, inte en jämförelse i exakt samma fält.</p>
+<h2>Hur beter sig spontant bildade paket?</h2>
+<p>Vi började med jämn intensitet på två ringar med 32 platser, motfas mellan ringarna och fasbrus med standardavvikelse 0,01. Den här gången kan geometrin föra signaler vidare redan under bildningen, med κ = 4 och lokal återställning μ = 1. Av 64 nya starter (frön 400–463) uppfyllde sju samma urval som i försök 14. Ett sjufönster skulle innehålla minst halva intensiteten vid varje mätning från t = 280 till 300 och den cirkulära koncentrationen vara minst 0,35 vid t = 300.</p>
+<p>För att jämföra i ett gemensamt fält flyttade vi profilerna till en längre linje, normerade dem, tog bort medelhastigheten med en faslutning och ersatte deras tidigare geometri med samma lokala fält som ovan. Vid släppet användes μ = 0 och återkopplingen fick fortsätta. De sju starkaste sammanhängande platserna testades först. Som kontroll tog vi också med elva platser kring samma mitt och hela den ursprungliga ringen, öppnad mitt emot toppen.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th>Behållen profil</th>
+  <th style="text-align:right">Minsta Dₓ</th>
+  <th style="text-align:right">Största Dₓ</th>
+  <th style="text-align:right">Spann delat med medelvärde</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Sju platser</td>
+  <td style="text-align:right">1,756</td>
+  <td style="text-align:right">1,836</td>
+  <td style="text-align:right">4,45 %</td>
+</tr>
+<tr>
+  <td>Elva platser</td>
+  <td style="text-align:right">1,838</td>
+  <td style="text-align:right">1,906</td>
+  <td style="text-align:right">3,60 %</td>
+</tr>
+<tr>
+  <td>Alla 32 platser</td>
+  <td style="text-align:right">1,827</td>
+  <td style="text-align:right">1,919</td>
+  <td style="text-align:right">4,86 %</td>
+</tr>
+</tbody>
+</table></div>
+<p>Profilerna uppstod spontant. Förberedelsen inför släppet ändrar dem och tar bort nätets tidigare deformation. Resultatet gäller därför de överförda profilerna. Det återstår att testa hela självbildade objekt med deras egen geometri intakt.</p>
+<h2>Kan ett finare nät ge nästan lika fall?</h2>
+<p>Vi håller ett yttre fält fast och jämför två släta Gaussprofiler med intensitetsbredderna 0,75 och 1,5. Vi halverar steglängden h och skalar den kinetiska operatorn med 1/h² så att vi jämför samma profiler i samma längdenhet. För varje släpp beräknas startaccelerationen direkt ur vågekvationens första och andra tidsderivata. Tabellen visar absolut skillnad i acceleration delad med F. Båda värdena för varje profil närmar sig 2.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th style="text-align:right">Steglängd h</th>
+  <th style="text-align:right">Bara närmaste grannar</th>
+  <th style="text-align:right">Även nästa granne</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:right">1</td>
+  <td style="text-align:right">0,290541</td>
+  <td style="text-align:right">0,127637</td>
+</tr>
+<tr>
+  <td style="text-align:right">1/2</td>
+  <td style="text-align:right">0,080495</td>
+  <td style="text-align:right">0,010512</td>
+</tr>
+<tr>
+  <td style="text-align:right">1/4</td>
+  <td style="text-align:right">0,020653</td>
+  <td style="text-align:right">0,000706</td>
+</tr>
+<tr>
+  <td style="text-align:right">1/8</td>
+  <td style="text-align:right">0,005197</td>
+  <td style="text-align:right">0,00004494</td>
+</tr>
+<tr>
+  <td style="text-align:right">1/16</td>
+  <td style="text-align:right">0,001301</td>
+  <td style="text-align:right">0,00000282</td>
+</tr>
+</tbody>
+</table></div>
+<p>Det andra alternativet är en ändrad regel för den kinetiska delen, med vikterna 4/3 på första avståndet och −1/12 på andra. Då blir svaret 2 minus en tredjedel av den summerade kvadraten av vågens andradifferens. För en slät profil blir felet av ordning h⁴ i stället för h². Den negativa vikten ligger utanför den ursprungliga modellen med positiva förbindelser. Vi provade enbart ändringen i ett föreskrivet fält.</p>
+<p>Det går inte att ta bort detta fel för alla vågtal med en ändlig uppsättning positiva kopplingar i en translationssymmetrisk kedja. För ett vågtal k blir svaret en summa av cosinustermer. Om cₗ ≥ 0 är varje bidrag till skillnaden från värdet vid k = 0 proportionellt mot cₗ l² (1 − cos(l k h)), alltså aldrig negativt. För de avklippta sjupunktsprofilerna ökade dessutom spridningen av samma startmått från 4,45 till 5,33 % med den ändrade regeln. Jämförelsen använder samma fasförberedelse som tidigare. En förbättring för släta vågor löser inte det allmänna problemet.</p>
+<h2>Kontroller och reproduktion</h2>
+<p>I det tvådimensionella släppet följer vi 49 × 49 platser i dubbla skikt. Fältet är linjärt i mitten och vänder nära randen så att det kan fortsätta periodiskt. Vi kör med båda fältriktningarna och tar halva skillnaden i tyngdpunktsförflyttning. Det isolerar fältets bidrag. Vi löser med Runge–Kutta av fjärde ordningen och tidssteg 0,01 och 0,005. I den finare körningen med återkoppling är energins variation under 8 × 10⁻⁹. Startsvaret extrapoleras från de första två tidsstegen och avviker från Dₓ med mindre än 1,6 × 10⁻⁷. Med låst fält är den beräknade förflyttningen Dₓ (1 − cos(Ft))/F. Skillnaden mot simuleringen är under 2,1 × 10⁻⁹ platser genom t = 3.</p>
+<p>I 3D använder vi en låda med rand vid ±512 för huvudtabellen. Vi räknar bara startaccelerationen. En separat lösning i en hel låda med 31³ inre platser bekräftar accelerationen från den reducerade metoden i samma lilla låda vid avstånden 8 och 16 med absolut fel under 3 × 10⁻¹⁵. I studien av spontana paket ändrades Dₓ med mindre än 5 × 10⁻⁷ när vi halverade steget. Samma sju starter valdes båda gångerna.</p>
+<p>Kör följande i projektets rot med Python 3.11, NumPy 2.4.6 och mistune 3. Bilden kräver matplotlib. Med de lagrade mätningarna räcker de tre sista kommandona för kontroller och rapport.</p>
+<pre><code>$env:OPENBLAS_NUM_THREADS = '1'
+$d = 'experiments/free_fall'
+foreach ($s in 48,96) { python &quot;$d/prepare.py&quot; $s }
+foreach ($s in 10,20) { python &quot;$d/orientation.py&quot; $s }
+python &quot;$d/source.py&quot;
+python &quot;$d/profiles.py&quot;
+python &quot;$d/refine.py&quot;
+python &quot;$d/figure.py&quot;
+python &quot;$d/check.py&quot;
+python &quot;$d/build.py&quot;
+node &quot;$d/check-report.cjs&quot;
+</code></pre>
+</article></main>
+<script>
+const data={"D":[1.6666666666666665,1.0,1.6666666666666665,-1.6666666666666665,1.6666666666666665],"velocity":[0.0,0.0,0.0,0.0,0.0],"kick":[1.6666663888889026,0.9999998333333414,1.6666663888889026,-1.6666663888889026,1.6666663888889026],"energy":[2.756829032739456,3.4234956994061227,3.4234956994061223,6.090162366072789,6.090162366072788],"live":{"measured":[1.666666668779729,1.000000054926475,1.6666666814715958,-1.666666534258322,1.6666667979288015],"positions":[[0.0,0.0,0.0,0.0,0.0],[0.00012497068818984638,7.503418687269606e-05,0.00012497066114528296,-0.00012428728273055045,0.00012497035112330244],[0.0004993944291001588,0.00030025016048517263,0.0004993916840897266,-0.0004887286426630839,0.000499369483114763],[0.0011209326330705507,0.0006741969559184852,0.0011208882738740033,-0.0010694161348555973,0.0011205979463846977],[0.0019836421174384616,0.0011907552555921238,0.0019833506772687203,-0.0018324743412465512,0.0019815212444586044],[0.003077291734197522,0.0018390293779221626,0.0030762200765810277,-0.002744217128846431,0.0030687841150713593],[0.004388833235547274,0.0026072877997338952,0.004386242120698174,-0.003779921479031294,0.0043638990682928445],[0.005905037822845769,0.003487722009654716,0.005900552185748064,-0.004924994649058562,0.005846546751462942],[0.007614674063109665,0.004478923558898848,0.007609093158091478,-0.006171126110510119,0.007497745736136619],[0.009509537323683065,0.0055854604445769625,0.009505613487159476,-0.007512858591550249,0.00930161451948955],[0.011584475294931059,0.0068154335879693564,0.011587474811714538,-0.008946055028562754,0.011245851824653832],[0.013836853404539155,0.00817747459903526,0.013854795919896207,-0.010467452767460755,0.013321419700966508],[0.016265919113099974,0.009678570203754644,0.016309489246104043,-0.012074657595242021,0.015521920855332366],[0.01887232363561584,0.011323223546435156,0.0189544477161858,-0.013766396258536814,0.01784308818447485],[0.0216578030877581,0.013113558672969077,0.021792831545980957,-0.015542993269359984,0.02028265602386292],[0.024624899609048727,0.015049779946901997,0.02482739839550841,-0.017407028616321995,0.022840763809208058],[0.02777662062079412,0.017130697229793032,0.028059971805666217,-0.01936402838755947,0.025520974702686876],[0.031116000738174658,0.019354286912937557,0.03149119681218491,-0.021422722366431057,0.028331898766978898],[0.03464557785834299,0.021718261088460956,0.03512061390786829,-0.02359383142455422,0.031289066724956655],[0.03836680309587853,0.024220448574302233,0.03894688180096823,-0.025886354146677927,0.034415828939169085],[0.042279397202230715,0.026858669663026927,0.04296785613530829,-0.028302665408247697,0.03774135324520117],[0.046380673011234316,0.029629913254294038,0.047180286498873125,-0.03083656908932516,0.0412953720219445],[0.05066486875898431,0.03252899955603199,0.051579085786983114,-0.033475789732895916,0.045102478270437465],[0.055122570725983124,0.0355472767194993,0.0561563334294247,-0.03620550111489238,0.049178820215603374],[0.059740336860338285,0.03867198678732955,0.060900296426895234,-0.039010118681875414,0.053531163516500474],[0.06450064713642735,0.04188670886876854,0.06579476309018559,-0.04187354268629061,0.05815687132955691],[0.06938227435239966,0.04517287583509804,0.07081892357508357,-0.04477888831552336,0.06304395099809784],[0.07436108722755087,0.048511907353945574,0.07594794003855876,-0.04770832050929461,0.06817114177384068],[0.07941119412409244,0.05188718196967229,0.08115421063672545,-0.050643255528496606,0.07350836343110098],[0.08450624398876111,0.055285102373264755,0.08640911605241805,-0.05356500586914578,0.07901782539918735],[0.08962064388120347,0.05869495615559308,0.09168481966361908,-0.056455743030741655,0.0846558717469861]],"drift":7.52168993756186e-09,"norm":4.430813493883079e-10,"border":1.5566325681701612e-24},"held":{"measured":[1.666666667875582,1.0000000506723794,1.6666666805086061,-1.6666665419395637,1.6666667956185828],"positions":[[0.0,0.0,0.0,0.0,0.0],[0.0001249999765591991,7.499998624573093e-05,0.00012499997644710854,-0.00012499997423231338,0.00012499997540181985],[0.0004999996249774401,0.0002999997759236111,0.0004999996244337518,-0.0004999996162944226,0.0004999996193772675],[0.0011249981015054155,0.0006749988627855362,0.0011249981002098598,-0.0011249980824178012,0.0011249980881630629],[0.0019999939998972573,0.0011999964030857046,0.001999993997527561,-0.0019999939663365913,0.001999993975499054],[0.0031249853514122034,0.0018749912155810041,0.0031249853476455914,-0.0031249852992908697,0.0031249853126308065],[0.004499969624820558,0.0026999817815353063,0.004499969619332408,-0.004499969550031133,0.0044999695683144315],[0.00612494372640787,0.003674966244721572,0.00612494371887283,-0.006124943624823578,0.0061249436488217115],[0.00799990399998306,0.004799942411427032,0.007999903990074528,-0.00799990386745799,0.007999903897947958],[0.010124846226886624,0.006074907750456845,0.010124846214276572,-0.010124846059255326,0.010124846097019184],[0.012499765625999162,0.007499859393141621,0.012499765610358635,-0.0124997654190767,0.012499765464902345],[0.015124656853753313,0.009074794133341972,0.015124656834752035,-0.015124656603335427,0.01512465665801616],[0.01799951400414452,0.010799708427457172,0.017999513981450943,-0.017999513706007452,0.017999513770342236],[0.021124330608745565,0.01267459839443233,0.02112433058202721,-0.021124330258646358,0.02112433033343966],[0.02449909963672063,0.014699459815767318,0.024499099605643372,-0.02449909923039676,0.024499099316458578],[0.028123813494840465,0.01687428813552662,0.02812381345906948,-0.028123813028010536,0.02812381312615591],[0.031998464027500506,0.019199078460348573,0.031998463986699546,-0.03199846349586351,0.031998463606913385],[0.03612304251673843,0.02167382555945807,0.03612304247057027,-0.03612304191597432,0.03612304204075527],[0.04049753968225428,0.024298523864676957,0.04049753963037998,-0.0404975390080237,0.040497539147366805],[0.04512194568143034,0.027073167470437233,0.04512194562351003,-0.04512194492937434,0.0451219450841171],[0.04999625010935099,0.029997750133796144,0.04999625004504418,-0.04999624927509207,0.04999624944607732],[0.05512044199882545,0.033072265274452776,0.055120441927789726,-0.05512044107796632,0.05512044126604239],[0.060494509820399986,0.03629670597476842,0.06049450974229176,-0.06049450880852465,0.06049450901454459],[0.06611844148236465,0.03967106497979797,0.06611844139683952,-0.06611844037503756,0.06611844059986094],[0.07199222433073199,0.04319533469733662,0.07199222423744442,-0.07199222312349866,0.07199222336798983],[0.07811584514916273,0.046869507198002355,0.07811584504776611,-0.07811584383754995,0.07811584410257896],[0.0844892901587834,0.05069357421537937,0.08448929004892969,-0.08448928873829827,0.08448928902474043],[0.09111254501779167,0.05466752714627014,0.09111254489913151,-0.09111254348392259,0.09111254379265865],[0.09798559482067205,0.05879135705113604,0.0979855946928554,-0.09798559316888819,0.09798559350080466],[0.10510842409670682,0.06306505465483485,0.10510842395938197,-0.10510842232245855,0.105108422678447],[0.11248101680725808,0.06748861034782283,0.11248101666007237,-0.1124810149059764,0.11248101528693363]],"drift":4.678558873649763e-09,"norm":7.182614503165041e-10,"border":1.5930316663639802e-24},"phase":[[[1.0,1.0,1.0,1.0,1.0],[1.0,1.0,1.0,1.0,1.0],[1.0,1.0,1.0,1.0,1.0],[1.0,1.0,1.0,1.0,1.0],[1.0,1.0,1.0,1.0,1.0]],[[-1.0,1.0,1.0,1.0,-1.0],[-1.0,1.0,1.0,1.0,-1.0],[-1.0,1.0,1.0,1.0,-1.0],[-1.0,1.0,1.0,1.0,-1.0],[-1.0,1.0,1.0,1.0,-1.0]],[[-1.0,-1.0,-1.0,-1.0,-1.0],[1.0,1.0,1.0,1.0,1.0],[1.0,1.0,1.0,1.0,1.0],[1.0,1.0,1.0,1.0,1.0],[-1.0,-1.0,-1.0,-1.0,-1.0]],[[1.0,-1.0,1.0,-1.0,1.0],[1.0,-1.0,1.0,-1.0,1.0],[1.0,-1.0,1.0,-1.0,1.0],[1.0,-1.0,1.0,-1.0,1.0],[1.0,-1.0,1.0,-1.0,1.0]],[[1.0,1.0,1.0,1.0,1.0],[-1.0,-1.0,-1.0,-1.0,-1.0],[1.0,1.0,1.0,1.0,1.0],[-1.0,-1.0,-1.0,-1.0,-1.0],[1.0,1.0,1.0,1.0,1.0]]]};
+const $=id=>document.getElementById(id),mode=$('type'),field=$('field'),t=$('time'),chart=$('chart');
+const fmt=(x,n=4)=>x.toFixed(n).replace('.',',').replace('-','−');
+const A='#7bf3d3',B='#ffcc78',C='#c2d7e2',G='#325269';let clock=null;
+function draw(){
+ const i=+t.value,j=+mode.value,H=275,W=chart.clientWidth<540?405:805,L=146,R=W-20,mid=(R+L)/2;
+ let s='';
+ function line(x,y,x1,y1,c=G,w=1){s+='<path d="M'+x+' '+y+' L'+x1+' '+y1+'" stroke="'+c+'" stroke-width="'+w+'"/>'}
+ function txt(x,y,v,c=C,anchor='middle'){s+='<text x="'+x+'" y="'+y+'" font-size="14" fill="'+c+'" text-anchor="'+anchor+'">'+v+'</text>'}
+ txt(68,16,'Fas vid start');txt(mid,16,'Förflyttning i fältets riktning →');
+ for(let k=0;k<2;k++){
+  const color=k===0?A:B, y=82+119*k,idx=j+k;
+  txt(11,y+4,k===0?'A':'B',color);
+  for(let m=0;m<5;m++)for(let n=0;n<5;n++){
+    let xx=74+(m-2)*19,yy=y+(n-2)*19,neg=data.phase[idx][n][m]<0;
+    s+='<circle cx="'+xx+'" cy="'+yy+'" r="8.5" fill="'+(neg?'#ffc68a':'#64dec5')+'"/>';
+    txt(xx,yy+4.5,neg?'−':'+','#0b2132');
+  }
+  const pos=data[field.value].positions[i][idx],x=mid+pos*(R-L)/.24;
+  line(L,y,R,y,'#78929d',1.5);line(mid,y-12,mid,y+12,C);line(mid,y,x,y,color,4);
+  s+='<circle cx="'+x+'" cy="'+y+'" r="7" stroke="#132733" fill="'+color+'"/>';
+  txt(mid,y-26,'Startacceleration '+fmt(.015*data[field.value].measured[idx],3),color);
+  for(let r=-1;r<=1;r++)txt(mid+r*(R-L)/2,y+31,fmt(.12*r,2));
+  $(k===0?'a':'b').textContent=fmt(pos);
+ }
+ $('timeText').textContent='t = '+fmt(i/10,1);
+ chart.setAttribute('viewBox','0 0 '+W+' '+H);chart.innerHTML=s;
+}
+function stop(){if(clock!==null)clearInterval(clock);clock=null;$('play').textContent='Spela'}
+mode.onchange=field.onchange=t.oninput=()=>{stop();draw()};$('reset').onclick=()=>{stop();t.value=0;draw()};
+$('play').onclick=()=>{if(clock!==null){stop();return}
+ if(+t.value>=+t.max)t.value=0;
+ draw();$('play').textContent='Pausa';clock=setInterval(()=>{t.value=+t.value+1;draw();if(+t.value===+t.max)stop()},135)};
+window.onresize=draw;draw();
+</script></body></html>
