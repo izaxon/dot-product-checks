@@ -1,0 +1,63 @@
+<!doctype html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Likformigt fält på en ring</title>
+<style>CSS_HERE
+section{color:white;background:#0b2335;border:0}section small{color:#c6d9e3}section .tag{color:#83f0d7}
+section button,section select{background:#193b50;border-color:#587586;color:white}section button:hover{background:#23536a}
+section input{accent-color:#83f0d7;width:100%}output{color:#83f0d7}
+.grid{display:grid;grid-template-columns:1fr 1.15fr;align-items:center;gap:18px}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:14px}.nums div{padding:10px;background:#16364c;border-radius:10px}
+.nums b{display:block;color:#83f0d7;font-size:22px;font-variant-numeric:tabular-nums}.nums div:nth-child(2) b{color:#ffcb78}
+#circle{max-width:330px;margin:auto}section h2{margin-bottom:20px}#angle{display:block;width:100%}#readout{float:right}
+@media(max-width:680px){.grid{grid-template-columns:1fr;gap:0}#circle{max-width:258px}.nums b{font-size:20px}}
+</style></head>
+<body><main><header>DOT PRODUCT CHECKS　/　FÖRSÖK 19</header>INTRO_HERE
+<section><div class="tag">LABB　/　VÅG OCH FLÖDE</div>
+<h2>Vrid fasen på alla kanter samtidigt</h2>
+<div class="grid">
+<svg id="circle" viewBox="0 0 310 310" role="img" aria-label="Startrespons längs den vågräta axeln och flöde längs den lodräta"></svg>
+<div><div class="line"><label for="seed">Paket</label><select id="seed">OPTIONS_HERE</select></div>
+<div class="nums"><div>Startrespons D<b id="d"></b></div><div>Nettoflöde J<b id="j"></b></div></div>
+<div style="margin:15px 0"><label for="angle">Extra fas per kant</label><output id="readout"></output>
+<input id="angle" type="range" min="-180" max="180" step="any" value="0"></div>
+<div class="line"><button id="reset">Ursprunglig fas</button><button id="zero">Nolla flödet</button><button id="turn">+90°</button></div>
+<small id="radius"></small></div></div>
+<small>Reglaget ändrar startfasen på länkarna medan våg och nät hålls vid sina startvärden. Cirkeln visar formeln för det valda paketet. Den visar ingen bana genom rummet.</small>
+</section>
+<section><div class="tag">MÄTNING　/　30 PAKET</div><h2>Hur länge håller paketen ihop?</h2>
+<svg id="chart" role="img" aria-label="Responsen för varje paket vid vald tid"></svg>
+<div class="line"><label for="time">Tid</label><input id="time" type="range" min="0" max="40" step="1" value="0"><output id="t"></output></div>
+<div class="nums"><div>Relativ spridning<b id="cv"></b></div><div>Fortsatt samlade<b id="kept"></b></div></div>
+<small>Turkos visar de sju första paketen. Gult visar de 23 nya. Vit ring markerar valt paket. Vid start visas a/F. Senare visas 2ΔX/(Ft²), där ΔX är den uppmätta förflyttningen efter jämförelse av motsatta fält. Alla 30 ingår i spridningen. Här används ursprunglig fas.</small></section>
+<article>BODY_HERE</article></main>
+<script>
+const data=DATA_HERE;
+const $=id=>document.getElementById(id),seed=$('seed'),angle=$('angle'),time=$('time');
+const green='#83f0d7',gold='#ffcb78',grey='#bbcfde',line='#3e5a70',rad=Math.PI/180;
+function fmt(x,n=4){return (Math.abs(x)<.5*10**(-n)?0:x).toFixed(n).replace('.',',').replace('-','−')}
+const dot=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>';
+const seg=(x,y,a,b,c=line,w=1)=>'<path d="M'+x+' '+y+' L'+a+' '+b+'" stroke="'+c+'" stroke-width="'+w+'"/>';
+const txt=(x,y,v,c=grey)=>'<text x="'+x+'" y="'+y+'" fill="'+c+'" font-size="14" text-anchor="middle">'+v+'</text>';
+function circle(){
+ const i=+seed.value,a=angle.value*rad,r=data.radius[i],phi=a-data.offset[i],D=r*Math.cos(phi),J=r*Math.sin(phi);
+ const x=155+60*D,y=155-60*J;
+ $('circle').innerHTML='<circle cx="155" cy="155" r="'+(60*r)+'" fill="none" stroke="'+line+'" stroke-width="2"/>'+
+ seg(18,155,292,155)+seg(155,20,155,290)+txt(297,160,'D',green)+txt(155,17,'J',gold)+
+ seg(155,155,x,155,green,4)+seg(x,155,x,y,gold,4)+seg(155,155,x,y,'white',1.5)+dot(x,y,5,'white')+dot(155,155,3,grey);
+ $('d').textContent=fmt(D,5);$('j').textContent=fmt(J,5);$('readout').textContent=fmt(a/rad,2)+'°';
+ $('radius').textContent='Radie '+fmt(r,5)+' · Uppmätt startrespons utan extra fas '+fmt(data.measured[0][i],5);
+}
+function chart(){
+ const k=+time.value,t=k/4,W=$('chart').clientWidth<520?368:768,L=59,R=W-20;
+ const row=k===0?data.measured[0]:data.trace[k][0].map(v=>2*v/(data.field*t*t));
+ const avg=row.reduce((a,b)=>a+b)/row.length,cv=100*Math.sqrt(row.reduce((a,b)=>a+(b-avg)**2,0)/row.length)/avg;
+ const Y=v=>16+(2-v)*752;let s='';
+ for(let n=0;n<6;n++){const v=2-n*.05;s+=seg(L,Y(v),R,Y(v))+txt(26,Y(v)+5,fmt(v,2))}
+ row.forEach((v,i)=>{const x=L+i*(R-L)/(row.length-1);if(i===+seed.value)s+=dot(x,Y(v),7,'white');s+=dot(x,Y(v),4,i<7?green:gold)});
+ $('chart').setAttribute('viewBox','0 0 '+W+' 226');$('chart').innerHTML=s;
+ $('cv').textContent=fmt(cv,2)+' %';$('t').textContent=fmt(t,2);
+ $('kept').textContent=row.filter((_,i)=>data.compact.slice(0,k+1).every(r=>r[i]>=.5)).length+' / '+row.length;
+}
+$('zero').onclick=()=>{angle.value=data.offset[+seed.value]/rad;circle()};
+$('turn').onclick=()=>{angle.value=((+angle.value+270)%360)-180;circle()};
+$('reset').onclick=()=>{angle.value=0;circle()};
+seed.onchange=()=>{$('reset').onclick();chart()};angle.oninput=circle;time.oninput=chart;window.onresize=chart;circle();chart();
+</script></body></html>

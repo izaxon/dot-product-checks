@@ -317,3 +317,6 @@ Each study includes its commands and measurements. Open the interactive HTML fil
 - **18** [Where does the energy go?](docs/energy-center.md) · [Interactive report](docs/energicentrum.html) · [Reversal thresholds](docs/energicentrum.png).
   Two phase patterns can send the energy center in opposite directions while both intensity centers move the same way. Includes seven intact packets on a ring.
   Run `python experiments/energy_center/check.py` and `node experiments/energy_center/check-report.cjs` to verify the results.
+- **19** [Uniform driving on a ring](docs/uniform-field.md) · [Interactive report](docs/likformigt-falt.html) · [Response comparison](docs/likformigt-falt.png).
+  A weighted neighbor overlap gives both the current and its initial response. Tests on seven earlier and 23 new packets include a zero-current control.
+  Run `python experiments/uniform_field/check.py` and `node experiments/uniform_field/check-report.cjs` to verify the results.
