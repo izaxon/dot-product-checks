@@ -308,3 +308,6 @@ Each study includes its commands and measurements. Open the interactive HTML fil
 - **15** [Can wave packets interact through the network?](docs/interaction.md) · [Interactive report](docs/vaxelverkan.html) · [Measured profiles](docs/vaxelverkan.png).
   Two labelled fields share edge dynamics. A separate replay test isolates feedback in the original single field.
   Check the data with `python experiments/interaction/check.py` and the playback with `node experiments/interaction/check-report.cjs`.
+- **16** [Can geometry carry a signal?](docs/geometry-waves.md) · [Interactive report](docs/geometrivagor.html) · [Figure](docs/geometrivagor.png).
+  A geometry pulse crosses a barrier closed to the wave. Static screening and packet acceleration are separate tests.
+  Run `python experiments/geometry_waves/check.py` and `node experiments/geometry_waves/check-report.cjs` to verify the results.

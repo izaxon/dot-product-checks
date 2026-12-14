@@ -1,0 +1,93 @@
+<!doctype html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>När geometrin bär en signal</title>
+<style>CSS_HERE
+main{width:min(100%,1040px)}.intro,article{max-width:864px;margin:auto}section{background:#0b2132;color:#fff;padding:clamp(14px,3vw,30px);border:0}
+section .tag{color:#7fe3cc}section h2{margin:8px 0 16px;font-size:clamp(21px,3vw,27px)}section small{color:#cadde4}
+section button,section select{background:#18384b;color:white;border:1px solid #536a7b}
+section button:hover,button#play{background:#80edd4;color:#082338}section input{accent-color:#80edd4}#play{min-width:94px;font-weight:650}output{text-align:right}
+.val{display:flex;flex-wrap:wrap;gap:8px}.val div{flex:1;background:#173549;border-radius:12px;padding:12px;font-size:14px}.val b{display:block;color:#83f0d7;font-size:clamp(20px,3vw,26px);font-variant-numeric:tabular-nums}.val div+div b{color:#ffcd7a}
+#chart{margin-top:10px}#tip{color:#c6d9e3;font-size:15px;margin-top:8px}article pre{white-space:pre}
+@media(max-width:580px){.val div{padding:9px;font-size:13px}.line{gap:6px}#time{order:4;flex-basis:100%;margin:12px 0}section select{flex-grow:1}#mode{width:100%}}
+</style></head>
+<body><main><div class="intro"><header>DOT PRODUCT CHECKS　/　FÖRSÖK 16</header>INTRO_HERE</div>
+<section><div class="tag">LABB　/　SPARADE FÖRLOPP</div><h2 id="title"></h2>
+<div class="line"><select id="mode" aria-label="Välj experiment"><option value="pair">Två åtskilda paket</option><option value="pulse">Puls i tomt nät</option><option value="static">Startacceleration i 3D</option></select>
+<select id="setting" aria-label="Välj variant"></select></div>
+<svg id="chart" role="img" aria-label="Mätvärden från vald simulering"></svg>
+<div class="line"><button id="play">Spela</button><button id="reset">Till start</button>
+<input id="time" type="range" min="0" max="192" step="1" value="160" aria-label="Tid eller avstånd"><output id="timeText"></output></div>
+<div class="val"><div><span id="one"></span><b id="a"></b></div><div><span id="two"></span><b id="b"></b></div></div>
+<small id="tip"></small></section>
+<article>BODY_HERE</article></main>
+<script>
+const data=DATA_HERE;
+const $=id=>document.getElementById(id),mode=$('mode'),setting=$('setting'),chart=$('chart'),t=$('time');
+const fmt=(x,n=2)=>(Math.abs(x)<.5*10**(-n)?0:x).toFixed(n).replace('.',',').replace('-','−');
+const A='#7bf3d3',B='#ffcc78',C='#c2d7e2',G='#325269';let clock=null;
+function set(a,b,c,d){$('one').textContent=a;$('a').textContent=b;$('two').textContent=c;$('b').textContent=d}
+function draw(){
+ const i=+t.value,j=+setting.value,H=315,W=chart.clientWidth<540?405:805,L=20,R=W-20,mid=W/2;
+ let s='';
+ function line(x,y,x1,y1,c=G,w=1,dash=''){s+='<path d="M'+x+' '+y+' L'+x1+' '+y1+'" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+dash+'"/>'}
+ function txt(x,y,v,c=C,anchor='middle'){s+='<text x="'+x+'" y="'+y+'" font-size="14" fill="'+c+'" text-anchor="'+anchor+'">'+v+'</text>'}
+ function curve(y,x,f,c,width=2,dash=''){
+  s+='<polyline points="'+y.map((v,k)=>x(k)+','+f(v)).join(' ')+'" fill="none" stroke="'+c+'" stroke-width="'+width+'" stroke-linejoin="round" stroke-dasharray="'+dash+'"/>';
+ }
+ if(mode.value==='pair'){
+  const v=data.pair[j],p=v.waves[i],q=v.geo[i],r=p[0].length,dx=(R-mid)/r;
+  const x=k=>mid+(k+.5)*dx,y=k=>mid-(k+.5)*dx;
+  txt((L+mid)/2,18,'Våg A',A);txt((R+mid)/2,18,'Våg B',B);
+  line(mid,3,mid,147,C,2,'5 4');line(L,144,R,144);
+  curve(p[1],x,v=>144-390*v,'white',1.8,'4 4');
+  curve(p[0],x,v=>144-390*v,B,2.7);curve(p[0],y,v=>144-390*v,A,2.7);
+  txt(mid,165,'Vågen stoppas här');
+  txt(mid,200,'Deformation i nätet');
+  line(L,274,R,274);line(mid,211,mid,312,G,1,'4 3');
+  curve(q[0],x,v=>274-v*36,A);curve(q[0],y,v=>274-v*36,A);
+  curve(q[1],x,v=>274-v*36,'white',1.5,'4 4');
+  txt((L+mid)/2,310,'A:s sida');txt((R+mid)/2,310,'B:s sida');
+  $('timeText').textContent='t = '+fmt(i/8,3);
+  set('Omfördelning i B',fmt(100*v.tv[i],2)+' %','Förflyttning mot A',fmt(v.shift[i],3));
+  $('tip').textContent='Vitt streckat visar samma nät med enbart B. Överst visas intensiteten och nederst deformationen i ett utsnitt kring gränsen. Ett negativt värde betyder att B ligger längre från A än i kontrollen.';
+ }else if(mode.value==='pulse'){
+  const v=data.pulse[j],x=k=>L+(R-L)*k/239;
+  line(L,155,R,155);txt(L,20,'Deformation',C,'start');
+  curve(v.panels[0],x,q=>155-115*q,'#738fa6',1,'3 4');
+  curve(v.panels[i],x,q=>155-115*q,A,2);
+  const a=x(v.track[4*i]+48);line(a,38,a,280,B,1.7);
+  for(let k=0;k<=180;k+=60)txt(x(k+48),303,k);
+  $('timeText').textContent='t = '+fmt(i/2,1);
+  set('Grupphastighet',fmt(v.prediction,3),'Energins hastighet',fmt(v.speed,3));
+  $('tip').textContent='Startformen visas streckad. Det gula strecket följer energins centrum. Hastigheterna gäller hela förloppet. Inget vågpaket A eller B finns här.';
+ }else{
+  const v=data.static[j],x=k=>55+(R-55)*k/28;
+  txt(L,15,'Startacceleration × avstånd²',C,'start');
+  const vals=v.delta.map((a,k)=>a*v.d[k]**2),scale=q=>262-q*610;
+  for(let m=0;m<=3;m++){line(55,scale(m/10),R,scale(m/10));txt(45,scale(m/10)+5,fmt(m/10,1),C,'end')}
+  curve(vals,x,scale,A,2.8);
+  line(x(i),37,x(i),263,B,1.5,'4 3');
+  s+='<circle cx="'+x(i)+'" cy="'+scale(vals[i])+'" r="5" fill="'+B+'"/>';
+  for(const k of [0,4,12,20,28])txt(x(k),285,v.d[k]);
+  txt(mid,310,'Avstånd');
+  $('timeText').textContent='r = '+v.d[i];
+  set('Acceleration',v.delta[i].toExponential(3).replace('.',','),'Acceleration × r²',fmt(vals[i],5));
+  $('tip').textContent='En vågrät linje motsvarar ett exakt avtagande som 1/r². Varje punkt är ett separat släpp från förberedd geometri. Värden mycket nära noll kan domineras av avrundning.';
+ }
+ chart.setAttribute('viewBox','0 0 '+W+' '+H);chart.innerHTML=s;
+}
+function stop(){if(clock!==null)clearInterval(clock);clock=null;$('play').textContent='Spela'}
+function choose(){
+ stop();const [title,options,start,max]={
+ pair:['Vågorna stannar på var sin sida',['Avstånd 15','Avstånd 31','Avstånd 47'],160,192],
+ pulse:['En puls utan vågpaketen',['Vågtal 0,400','Vågtal 0,915','Vågtal 2,000'],32,80],
+ static:['Gäller en invers kvadratlag?',['Utan lokal återställning','Med lokal återställning'],12,28]
+ }[mode.value];
+ $('title').textContent=title;
+ setting.innerHTML=options.map((s,k)=>'<option value="'+k+'">'+s+'</option>').join('');
+ setting.value=mode.value==='static'?0:1;t.max=max;t.value=start;draw();
+}
+mode.onchange=choose;setting.onchange=t.oninput=()=>{stop();draw()};$('reset').onclick=()=>{stop();t.value=0;draw()};
+$('play').onclick=()=>{if(clock!==null){stop();return}
+ if(+t.value>=+t.max)t.value=0;
+ draw();$('play').textContent='Pausa';clock=setInterval(()=>{t.value=+t.value+1;draw();if(+t.value===+t.max)stop()},mode.value==='pair'?60:125)};
+window.onresize=draw;choose()
+</script></body></html>
