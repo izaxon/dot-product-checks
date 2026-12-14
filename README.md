@@ -314,3 +314,6 @@ Each study includes its commands and measurements. Open the interactive HTML fil
 - **17** [Do all packets fall alike?](docs/free-fall.md) · [Interactive report](docs/fritt-fall.html) · [Orientation comparison](docs/fritt-fall.png).
   Phase patterns with identical intensity, energy and initial velocity can accelerate differently in the same field.
   Run `python experiments/free_fall/check.py` and `node experiments/free_fall/check-report.cjs` to verify the results.
+- **18** [Where does the energy go?](docs/energy-center.md) · [Interactive report](docs/energicentrum.html) · [Reversal thresholds](docs/energicentrum.png).
+  Two phase patterns can send the energy center in opposite directions while both intensity centers move the same way. Includes seven intact packets on a ring.
+  Run `python experiments/energy_center/check.py` and `node experiments/energy_center/check-report.cjs` to verify the results.
