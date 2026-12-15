@@ -1,0 +1,56 @@
+<!doctype html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hur svag kan testpulsen vara?</title>
+<style>CSS_HERE
+section{color:white;background:#0b2335;border:0}section small{color:#c6d9e3}section .tag,output{color:#83f0d7}
+section button,section select{background:#193b50;border-color:#587586;color:white}section button:hover{background:#23536a}
+section input{accent-color:#83f0d7}section select{flex-grow:1}.nums{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;font-size:14px}.nums div{padding:10px;background:#16364c;border-radius:10px}
+.nums b{display:block;color:#83f0d7;font-size:23px;font-variant-numeric:tabular-nums}.nums div:nth-child(even) b{color:#ffcb78}
+section h2{margin-bottom:20px}section p{font-size:16px;margin-bottom:0}
+@media(max-width:620px){.nums b{font-size:17px}.nums{font-size:13px;gap:5px}.nums div{padding:7px}.line input{flex-basis:100%;order:4}}
+</style></head>
+<body><main><header>DOT PRODUCT CHECKS　/　FÖRSÖK 22</header>INTRO_HERE
+<section><div class="tag">LABB　/　EN AVLÄSNING</div><h2>Hur mycket behöver vi störa vågen?</h2>
+<div class="line"><select id="ring" aria-label="Ring"><option value="32">32 platser</option><option value="30">30 platser</option></select>
+<select id="scheme" aria-label="Pulsföljd"><option value="echo">Tre pulser</option><option value="bare">En puls</option><option value="undo">Två pulser</option><option value="fit">Sex anpassade pulser</option><option value="local">Tre pulser på ett enda par</option></select>
+<select id="noise" aria-label="Mätbrus"><option value="0">Brus 0,0000001</option><option value="1" selected>Brus 0,000001</option><option value="2">Brus 0,00001</option><option value="3">Brus 0,0001</option></select></div>
+<div class="line"><label for="level">Första pulsens vinkel</label><input id="level" type="range" min="0" max="17" step="1" value="11"><output id="angle"></output></div>
+<div class="nums"><div>Chans att välja rätt<b id="prob"></b></div><div>Störning av senare rörelse<b id="shift"></b></div></div>
+<p>Möjliga avläsningar av nettoflödet J</p>
+<svg id="plot" role="img" aria-label="Sannolikhetstätheter för flödet vid två dolda deformationer"></svg>
+<small>Turkos visar +0,3 och gult visar −0,3. Ju mer kurvorna överlappar, desto svårare blir det att skilja fallen åt. Den vita linjen är beslutsgränsen. Skalan anpassas efter bruset och signalen.</small>
+<div class="nums"><div>Största ändring i vågen<b id="peak"></b></div><div>Kvar efter mätningen<b id="res"></b></div></div>
+<small>De nedre talen är avstånd mellan vågtillstånd efter korrigering för gemensam fas. Störningen i procent ovan gäller ändringen i senare förflyttning relativt de två ostörda utfallens avstånd.</small>
+<div class="line"><button id="off">Ingen puls</button><button id="first">Första testade vinkel över 99 %</button></div><small id="status"></small></section>
+<article>BODY_HERE</article></main>
+<script>
+const data=DATA_HERE,$=id=>document.getElementById(id);
+const fmt=(x,n)=>x.toFixed(n).replace('.',',').replace('-','−');
+const series=()=>data[$('ring').value+$('scheme').value];
+function draw(){
+ const i=+$('level').value,k=+$('noise').value,r=series()[i],sig=[1e-7,1e-6,1e-5,1e-4][k];
+ $('angle').textContent=fmt(r.angle*1e6,2)+' µrad';
+ $('prob').textContent=r.prob[k]>.999995?'över 99,999 %':fmt(100*r.prob[k],3)+' %';
+ $('shift').textContent=fmt(100*r.shift,4)+' %';
+ $('peak').textContent=fmt(r.peak,9);$('res').textContent=fmt(r.residual,9);
+ const W=$('plot').clientWidth<520?335:760,L=25,R=W-25,mid=(r.J[0]+r.J[1])/2,span=Math.abs(r.J[0]-mid)+4*sig;
+ const X=x=>L+(x-mid+span)/(2*span)*(R-L);
+ let s='<path d="M'+L+' 142H'+R+' M'+W/2+' 12V142" stroke="white" opacity=".7"/>';
+ for(let n=0;n<2;n++){
+  const color=n?'#ffcb78':'#83f0d7',points=[];
+  for(let j=-80;j<=80;j++){
+   const x=X(r.J[n]+j*sig/20),y=142-116*Math.exp(-.5*(j/20)**2);
+   points.push(x+','+y);
+  }
+  s+='<polyline stroke="'+color+'" stroke-width="2.5" fill="'+color+'" fill-opacity=".19" points="'+points.join(' ')+'"/>';
+ }
+ for(let j=-1;j<=1;j++){
+  const v=mid+j*span*.8;
+  s+='<text x="'+X(v)+'" y="163" text-anchor="middle" fill="#c6d9e3" font-size="12">'+fmt(v*1e6,2)+'</text>';
+ }
+ s+='<text x="'+W/2+'" y="185" text-anchor="middle" fill="#c6d9e3" font-size="13">J i miljondelar</text>';
+ $('plot').setAttribute('viewBox','0 0 '+W+' 193');$('plot').innerHTML=s;
+ $('status').textContent=series().some(a=>a.prob[k]>=.99)?'Välj en vinkel eller använd knapparna för att jämföra.':'Ingen visad vinkel når 99 % med det här bruset.';
+}
+$('off').onclick=()=>{$('level').value=0;draw()};
+$('first').onclick=()=>{const i=series().findIndex(r=>r.prob[+$('noise').value]>=.99);$('level').value=i<0?17:i;draw()};
+$('ring').onchange=$('scheme').onchange=$('noise').onchange=$('level').oninput=window.onresize=draw;draw();
+</script></body></html>

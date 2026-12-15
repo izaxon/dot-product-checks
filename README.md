@@ -326,3 +326,6 @@ Each study includes its commands and measurements. Open the interactive HTML fil
 - **21** [Two numbers with memory](docs/memory.md) · [Interactive report](docs/tva-tal-med-minne.html) · [Prediction and counterexample](docs/tva-tal-med-minne.png).
   Test forecasts on 10 held-out packets and 31 new ones. Two standing waves with identical passive histories respond differently when the field is switched on.
   Run `python experiments/memory/check.py` and `node experiments/memory/check-report.cjs` to verify the results.
+- **22** [How weak can a probe be?](docs/weak-probe.md) · [Interactive report](docs/svag-puls.html) · [Information and disturbance](docs/svag-puls.png).
+  A current sample distinguishes two hidden deformations. Compare noise, local excitation, compensation schedules and forecasts for unseen deformation values.
+  Run `python experiments/weak_probe/check.py` and `node experiments/weak_probe/check-report.cjs` to verify the results.
