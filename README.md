@@ -329,3 +329,6 @@ Each study includes its commands and measurements. Open the interactive HTML fil
 - **22** [How weak can a probe be?](docs/weak-probe.md) · [Interactive report](docs/svag-puls.html) · [Information and disturbance](docs/svag-puls.png).
   A current sample distinguishes two hidden deformations. Compare noise, local excitation, compensation schedules and forecasts for unseen deformation values.
   Run `python experiments/weak_probe/check.py` and `node experiments/weak_probe/check-report.cjs` to verify the results.
+- **23** [Mapping hidden geometry](docs/tomography.md) · [Interactive report](docs/dold-geometri.html) · [Reconstruction errors](docs/dold-geometri.png).
+  Recover 32 initial deformations from two readings per launch. An adaptive decision tree attains the seven-round worst-case limit for a restricted two-site problem.
+  Run `python experiments/tomography/check.py` and `node experiments/tomography/check-report.cjs` to verify the results.

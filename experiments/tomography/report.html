@@ -1,0 +1,71 @@
+<!doctype html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kartlägg den dolda geometrin</title>
+<style>CSS_HERE
+section{color:white;background:#0b2335;border:0}section small{color:#c6d9e3}section .tag,output{color:#83f0d7}
+section button,section select{background:#193b50;border-color:#587586;color:white}section button:hover{background:#23536a}
+section input{accent-color:#83f0d7}section select{flex-grow:1}.nums{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;font-size:14px}.nums div{padding:10px;background:#16364c;border-radius:10px}
+.nums b{display:block;color:#83f0d7;font-size:23px;font-variant-numeric:tabular-nums}.nums div:nth-child(even) b{color:#ffcb78}
+section h2{margin-bottom:20px}section p{font-size:16px;margin-bottom:0}
+#mask{display:grid;grid-template-columns:repeat(16,1fr);gap:4px;text-align:center;margin:15px 0}
+#mask span{display:block;border-radius:4px;background:#1a435a;padding:5px 0;font-weight:bold}
+#mask small{font-size:12px;margin:2px 0}#next{color:#062538;background:#83f0d7;font-weight:650}#next:disabled{opacity:.5}
+@media(max-width:620px){.nums b{font-size:17px}.nums{font-size:13px;gap:5px}.nums div{padding:7px}.line input{flex-basis:100%;order:4}#mask{grid-template-columns:repeat(8,1fr)}}
+</style></head>
+<body><main><header>DOT PRODUCT CHECKS　/　FÖRSÖK 23</header>INTRO_HERE
+<section><div class="tag">LABB 1　/　32 OKÄNDA VÄRDEN</div>
+<h2>Hur väl återskapas varje plats?</h2>
+<div class="line"><label for="map">Karta</label><input id="map" type="range" min="0" max="95" step="1" value="0"><output id="page"></output>
+<button id="worst">Största felet</button></div>
+<svg id="plot" role="img" aria-label="Deformation och uppskattning på var och en av 32 platser"></svg>
+<div class="nums"><div>Kartans fel, RMSE<b id="error"></b></div><div>Största platsfel<b id="largest"></b></div></div>
+<small>Turkos heldragen linje visar den verkliga deformationen. Gul streckad linje visar beräkningen från två avläsningar per start. Dra i reglaget för att granska alla 96 kartor.</small></section>
+<section><div class="tag">LABB 2　/　TVÅ DOLDA FÖRÄNDRINGAR</div>
+<h2>Hitta två platser bland sexton</h2>
+<div class="line"><label for="pair">Fall</label><input id="pair" type="range" min="0" max="479" value="0" step="1"><output id="number"></output></div>
+<div class="line"><select id="type" aria-label="Strategi"><option value="adaptive">Anpassa nästa puls</option><option value="fixed">Fast pulsordning</option></select><button id="restart">Börja om</button><button id="next">Skicka puls</button></div>
+<small id="maskTitle"></small><div id="mask"></div>
+<div class="nums"><div>Skickade pulser<b id="count"></b></div><div>Möjliga kartor kvar<b id="left"></b></div></div>
+<p id="result"></p>
+<small>Här spelas mätserierna upp utan brus. Platsnumren 1–16 betecknar de 16 till en början tomma platserna i turordning. Varje puls kräver en ny start med samma dolda deformationer.</small></section>
+<article>BODY_HERE</article></main>
+<script>
+const data=DATA_HERE,$=id=>document.getElementById(id);
+const fmt=(x,n)=>x.toFixed(n).replace('.',',').replace('-','−');
+const errors=data.q.map((q,i)=>q.map((v,j)=>Math.abs(v-data.p[i][j])));
+const rms=errors.map(e=>Math.sqrt(e.reduce((a,b)=>a+b*b,0)/32));
+function chart(){
+ const i=+$('map').value,W=$('plot').clientWidth<520?350:780;
+ const X=j=>42+(W-61)*j/31,Y=x=>117-236*x;
+ let s='';
+ for(const v of [-.4,-.2,0,.2,.4]){
+  s+='<path d="M42 '+Y(v)+' H'+(W-19)+'" stroke="#38586e"/><text x="17" y="'+(Y(v)+4)+'" fill="#c6d9e3" font-size="12" text-anchor="middle">'+fmt(v,1)+'</text>';
+ }
+ for(const j of [0,4,8,12,16,20,24,28,31])s+='<text x="'+X(j)+'" y="235" text-anchor="middle" fill="#c6d9e3" font-size="12">'+j+'</text>';
+ for(const kind of ['q','p']){
+  const points=data[kind][i].map((x,j)=>X(j)+','+Y(x)).join(' ');
+  s+='<polyline stroke="'+(kind==='q'?'#83f0d7':'#ffcb78')+'" stroke-width="'+(kind==='q'?3:2)+'" fill="none" stroke-dasharray="'+(kind==='q'?'none':'6 3')+'" points="'+points+'"/>';
+ }
+ $('plot').setAttribute('viewBox','0 0 '+W+' 250');$('plot').innerHTML=s;
+ $('page').textContent=(i+1)+' / 96';$('error').textContent=fmt(rms[i],5);
+ $('largest').textContent=fmt(Math.max(...errors[i]),5);
+}
+const sign=(m,i)=>1-2*((m>>i)&1);
+function score(row,m){return row.reduce((sum,v,i)=>sum+v*sign(m,i),0)/2}
+let k=0;
+function game(){
+ const i=+$('pair').value,path=data[$('type').value][i],row=data.cases[i];
+ const remaining=data.cases.filter(a=>path.slice(0,k).every(m=>score(a,m)===score(row,m)));
+ const solved=remaining.length===1;
+ $('number').textContent=(i+1)+' / 480';$('count').textContent=k;$('left').textContent=remaining.length;
+ $('next').disabled=solved;$('maskTitle').textContent=solved?'Funna deformationer':'Nästa puls · riktning per plats';
+ $('mask').innerHTML=row.map((v,j)=>{
+   const a=solved?v:sign(path[k],j);
+   return '<div><small>'+(j+1)+'</small><span style="color:'+(a>0?'#83f0d7':a<0?'#ffcb78':'#678596')+'">'+(a>0?'+':a<0?'−':'·')+'</span></div>';
+ }).join('');
+ const log=path.slice(0,k).map(m=>['−','0','+'][1+score(row,m)]).join('  ·  ');
+ $('result').textContent=solved?row.map((v,j)=>v?'Plats '+(j+1)+' får '+(v>0?'+':'−')+'0,3':'').filter(Boolean).join('. ')+'.':k?'Svar hittills  '+log:'Starta för att följa hur svaren utesluter kartor.';
+}
+$('map').oninput=window.onresize=chart;$('worst').onclick=()=>{$('map').value=rms.indexOf(Math.max(...rms));chart()};
+$('restart').onclick=$('type').onchange=$('pair').oninput=()=>{k=0;game()};
+$('next').onclick=()=>{if(!$('next').disabled){k++;game()}};
+chart();game();
+</script></body></html>
