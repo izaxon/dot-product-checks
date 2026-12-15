@@ -280,6 +280,17 @@ Conditions and caveats:
   See the [representation study](docs/representation-study.md) for the exact symmetry conditions,
   earlier work and the difference between changing coordinates and discarding information.
 
+## Research programme and review
+
+Start with the Swedish research notes. They separate model assumptions, numerical evidence and mathematical claims.
+
+- [Grundhypotesen och vad som skulle tala emot den](docs/foundation.md)
+- [Granskning av förstudierna och försök 04–23](docs/evidence-audit.md)
+- [Litteraturgenomgång med 48 arbeten](docs/related-work.md)
+- [Försök 24A – härledning och protokoll före körning](docs/reduction-protocol.md)
+
+Run `node experiments/audit/check.cjs` to cross-check the cubic-moment witness, the hub counterexample, the seven-query decision bound and the linear prediction for 24A without the simulation data.
+
 ## Wave and flow experiments
 
 Each study includes its commands and measurements. Open the interactive HTML files locally.
