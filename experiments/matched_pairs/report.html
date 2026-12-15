@@ -1,0 +1,63 @@
+<!doctype html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Räcker två tal för att förutsäga rörelsen?</title>
+<style>CSS_HERE
+section{color:white;background:#0b2335;border:0}section small{color:#c6d9e3}section .tag,output{color:#83f0d7}
+section button,section select{background:#193b50;border-color:#587586;color:white}section button:hover{background:#23536a}
+section input{accent-color:#83f0d7}section select{flex-grow:1}.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font-size:14px}.nums div{padding:10px;background:#16364c;border-radius:10px}
+.nums b{display:block;color:#83f0d7;font-size:22px;font-variant-numeric:tabular-nums}.nums div:nth-child(2) b{color:#ffcb78}.nums div:last-child b{color:white}
+section h2{margin-bottom:20px}#play{min-width:85px}section [hidden]{display:none}
+@media(max-width:620px){.nums b{font-size:15px}.nums{font-size:12px;gap:4px}.nums div{padding:6px}#time{flex-basis:100%;order:4}}
+</style></head>
+<body><main><header>DOT PRODUCT CHECKS　/　FÖRSÖK 20</header>INTRO_HERE
+<section><div class="tag">LABB　/　SAMMA D OCH J</div><h2>Följ två paket från samma startplats</h2>
+<div class="line"><select id="mode" aria-label="Test">
+<option value="flat">Rörligt nät från vila</option><option value="fixed">Låst och jämnt nät</option>
+<option value="bent">Redan deformerat nät</option><option value="qOnly">Bara tvärlänkar rör sig</option><option value="uOnly">Bara längsgående länkar rör sig</option>
+<option value="v">Självbildat · vänd v</option><option value="p">Självbildat · vänd p</option></select>
+<select id="seed" aria-label="Ursprunglig start" hidden>OPTIONS_HERE</select></div>
+<small id="start"></small>
+<svg id="chart" role="img" aria-label="Förflyttning i fältets riktning för de två paketen över tid"></svg>
+<div class="line"><button id="play">Spela</button><button id="reset">Till start</button>
+<input id="time" type="range" min="0" max="33" value="13" step="1" aria-label="Mättid"><output id="t"></output></div>
+<div class="nums"><div><span id="one"></span><b id="a"></b></div><div><span id="two"></span><b id="b"></b></div><div>Skillnad<b id="gap"></b></div></div>
+<small id="tip"></small><small>Varje linje visar halva skillnaden mellan förflyttningarna i två motsatta fält, i nätsteg. Vit markör visar vald tid. Procenttalet gäller avståndet mellan linjerna relativt deras medelvärde.</small></section>
+<article>BODY_HERE</article></main>
+<script>
+const data=DATA_HERE;
+const $=id=>document.getElementById(id),seed=$('seed'),mode=$('mode'),time=$('time'),chart=$('chart');
+const green='#83f0d7',gold='#ffcb78',grey='#bbcfde',line='#3e5a70';
+function fmt(x,n=4){return (Math.abs(x)<.5*10**(-n)?0:x).toFixed(n).replace('.',',').replace('-','−')}
+const dot=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>';
+const seg=(x,y,a,b,c=line,w=1)=>'<path d="M'+x+' '+y+' L'+a+' '+b+'" stroke="'+c+'" stroke-width="'+w+'"/>';
+const txt=(x,y,v,c=grey)=>'<text x="'+x+'" y="'+y+'" fill="'+c+'" font-size="13" text-anchor="middle">'+v+'</text>';
+function draw(){
+ const key=mode.value,r=data[key],rev=key==='v'||key==='p',i=rev?+seed.value:0,k=+time.value;
+ const W=chart.clientWidth<520?350:780,L=48,R=W-15,X=t=>L+(R-L)*t/3,Y=x=>212-x*(rev?1280:2160);
+ seed.hidden=!rev;
+ $('start').textContent='Gemensam start  ·  D = '+fmt(r.D[0][i],5)+'  ·  J = '+fmt(r.J[0][i],5)+'  ·  Energi = '+fmt(r.H[0][i],5);
+ let s='';
+ for(let j=0;j<=4;j++){let v=j*(rev ? .035 : .02);s+=seg(L,Y(v),R,Y(v))+txt(21,Y(v)+4,fmt(v,3))}
+ for(let j=0;j<=3;j++)s+=txt(X(j),233,j);
+ s+=seg(X(r.times[k]),12,X(r.times[k]),215,'#ffffff');
+ for(let n=0;n<2;n++){
+  let c=n?gold:green;
+  const pts=r.times.map((t,j)=>X(t)+','+Y(r.response[j][n][i])).join(' ');
+  s+='<polyline points="'+pts+'" fill="none" stroke="'+c+'" stroke-width="'+(n?2.5:4.5)+'" '+(n?'stroke-dasharray="6 4"':'')+'/>';
+  s+=dot(X(r.times[k]),Y(r.response[k][n][i]),n?4:6,c);
+ }
+ chart.setAttribute('viewBox','0 0 '+W+' 247');chart.innerHTML=s;
+ const [a,b]=r.response[k].map(a=>a[i]);
+ $('t').textContent='t = '+fmt(r.times[k],2);$('one').textContent=rev?'Original':'Utåt';$('two').textContent=rev?'Omvänt':'Inåt';
+ $('a').textContent=fmt(a,k<=4?8:6);$('b').textContent=fmt(b,k<=4?8:6);
+ $('gap').textContent=k?fmt(200*Math.abs(a-b)/(Math.abs(a)+Math.abs(b)),3)+' %':'–';
+ $('tip').textContent=rev?'Endast nätets rörelse i en typ av länkar har vänts. Välj ett av de 30 paketen.':
+ key==='fixed'?'Kurvorna sammanfaller i hela försöket.':'Första gången skillnaden når 1 % är vid t ≈ '+fmt(r.crossing,4)+'.';
+}
+let clock=null;
+function stop(){if(clock!==null)clearInterval(clock);clock=null;$('play').textContent='Spela'}
+seed.onchange=mode.onchange=time.oninput=()=>{stop();draw()};
+$('reset').onclick=()=>{stop();time.value=0;draw()};
+$('play').onclick=()=>{if(clock!==null){stop();return}
+ if(+time.value>=+time.max)time.value=0;
+ draw();$('play').textContent='Pausa';clock=setInterval(()=>{time.value=+time.value+1;draw();if(+time.value===+time.max)stop()},165)};
+window.onresize=draw;draw();
+</script></body></html>

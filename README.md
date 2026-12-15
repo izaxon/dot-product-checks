@@ -320,3 +320,6 @@ Each study includes its commands and measurements. Open the interactive HTML fil
 - **19** [Uniform driving on a ring](docs/uniform-field.md) · [Interactive report](docs/likformigt-falt.html) · [Response comparison](docs/likformigt-falt.png).
   A weighted neighbor overlap gives both the current and its initial response. Tests on seven earlier and 23 new packets include a zero-current control.
   Run `python experiments/uniform_field/check.py` and `node experiments/uniform_field/check-report.cjs` to verify the results.
+- **20** [Do two numbers predict transport?](docs/matched-pairs.md) · [Interactive report](docs/tva-tal.html) · [Transport comparison](docs/tva-tal.png).
+  Matched packets separate at fifth order on an initially flat, responsive ring. Includes an exact series, a frozen control and two velocity reversals per self-formed packet.
+  Run `python experiments/matched_pairs/check.py` and `node experiments/matched_pairs/check-report.cjs` to verify the results.
