@@ -1,0 +1,187 @@
+<!doctype html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Två tal med minne</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#153245;background:#f6f7f4;font:17px/1.6 system-ui,sans-serif}
+main{width:min(100%,974px);margin:auto;padding:36px clamp(14px,4vw,48px) 72px}header,.tag{font-weight:730;color:#006b64;letter-spacing:.13em;font-size:12px}
+h1,h2,h3{line-height:1.13;letter-spacing:-.03em}h1{font-size:clamp(35px,5vw,56px);margin:18px 0}
+h2{font-size:29px;margin-top:48px}h3{font-size:22px;margin-top:36px}a{color:#006b64}li{margin:14px 0}
+h1+p{font-size:20px}strong{color:#005d5a}section{border-radius:20px;padding:clamp(14px,3vw,26px);background:white;box-shadow:0 6px 26px #17394210;border:1px solid #d5e0dc;margin:28px 0}
+button,select{font:inherit;font-size:15px;padding:7px 10px;border:1px solid #b1c8c2;background:#f8faf8;color:#183746;border-radius:8px;cursor:pointer;max-width:100%}
+button:hover,button[aria-pressed=true]{color:white;background:#075e5a}label{font-weight:600;font-size:15px}.line{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+svg{display:block;width:100%;height:auto}section h2{margin:6px 0 16px}
+input{accent-color:#007870;flex:1;min-width:100px}output{font-variant-numeric:tabular-nums;font-weight:650;min-width:66px}small{display:block;color:#466271;font-size:14px;margin:10px 0 0}
+.scroll{overflow:auto}table{width:100%;font-size:15px;border-collapse:collapse;font-variant-numeric:tabular-nums;background:#fff}td,th{padding:9px 10px;border-bottom:1px solid #d4dfdc;min-width:56px}th{background:#e2eeeb;color:#174943;text-align:left}pre{padding:16px;background:#133244;color:white;border-radius:9px;font-size:15px;overflow:auto}code{white-space:pre-wrap;overflow-wrap:anywhere}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font-size:15px}.cards b{display:block;font-size:clamp(23px,4vw,32px);font-variant-numeric:tabular-nums;color:#075e5a}.cards>div{background:#eff6f5;padding:12px;border-radius:10px}.cards>div+div{background:#fff3e8}.cards>div+div b{color:#a34206}
+#explain{min-height:3em}#roots{margin-top:0}.tag{letter-spacing:.1em}summary{cursor:pointer;color:#026c64}
+@media(max-width:540px){body{font-size:16px}button{font-size:14px}td,th{padding:7px}h1+p{font-size:18px}h2{font-size:24px}.cards{font-size:12px;gap:4px}.cards>div{padding:8px}pre{font-size:13px}}
+
+section{color:white;background:#0b2335;border:0}section small{color:#c6d9e3}section .tag,output{color:#83f0d7}
+section button,section select{background:#193b50;border-color:#587586;color:white}section button:hover{background:#23536a}
+section input{accent-color:#83f0d7}section select{flex-grow:1}.nums{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;font-size:14px}.nums div{padding:10px;background:#16364c;border-radius:10px}
+.nums b{display:block;color:#83f0d7;font-size:23px;font-variant-numeric:tabular-nums}.nums div:nth-child(2) b{color:#ffcb78}
+section h2{margin-bottom:20px}.bar{height:9px;border-radius:6px;margin:6px 0 12px;background:#22435a;overflow:hidden}.bar div{height:100%;border-radius:6px}.label{display:flex;justify-content:space-between;font-size:14px;gap:8px;font-variant-numeric:tabular-nums}
+@media(max-width:620px){.nums b{font-size:17px}.nums{font-size:13px;gap:5px}.nums div{padding:7px}.line input{flex-basis:100%;order:4}.label{font-size:13px}}
+</style></head>
+<body><main><header>DOT PRODUCT CHECKS　/　FÖRSÖK 21</header><h1>Räcker två tal med minne?</h1>
+<p>En kort historik av D och J gav betydligt bättre prognoser för självbildade vågpaket. På <strong>31 nya paket</strong> minskade felet en tidsenhet framåt med <strong>91,5 % för fri rörelse</strong> och <strong>87,4 % för fältets bidrag</strong>. Men inte ens en oändligt lång historik utan yttre påverkan kan alltid avslöja hur nätet reagerar på ett nytt fält.</p>
+
+<section><div class="tag">PROGNOS　/　SJÄLVBILDADE PAKET</div><h2>Hur mycket hjälper minnet?</h2>
+<div class="line"><select id="group" aria-label="Testgrupp"><option value="replica">31 nya paket</option><option value="forecast">10 första testpaket</option></select>
+<select id="target" aria-label="Förflyttning"><option value="0">Fri rörelse</option><option value="1">Fältets bidrag</option></select>
+<select id="noise" aria-label="Mätbrus"><option value="0">Utan brus</option><option value="1">Brus 0,0001</option><option value="2">Brus 0,001</option></select></div>
+<div class="line"><label for="h">Tid framåt</label><input id="h" type="range" min="0" max="4" value="2" step="1"><output id="time"></output></div>
+<div class="nums"><div>Minskat fel med minne<b id="gain"></b></div><div>Vald historik för D och J<b id="length"></b></div></div>
+<p style="font-size:15px">Prognosfel i nätsteg · kortare stapel är bättre</p><div id="bars"></div>
+<small>Förbättringen jämför D och J med historik mot samma två värden vid ett enda tillfälle. Staplarna visar RMSE. Varje modell med minne har fått välja sin egen längd på historiken.</small></section>
+<section><div class="tag">MOTEXEMPEL　/　STÅENDE VÅGOR</div><h2>När hela historiken är identisk</h2>
+<div class="line"><select id="mode" aria-label="Ring"><option value="zero">32 platser · D = 0, J = 0</option><option value="main">30 platser · D = 1, J = 0</option></select></div>
+<svg id="plot" role="img" aria-label="Två förflyttningar efter påslaget med identisk historik"></svg>
+<div class="line"><label for="t">Tid efter påslag</label><input id="t" type="range" min="0" max="20" value="20" step="1"><output id="probeTime"></output></div>
+<div class="nums"><div>q vid start +0,3<b id="a"></b></div><div>q vid start −0,3<b id="b"></b></div></div>
+<small>Förflyttning i nätsteg. Före påslaget är alla observationer av D och J lika i de två körningarna. Vid påslaget skiljer sig deformationen q på de platser där vågen är noll. Skalan ändras mellan ringarna.</small></section>
+<article><h2>Vad kan vi förutsäga?</h2>
+<p>I <a href="matched-pairs.md">försök 20</a> såg vi att två paket med samma nettoflöde J och samma omedelbara fältrespons D kan utvecklas olika. Nu får prognosen även se hur de två talen har ändrats under de senaste sex tidsenheterna. Den får ingen direkt information om vågens form, nätets deformation eller rörelse.</p>
+<p>Vi mäter två storheter separat. Fri rörelse är vågens nettotransport utan ett pålagt fält. Fältets bidrag är halva skillnaden mellan förflyttningarna i två körningar med motsatta fält. På så sätt kan vi skilja den rörelse som skulle ha inträffat ändå från den del som byter tecken när fältet vänds.</p>
+<p>Först delade vi de 30 självbildade paketen från <a href="uniform-field.md">försök 19</a> i tre grupper. Vi tränade på 15, valde modellinställningar på 5 och testade på de sista 10. En tidsenhet framåt gav historik 82,3 % lägre fel för fri rörelse och 85,9 % lägre fel för fältets bidrag. Därefter behöll vi modellvalen och startade 256 nya simuleringar. Av dem uppfyllde 31 det tidigare bestämda kravet på ett samlat paket. De står för resultaten nedan.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th style="text-align:right">Tid framåt</th>
+  <th style="text-align:right">Lägre fel för fri rörelse</th>
+  <th style="text-align:right">Lägre fel för fältets bidrag</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:right">0,25</td>
+  <td style="text-align:right">99,8 %</td>
+  <td style="text-align:right">95,9 %</td>
+</tr>
+<tr>
+  <td style="text-align:right">0,5</td>
+  <td style="text-align:right">98,8 %</td>
+  <td style="text-align:right">91,9 %</td>
+</tr>
+<tr>
+  <td style="text-align:right">1</td>
+  <td style="text-align:right">91,5 %</td>
+  <td style="text-align:right">87,4 %</td>
+</tr>
+<tr>
+  <td style="text-align:right">2</td>
+  <td style="text-align:right">56,0 %</td>
+  <td style="text-align:right">73,7 %</td>
+</tr>
+<tr>
+  <td style="text-align:right">3</td>
+  <td style="text-align:right">66,1 %</td>
+  <td style="text-align:right">46,8 %</td>
+</tr>
+</tbody>
+</table></div>
+<p>Vi jämför två linjära prognoser av samma typ, en som ser D och J nu och en som även ser deras historik. Felet är roten ur medelvärdet av de kvadrerade avvikelserna, RMSE. Procenttalen anger hur mycket det felet sjunker. Exempelvis innebär 91,5 % att cirka 8,5 % av det gamla prognosfelet återstår. Vid tiden 1 gjorde historiken prognosen bättre för 30 av 31 paket i fri rörelse och för 28 av 31 när vi mätte fältets bidrag.</p>
+<h3>Behövs båda talen?</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th>Information vid prognosen</th>
+  <th style="text-align:right">Fel för fri rörelse</th>
+  <th style="text-align:right">Fel för fältets bidrag</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>D och J nu</td>
+  <td style="text-align:right">0,010971</td>
+  <td style="text-align:right">0,00013051</td>
+</tr>
+<tr>
+  <td>Enbart J med historik</td>
+  <td style="text-align:right">0,000766</td>
+  <td style="text-align:right">0,00026310</td>
+</tr>
+<tr>
+  <td>Enbart D med historik</td>
+  <td style="text-align:right">0,016423</td>
+  <td style="text-align:right">0,00001814</td>
+</tr>
+<tr>
+  <td>D och J med historik</td>
+  <td style="text-align:right">0,000930</td>
+  <td style="text-align:right">0,00001643</td>
+</tr>
+</tbody>
+</table></div>
+<p>Alla fel är i nätsteg en tidsenhet framåt. <strong>J:s historik var bäst för fri rörelse. D:s historik gav nästan hela förbättringen för fältets bidrag.</strong> Det passar med att J beskriver flödet och D dess omedelbara känslighet för fältet.</p>
+<p>Varje modell fick välja historiklängd på valideringsgruppen. Modellen med båda talen använde 17 mätningar över 2 tidsenheter för fri rörelse och 9 mätningar över 1 tidsenhet för fältets bidrag. Modellen med enbart J använde 49 mätningar över 6 tidsenheter för fri rörelse. Resultatet visar därmed ingen allmän fördel med att kasta bort D.</p>
+<h3>Brus ger en praktisk gräns</h3>
+<p>Vi antog oberoende mätfel med medelvärde noll och samma absoluta standardavvikelse i D och J. Vid 0,0001 blev förbättringen med minne 75,0 % respektive 73,2 % en tidsenhet framåt. Vid 0,001 blev den 66,4 % respektive 55,8 %. Modellen får känna till brusnivån. Vi räknar ut den förväntade kvadratiska förlusten direkt genom att lägga till brusvariansen gånger summan av de kvadrerade vikterna i ursprungliga enheter. Det undviker variation från slumpmässiga brusdragningar.</p>
+<h2>Ett exakt motexempel med samma historik</h2>
+<p>Anta att vi kan mäta D och J utan mätfel hela vägen tillbaka i tiden. Räcker det för att veta vad ett nytt fält gör? Vi testar den frågan på en annan familj av vågor än de självbildade paketen.</p>
+<p>På en ring med 32 platser upprepar vi mönstret (1, 0, −1, 0) åtta gånger och normaliserar vågen. Vid påslaget är alla länkhastigheter noll. På de platser där vågen är noll sätter vi tvärlänkarnas deformation q till +0,3 i den ena körningen och −0,3 i den andra. Övriga deformationer är noll. Båda tillstånden har samma energi. Vi kan följa vart och ett bakåt med de vanliga ekvationerna utan fält.</p>
+<p><strong>Varför är hela den passiva historiken identisk?</strong> På varje plats där vågen är noll kommer två lika stora bidrag med motsatt tecken. De tar ut varandra. Alla längsgående länkar ser samma kvadrerade vågskillnad, så deras vikter förblir lika. Alla platser med våg har samma lokala potential och får samma fasvridning. Mönstret bevaras i båda tidsriktningarna. Varje grannprodukt innehåller därför en nolla. Följaktligen är D = J = 0 vid alla tider före påslaget, hur olika de dolda deformationerna än utvecklas inom denna symmetri.</p>
+<p>När fältet vrider länkarna får de två bidragen olika fas. Platser som tidigare var tomma får nu våg, och först då spelar deras lokala deformation roll för nettotransporten. Vid t = 1 mäter vi <strong>+0,00016002 och −0,00004861 nätsteg</strong>. Tecknen är motsatta. Effekten är liten i absoluta tal.</p>
+<p>Vi kontrollerade även ett fall där D är skilt från noll. På en ring med 30 platser upprepar vi (1, 1, 0, −1, −1, 0). Länkarna inom varje lika par ser ingen vågskillnad och behåller sin enhetsvikt. Bidragen till varje tom plats tar åter ut varandra. Då är D = 1 och J = 0 under hela den passiva historiken. Efter tre tidsenheter i fältet skiljer sig förflyttningarna med 3,71 % av deras medelvärde.</p>
+<h3>Hur kan skillnaden kontrolleras matematiskt?</h3>
+<p>Låt a = 0,3 och låt A vara amplituden på en granne till en tom plats, med motsatt tecken på den andra grannen. Länkfasen Ft ger där en pådrivning 2A sin(Ft) vid ledande ordning. Amplituden på den tomma platsen börjar därför som AFt². Den lokala potentialskillnaden 2 tanh(a) ger en skillnad i den imaginära amplituden på 2A tanh(a) Ft³/3. När vi summerar bidragen från de två kanterna till varje tom plats och integrerar flödet får vi</p>
+<p><strong>X₊ − X₋ = (2/3) (antal tomma platser / antal upptagna platser) tanh(a) F t⁴ + högre ordningar.</strong></p>
+<p>Här avser plus och minus tecknet på den dolda deformationen. Formeln gäller de två angivna startmönstren. Vi kontrollerar koefficienten mot korta tidssteg i båda ringarna. Den är skild från noll. Varje metod som bara får de två passiva mätserierna och det kommande fältet som indata måste ge samma prognos för båda medlemmarna i ett par. Då kan den inte ha exakt rätt för båda.</p>
+<p><strong>Gränsen gäller passiv observation följd av en ändrad drivning.</strong> Motexemplet gäller stående vågor. Det avgör inte om en ändlig historik räcker för någon särskild familj av självbildade paket. Det säger inte heller att fri rörelse alltid är omöjlig att förutsäga.</p>
+<h2>Metod och kontroller</h2>
+<ul>
+<li>Vi läser D + iJ = (2/M) Σ wⱼ conj(zⱼ) zⱼ₊₁ med wⱼ = 1 − tanh(uⱼ)/2 och total intensitet M. Inga yttre fält används under observationsperioden. Därefter gör vi tre separata framåtkörningar med F = 0 och ±0,015.</li>
+<li>Grupperna bestäms av stigande startnummer. Tränings- och valideringspaket ger 25 prognostillfällen var, från tiden 288 till 300 med steg 0,5. Fönster inom ett paket överlappar. Inget paket delas mellan grupper. Testpaketen ger en prognos vardera vid tiden 300.</li>
+<li>För de tidigare paketen rekonstruerar vi den ostörda historiken bakåt från tiden 300. För de 256 nya starterna, nummer 720–975, registreras den direkt framåt innan fältet slås på. Urvalet kräver minst halva intensiteten inom sju platser vid varje halvt tidssteg från 280 till 300 och ett cirkulärt första moment med belopp minst 0,35 vid 300. Det begränsar vilka vågor resultaten gäller.</li>
+<li>Vi använder linjär regression med kvadratisk regularisering och separata prognoser för varje tid och mål. Medelvärden och skalor kommer från träningen. Vi väljer mellan 2, 5, 9, 17, 33 och 49 mätningar med intervall 0,125, inklusive nuläget. Jämförelsemodellen har en enda mätning. Regulariseringen väljs bland tiopotenser från 10⁻¹² till 10. Bara de fem valideringspaketen styr valet. Vi tränar ingen modell på motexemplen.</li>
+<li>Vi halverar tidssteget från 1/96 till 1/192. Samma 31 nya paket väljs. I den nya gruppen ändras RMSE för D och J med minne med mindre än 0,005 % relativt mellan upplösningarna. Vi kontrollerar även energibalans inklusive fältarbete, intensitet, historik och prognosernas överensstämmelse med försök 19.</li>
+</ul>
+<h2>Reproduktion</h2>
+<p>Kör från projektets rot med Python 3.11, NumPy, matplotlib, mistune 3 och Node. De fyra sista kommandona räcker med lagrade mätningar. Första delen återskapar starttillstånden från försök 19.</p>
+<pre><code>$d = 'experiments/memory'
+$env:OPENBLAS_NUM_THREADS = '1'
+$tmp = New-Item -ItemType Directory -Path (Join-Path $env:TEMP (New-Guid).ToString())
+foreach ($s in 48,96) {
+    foreach ($n in 400,464,528,592,656) { python experiments/uniform_field/form.py $s $n $tmp.FullName }
+    python &quot;$d/observe.py&quot; $tmp.FullName $s &quot;$($tmp.FullName)/seen$s.npz&quot;
+    python &quot;$d/forecast.py&quot; $tmp.FullName $s
+    foreach ($n in 720,784,848,912) { python &quot;$d/replicate.py&quot; $n $s $tmp.FullName }
+    python &quot;$d/forecast.py&quot; $tmp.FullName $s --replica
+}
+python &quot;$d/blind.py&quot;
+python &quot;$d/check.py&quot;
+python &quot;$d/figure.py&quot;
+python &quot;$d/build.py&quot;
+node &quot;$d/check-report.cjs&quot;
+</code></pre>
+</article></main>
+<script>
+const data={"probe":{"main":{"N":30,"amplitude":0.3,"field":0.015,"energy":[3.3375000000000004,3.3375000000000004],"trace":[[0.0,0.0],[1.8754417835459273e-05,1.8745545667017638e-05],[7.506442543481795e-05,7.493336140395624e-05],[0.00016902549668669378,0.0001684502052476411],[0.0003006610810571748,0.00029920852484883114],[0.0004697664006942619,0.00046726466538574683],[0.0006757780237225503,0.0006729201587069272],[0.000917732543224006,0.0009167567084218161],[0.0011943549394276528,0.0011995701929017446],[0.0015042803090935621,0.001522198488274194],[0.0018463780879992716,0.001885268655917984],[0.002220119289572946,0.0022889115236489075],[0.002625898470724306,0.0027325058325816933],[0.0030652004291025024,0.00321452100043331],[0.0035405175491280473,0.0037325215770808674],[0.004054997316133388,0.004283369655234837],[0.004611894333425176,0.004863615110791513],[0.005213948567014818,0.005470012181936881],[0.005862792055305031,0.006100062070155219],[0.006558444739817012,0.00675246358482575],[0.007298941483731655,0.007427360348069945],[0.008080142780773437,0.008126311154240888],[0.008895801343720842,0.008851983164034825],[0.009737959735815288,0.009607650723664585],[0.010597716609027256,0.01039662625168018],[0.011466314098316272,0.011221728139489906],[0.012336396162283401,0.012084832309808544],[0.01320321848784595,0.012986507609333783],[0.014065580098685394,0.013925722772972302],[0.014926284018778019,0.01489962709802221],[0.015792012773154077,0.01590343574158705],[0.016672627316819226,0.016930486933724134],[0.01758002697250189,0.017972570361447796],[0.018526764045782754,0.019020624404247004],[0.019524560939099562,0.020065833544628497],[0.020582794191084934,0.021101032418329058],[0.02170697044922254,0.02212219752031882],[0.022897254754816007,0.023129745409955924],[0.024147221488067045,0.024129373198718995],[0.02544317152143732,0.025132244540711175],[0.02676451925051102,0.026154409517670972],[0.02808571178586257,0.02721543405790882],[0.02937973988428813,0.028336301549082045],[0.030622690804055164,0.029536738483070243],[0.031798410475796964,0.030832209521402594],[0.032902399620221956,0.032230933070281784],[0.033944324878223193,0.03373140363755152],[0.03494868818846179,0.035321057507412545],[0.035953301423643384,0.03697675959817789],[0.03700549393166595,0.03866751210368965],[0.038156489110113885,0.040359137303508236],[0.039454843665416926,0.04201999713513667],[0.040939937447167916,0.043626553883854],[0.042636263611262326,0.045167842398589286],[0.044549034296365454,0.046648359140884096],[0.04666165519069132,0.04808912667012956],[0.04893585669523584,0.049526733753809844],[0.05131528521307403,0.051010187343738564],[0.053732732661702164,0.05259564976716243],[0.05612002455944315,0.05433958943265932],[0.05841866439153778,0.056291324712114246]],"passive":4.452215269991096e-16,"work":2.6123814222955843e-10,"drift":2.3282487049414158e-12},"zero":{"N":32,"amplitude":0.3,"field":0.015,"energy":[4.54,4.54],"trace":[[0.0,0.0],[8.754862597808668e-09,-8.84007687824038e-09],[1.2382597267943077e-07,-1.2913733320630971e-07],[4.979080753424102e-07,-5.556626051976505e-07],[1.0564053696177878e-06,-1.3592833110008502e-06],[1.168892459026227e-06,-2.2214466821454755e-06],[-5.314081065304566e-07,-2.262175026772905e-06],[-6.032189864544609e-06,-8.208417707364769e-08],[-1.7488728988148898e-05,5.927441030743883e-06],[-3.6504243728362974e-05,1.704446723196857e-05],[-6.33026654445134e-05,3.357564654982135e-05],[-9.602455068217857e-05,5.431621695398125e-05],[-0.00013042175638875906,7.63466913826261e-05],[-0.00016017614650992956,9.534800604361088e-05],[-0.0001778844457587429,0.00010645559941584179],[-0.00017652255016320812,0.00010547690022404184],[-0.0001510636207021538,9.017488776915381e-05],[-9.989969326831122e-05,6.130188524886467e-05],[-2.573018202112455e-05,2.3110320037534818e-05],[6.438918563398953e-05,-1.684131676608363e-05],[0.00016001670585587258,-4.8605256688866505e-05],[0.0002492319770951306,-6.130098940194877e-05],[0.0003211209810779236,-4.479346305615842e-05],[0.0003683502511200444,8.741394824096246e-06],[0.0003893732763011725,0.00010364190777258148],[0.00038989079846386626,0.0002401797951670609],[0.0003832391121954429,0.00041468114322778735],[0.0003894624106937771,0.0006203338255718828],[0.00043302666907780736,0.000848556133343982],[0.0005394355865115007,0.0010907542376541054],[0.0007312874668598309,0.0013402910434975911],[0.0010244493112167741,0.001594462001974186],[0.0014250066763500365,0.001856216760405113],[0.00192756174452149,0.002135333781780979],[0.002515361758774862,0.002448777473184704],[0.0031625767128725464,0.002820013761649517],[0.0038387005835515253,0.003277111854996198],[0.004514560780368203,0.003849583030416646],[0.0051689984593233426,0.004564184216065144],[0.00579513123103964,0.005440283709185659],[0.006405174752730681,0.006485667185528165],[0.007032825305146311,0.007693773221213715],[0.007732161024580315,0.009043339060363143],[0.008572301400212895,0.010501252240602884],[0.009628044349486118,0.012028821884067158],[0.010968050618604088,0.013590695413942764],[0.01264295051292474,0.015164728190336013],[0.01467559024933463,0.016750762651482017],[0.017055134181777665,0.018376393813028233],[0.019736550960415884,0.020098028380229217],[0.02264676652987537,0.02199603819059401],[0.02569756002265522,0.024164070412811656],[0.028803175778249653,0.026694424663647333],[0.03189906654481877,0.029662710577818448],[0.03495825453498544,0.03311494272188829],[0.03800272943554525,0.03705929224819068],[0.04110767190484607,0.04146385715729694],[0.04439617216441742,0.04626123253292439],[0.04802316033776318,0.05135982528928708],[0.052150446773299476,0.05666048534359573],[0.05691835306492461,0.06207565872830777]],"passive":0.0,"work":8.97140595861913e-10,"drift":4.545253062815391e-12}},"replica":[{"mean":[0.004539195883621703,1.4768673319275586e-05,0.009051818623918278,5.8692711059556436e-05,0.016858664771261946,0.00024307604514938022,0.02453225641050929,0.0011402959806482136,0.0368322826524387,0.0025451697176683665],"locked":[0.0009366506663836818,2.200423149342355e-06,0.003610039073703937,1.8513426350600878e-05,0.011815103764425303,0.00015116723301684807,0.025083347700545114,0.0009896354772754863,0.03152271856416947,0.0021515119901303276],"J0":[0.0009434940162061354,1.4742095372187946e-05,0.003591704117906161,5.859641490865923e-05,0.0109713279363901,0.00024295913194419516,0.017437053809131957,0.0011400964220403132,0.021270643229322088,0.0025448886998976025],"DJ0":[0.0009433631507346265,2.1548413375582883e-06,0.003591163727244445,1.7345735648808408e-05,0.010970553128615848,0.00013050968325767177,0.01757757714726603,0.0008232956669316312,0.02151658262885379,0.0018500983921721534],"J":[2.0101941685626847e-06,1.6016215507292927e-05,4.200542339266597e-05,6.361257097636653e-05,0.0007664128068727613,0.00026310375693605723,0.006748468590982509,0.0011812649376599271,0.007521374303964391,0.002700291096314148],"D":[0.00455379465600912,8.088302026062086e-08,0.009013719250138615,1.4110651360369223e-06,0.0164232110068188,1.813703642180099e-05,0.024800043717958926,0.00019713226903295985,0.03766166544700649,0.0007176243297270366],"DJ":[2.148601550562534e-06,8.772817112177635e-08,4.275615784895306e-05,1.4067054100221626e-06,0.0009295368744992429,1.6428059092907253e-05,0.007741453653570411,0.00021687625315265258,0.007301041227386019,0.0009839708814776192],"memory":[17,9,17,9,17,9,49,9,33,49]},{"mean":[0.004539195883621703,1.4768673319275586e-05,0.009051818623918278,5.8692711059556436e-05,0.016858664771261946,0.00024307604514938022,0.02453225641050929,0.0011402959806482136,0.0368322826524387,0.0025451697176683665],"locked":[0.0009369842425766802,2.2009223740597696e-06,0.0036103853137399587,1.851437579718891e-05,0.011815526943989293,0.00015116909345787798,0.02508414502960868,0.0009896400237118397,0.03152414607369777,0.002151522575015088],"J0":[0.0009438234218056183,1.4742096291116796e-05,0.0035920105564194076,5.8596418277036955e-05,0.010971572953829166,0.00024295913606758808,0.017437333636095773,0.0011400964228781417,0.021271327883463146,0.0025448887013692105],"DJ0":[0.0009436924332495537,2.155311441303949e-06,0.0035914699480458436,1.7346581750629673e-05,0.010970797780966936,0.0001305111686778831,0.01757785394768135,0.0008232996263521729,0.021517256065389092,0.0018501071472935007],"J":[8.896301851269226e-05,1.4820459763399083e-05,0.0004903107171140632,5.87303776314467e-05,0.00288640712923871,0.0002454211514519186,0.008214227200486545,0.001182874656277992,0.010720292672784652,0.0027002873994662942],"D":[0.004553798527466833,2.0240861555981758e-07,0.009013734929978567,2.3514150602449006e-06,0.016500231609912205,3.206997239951567e-05,0.02443757669008388,0.0003218641270534483,0.03697291297131069,0.0008376684185501777],"DJ":[8.787237829070599e-05,2.0991175140477966e-07,0.00047001076180965863,2.498217606845761e-06,0.0027384565381579685,3.495436330663759e-05,0.008287385469571775,0.0003573841385301069,0.010666178663300606,0.0010108450815221825],"memory":[49,33,49,33,49,33,49,49,49,49]},{"mean":[0.004539195883621703,1.4768673319275586e-05,0.009051818623918278,5.8692711059556436e-05,0.016858664771261946,0.00024307604514938022,0.02453225641050929,0.0011402959806482136,0.0368322826524387,0.0025451697176683665],"locked":[0.0009694402874014445,2.2497973428018225e-06,0.0036445002556824138,1.8608131214076217e-05,0.011857346961447022,0.00015135316392011976,0.025162955547122078,0.0009900900175698125,0.0316651509656252,0.002152570220962306],"J0":[0.0009753070910438375,1.4742186952675924e-05,0.003622126066128074,5.859675058648238e-05,0.010995724522852605,0.00024295954285076258,0.017464925169084662,0.0011400965057898216,0.021338786893338978,0.002544888846991989],"DJ0":[0.0009756445802226341,2.2013147242601548e-06,0.0036215638769377164,1.7430071538708003e-05,0.010994913213859642,0.00013065801860959436,0.017605146574785523,0.0008236910739845253,0.021583611103568767,0.0018509727510104808],"J":[0.00036166876771730406,1.4731000179195781e-05,0.0011114834167512452,5.851335952071064e-05,0.003772990261241119,0.0002455689828187488,0.008990231763934903,0.0011859732576247138,0.012182941748035029,0.002699924739774734],"D":[0.0045541371258138895,8.792278213041533e-07,0.009015185645509832,6.235668993694477e-06,0.01650524709578935,5.518890124156109e-05,0.024436004239805267,0.00043687126325011536,0.03697432307314195,0.0010018213163026399],"DJ":[0.00036299515997916497,8.621873263341397e-07,0.0011177128733761287,6.622875650869354e-06,0.0036934757556073223,5.776942006330579e-05,0.0090255268623793,0.0004854245539290548,0.012342773412482326,0.0012088807063334677],"memory":[49,49,49,49,49,33,49,49,49,49]}],"forecast":[{"mean":[0.0038876018242079316,1.1051424311861625e-05,0.007780146139293019,4.311228093636928e-05,0.015989683027251258,0.00018692661702360673,0.03002115332001654,0.0010652170752434974,0.040042488771593505,0.0026296847672154133],"locked":[0.0005290163354364879,1.969770246266801e-06,0.0018837671050790676,1.588612326720763e-05,0.005819299385322862,0.00013240046703800492,0.012471328219845298,0.0009975308604577495,0.016506022159116143,0.0023353864793035947],"J0":[0.0005171714241368521,1.1258891188178127e-05,0.0019557144673180956,4.381082683302224e-05,0.007870590256713082,0.00018820481540820214,0.01880871947489665,0.0010640251249382994,0.019014929043185795,0.002626127076150849],"DJ0":[0.0005183136530686257,1.9352424200555665e-06,0.0019653094297758435,1.5046543581752726e-05,0.0079580837050986,0.00011765703337510719,0.01918272036976602,0.0009027750846643118,0.019566600677152095,0.0022905444244761147],"J":[3.476410375713423e-06,1.4173689699492076e-05,7.251694474190948e-05,5.662473836078606e-05,0.00117698263944228,0.0002297983932064584,0.005858640427953023,0.0009650711885040393,0.00647963366209486,0.0021721278289918372],"D":[0.004151144694383367,6.830440530747157e-08,0.008268985500029373,1.03405295022564e-06,0.017732859435245947,1.8209906294363217e-05,0.03370477547483254,0.0003808139423978017,0.04546701299094802,0.0012032411424701954],"DJ":[3.3964446700737895e-06,6.846137684791671e-08,7.051800689855132e-05,9.656825099366508e-07,0.00141087864061489,1.659325119216477e-05,0.006265559406904398,0.0003824306348905359,0.006437840473161645,0.0010869227534700777],"memory":[17,9,17,9,17,9,49,9,33,49]},{"mean":[0.0038876018242079316,1.1051424311861625e-05,0.007780146139293019,4.311228093636928e-05,0.015989683027251258,0.00018692661702360673,0.03002115332001654,0.0010652170752434974,0.040042488771593505,0.0026296847672154133],"locked":[0.0005296067249937927,1.970327912697056e-06,0.0018844305522300287,1.5887229726460404e-05,0.005820158531863118,0.00013240259117852803,0.012472931795175892,0.0009975353709095578,0.016508748211697736,0.0023353962308008958],"J0":[0.0005177405590995336,1.1258883703408501e-05,0.001956282955951436,4.381080158651345e-05,0.007871058480324898,0.00018820476891266238,0.018809265713277616,0.0010640251290950158,0.01901617132308123,0.002626127088521365],"DJ0":[0.000518883319938595,1.935740251282935e-06,0.001965879805944063,1.5047450573862092e-05,0.007958555119894852,0.00011765855151042829,0.01918326759580552,0.0009027779356192227,0.019567848387243243,0.002290550538436688],"J":[8.981600410782773e-05,1.095815113685102e-05,0.0004564216354178179,4.182841057872024e-05,0.0026261284619299775,0.0001735560847400497,0.007624356231241117,0.0009665323456405903,0.009697994584781041,0.0021721240676312943],"D":[0.004151131220008745,1.60874612876875e-07,0.008268987950080799,1.8627251677499732e-06,0.016819606673569715,2.5822315340860647e-05,0.03142853166056335,0.0004264252073931591,0.04307903643484872,0.0012736177521007618],"DJ":[9.047261218428715e-05,1.5116068658068956e-07,0.0004715402056827362,1.7095209309682218e-06,0.0028256448828338455,2.478205697854993e-05,0.0084660490981669,0.000407761690811863,0.010958152857374755,0.0011572975110242766],"memory":[49,33,49,33,49,33,49,49,49,49]},{"mean":[0.0038876018242079316,1.1051424311861625e-05,0.007780146139293019,4.311228093636928e-05,0.015989683027251258,0.00018692661702360673,0.03002115332001654,0.0010652170752434974,0.040042488771593505,0.0026296847672154133],"locked":[0.0005851139061402068,2.024776745864686e-06,0.001948994229385498,1.5996390358517456e-05,0.005904595272837846,0.0001326127126731914,0.012630678032754604,0.0009979818047312738,0.016776434886984576,0.002336361427564919],"J0":[0.000570983278859484,1.1258145375151376e-05,0.002011555478191826,4.380831118359818e-05,0.007917101138827957,0.00018820018253825518,0.01886306351794571,0.001064025540466608,0.019138295435893248,0.002626128312778039],"DJ0":[0.0005722859164987307,1.984337454870828e-06,0.002021341684358913,1.5136843725212638e-05,0.008004913248683099,0.00011780853549201219,0.019237162900861846,0.0009030597086538342,0.019690515548654485,0.0022911546663555724],"J":[0.00038941650131334,1.0823436280479069e-05,0.0013819246971645612,4.123145242232542e-05,0.004911646358352326,0.00017080335649082275,0.008800761318259891,0.0009558997345185142,0.013470157194080309,0.0021717569206619624],"D":[0.004149864275563332,7.304492867051944e-07,0.008269201185726974,4.827941502220284e-06,0.01682577239644976,4.1713437522229104e-05,0.03143211623616241,0.00047905934608392437,0.04308400546677622,0.0014311555419263852],"DJ":[0.0003978180160611114,6.779897168401371e-07,0.0014190296097475912,4.667850051681051e-06,0.005223842062128202,4.537191815423484e-05,0.009783583937930653,0.0004738494527152105,0.014714731617045153,0.0013143450278951488],"memory":[49,49,49,49,49,33,49,49,49,49]}]},$=id=>document.getElementById(id);
+const green='#83f0d7',gold='#ffcb78',grey='#bbcfde',line='#3e5a70';
+function fmt(x,n=4){return (Math.abs(x)<.5*10**(-n)?0:x).toFixed(n).replace('.',',').replace('-','−')}
+function draw(){
+ const i=+$('h').value,k=2*i+(+$('target').value),r=data[$('group').value][$('noise').value];
+ const rows=[['DJ0','D och J nu'],['J','J med minne'],['D','D med minne'],['DJ','D och J med minne']];
+ const max=Math.max(...rows.map(([key])=>r[key][k]));
+ $('time').textContent=fmt([.25,.5,1,2,3][i],2);
+ $('length').textContent=r.memory[k]+' mätningar';
+ $('gain').textContent=fmt(100*(1-r.DJ[k]/r.DJ0[k]),1)+' %';
+ $('bars').innerHTML=rows.map(([key,name])=>'<div class="label"><span>'+name+'</span><span>'+fmt(r[key][k],8)+'</span></div><div class="bar"><div style="background:'+(key==='DJ'?green:key==='DJ0'?gold:grey)+';width:'+(100*r[key][k]/max)+'%"></div></div>').join('');
+}
+function probe(){
+ const k=+$('t').value,mode=$('mode').value,r=data.probe[mode].trace.slice(0,21);
+ const W=$('plot').clientWidth<520?355:800,L=30,R=W-20,X=i=>L+(R-L)*i/20;
+ const Y=v=>mode==='zero'?112-v*500000:207-v*24000;
+ let s='<path d="M'+L+' '+Y(0)+' H'+R+'" stroke="'+grey+'"/>';
+ for(let i=0;i<21;i+=5)s+='<text x="'+X(i)+'" y="231" font-size="13" fill="'+grey+'" text-anchor="middle">'+fmt(i/20,2)+'</text>';
+ s+='<path d="M'+X(k)+' 12 V210" stroke="white" opacity=".65"/>';
+ for(let n=0;n<2;n++){
+  let c=n?gold:green;
+  const pts=r.map((row,j)=>X(j)+','+Y(row[n])).join(' ');
+  s+='<polyline points="'+pts+'" fill="none" stroke="'+c+'" stroke-width="2.8"/>';
+  s+='<circle cx="'+X(k)+'" cy="'+Y(r[k][n])+'" r="5" fill="'+c+'"/>';
+ }
+ $('plot').setAttribute('viewBox','0 0 '+W+' 246');$('plot').innerHTML=s;
+ $('a').textContent=fmt(r[k][0],8);$('b').textContent=fmt(r[k][1],8);$('probeTime').textContent=fmt(k/20,2);
+}
+$('group').onchange=$('target').onchange=$('noise').onchange=$('h').oninput=draw;
+$('mode').onchange=$('t').oninput=window.onresize=probe;draw();probe();
+</script></body></html>

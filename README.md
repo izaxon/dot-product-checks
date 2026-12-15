@@ -323,3 +323,6 @@ Each study includes its commands and measurements. Open the interactive HTML fil
 - **20** [Do two numbers predict transport?](docs/matched-pairs.md) · [Interactive report](docs/tva-tal.html) · [Transport comparison](docs/tva-tal.png).
   Matched packets separate at fifth order on an initially flat, responsive ring. Includes an exact series, a frozen control and two velocity reversals per self-formed packet.
   Run `python experiments/matched_pairs/check.py` and `node experiments/matched_pairs/check-report.cjs` to verify the results.
+- **21** [Two numbers with memory](docs/memory.md) · [Interactive report](docs/tva-tal-med-minne.html) · [Prediction and counterexample](docs/tva-tal-med-minne.png).
+  Test forecasts on 10 held-out packets and 31 new ones. Two standing waves with identical passive histories respond differently when the field is switched on.
+  Run `python experiments/memory/check.py` and `node experiments/memory/check-report.cjs` to verify the results.

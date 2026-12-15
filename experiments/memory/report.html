@@ -1,0 +1,57 @@
+<!doctype html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Två tal med minne</title>
+<style>CSS_HERE
+section{color:white;background:#0b2335;border:0}section small{color:#c6d9e3}section .tag,output{color:#83f0d7}
+section button,section select{background:#193b50;border-color:#587586;color:white}section button:hover{background:#23536a}
+section input{accent-color:#83f0d7}section select{flex-grow:1}.nums{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;font-size:14px}.nums div{padding:10px;background:#16364c;border-radius:10px}
+.nums b{display:block;color:#83f0d7;font-size:23px;font-variant-numeric:tabular-nums}.nums div:nth-child(2) b{color:#ffcb78}
+section h2{margin-bottom:20px}.bar{height:9px;border-radius:6px;margin:6px 0 12px;background:#22435a;overflow:hidden}.bar div{height:100%;border-radius:6px}.label{display:flex;justify-content:space-between;font-size:14px;gap:8px;font-variant-numeric:tabular-nums}
+@media(max-width:620px){.nums b{font-size:17px}.nums{font-size:13px;gap:5px}.nums div{padding:7px}.line input{flex-basis:100%;order:4}.label{font-size:13px}}
+</style></head>
+<body><main><header>DOT PRODUCT CHECKS　/　FÖRSÖK 21</header>INTRO_HERE
+<section><div class="tag">PROGNOS　/　SJÄLVBILDADE PAKET</div><h2>Hur mycket hjälper minnet?</h2>
+<div class="line"><select id="group" aria-label="Testgrupp"><option value="replica">31 nya paket</option><option value="forecast">10 första testpaket</option></select>
+<select id="target" aria-label="Förflyttning"><option value="0">Fri rörelse</option><option value="1">Fältets bidrag</option></select>
+<select id="noise" aria-label="Mätbrus"><option value="0">Utan brus</option><option value="1">Brus 0,0001</option><option value="2">Brus 0,001</option></select></div>
+<div class="line"><label for="h">Tid framåt</label><input id="h" type="range" min="0" max="4" value="2" step="1"><output id="time"></output></div>
+<div class="nums"><div>Minskat fel med minne<b id="gain"></b></div><div>Vald historik för D och J<b id="length"></b></div></div>
+<p style="font-size:15px">Prognosfel i nätsteg · kortare stapel är bättre</p><div id="bars"></div>
+<small>Förbättringen jämför D och J med historik mot samma två värden vid ett enda tillfälle. Staplarna visar RMSE. Varje modell med minne har fått välja sin egen längd på historiken.</small></section>
+<section><div class="tag">MOTEXEMPEL　/　STÅENDE VÅGOR</div><h2>När hela historiken är identisk</h2>
+<div class="line"><select id="mode" aria-label="Ring"><option value="zero">32 platser · D = 0, J = 0</option><option value="main">30 platser · D = 1, J = 0</option></select></div>
+<svg id="plot" role="img" aria-label="Två förflyttningar efter påslaget med identisk historik"></svg>
+<div class="line"><label for="t">Tid efter påslag</label><input id="t" type="range" min="0" max="20" value="20" step="1"><output id="probeTime"></output></div>
+<div class="nums"><div>q vid start +0,3<b id="a"></b></div><div>q vid start −0,3<b id="b"></b></div></div>
+<small>Förflyttning i nätsteg. Före påslaget är alla observationer av D och J lika i de två körningarna. Vid påslaget skiljer sig deformationen q på de platser där vågen är noll. Skalan ändras mellan ringarna.</small></section>
+<article>BODY_HERE</article></main>
+<script>
+const data=DATA_HERE,$=id=>document.getElementById(id);
+const green='#83f0d7',gold='#ffcb78',grey='#bbcfde',line='#3e5a70';
+function fmt(x,n=4){return (Math.abs(x)<.5*10**(-n)?0:x).toFixed(n).replace('.',',').replace('-','−')}
+function draw(){
+ const i=+$('h').value,k=2*i+(+$('target').value),r=data[$('group').value][$('noise').value];
+ const rows=[['DJ0','D och J nu'],['J','J med minne'],['D','D med minne'],['DJ','D och J med minne']];
+ const max=Math.max(...rows.map(([key])=>r[key][k]));
+ $('time').textContent=fmt([.25,.5,1,2,3][i],2);
+ $('length').textContent=r.memory[k]+' mätningar';
+ $('gain').textContent=fmt(100*(1-r.DJ[k]/r.DJ0[k]),1)+' %';
+ $('bars').innerHTML=rows.map(([key,name])=>'<div class="label"><span>'+name+'</span><span>'+fmt(r[key][k],8)+'</span></div><div class="bar"><div style="background:'+(key==='DJ'?green:key==='DJ0'?gold:grey)+';width:'+(100*r[key][k]/max)+'%"></div></div>').join('');
+}
+function probe(){
+ const k=+$('t').value,mode=$('mode').value,r=data.probe[mode].trace.slice(0,21);
+ const W=$('plot').clientWidth<520?355:800,L=30,R=W-20,X=i=>L+(R-L)*i/20;
+ const Y=v=>mode==='zero'?112-v*500000:207-v*24000;
+ let s='<path d="M'+L+' '+Y(0)+' H'+R+'" stroke="'+grey+'"/>';
+ for(let i=0;i<21;i+=5)s+='<text x="'+X(i)+'" y="231" font-size="13" fill="'+grey+'" text-anchor="middle">'+fmt(i/20,2)+'</text>';
+ s+='<path d="M'+X(k)+' 12 V210" stroke="white" opacity=".65"/>';
+ for(let n=0;n<2;n++){
+  let c=n?gold:green;
+  const pts=r.map((row,j)=>X(j)+','+Y(row[n])).join(' ');
+  s+='<polyline points="'+pts+'" fill="none" stroke="'+c+'" stroke-width="2.8"/>';
+  s+='<circle cx="'+X(k)+'" cy="'+Y(r[k][n])+'" r="5" fill="'+c+'"/>';
+ }
+ $('plot').setAttribute('viewBox','0 0 '+W+' 246');$('plot').innerHTML=s;
+ $('a').textContent=fmt(r[k][0],8);$('b').textContent=fmt(r[k][1],8);$('probeTime').textContent=fmt(k/20,2);
+}
+$('group').onchange=$('target').onchange=$('noise').onchange=$('h').oninput=draw;
+$('mode').onchange=$('t').oninput=window.onresize=probe;draw();probe();
+</script></body></html>
