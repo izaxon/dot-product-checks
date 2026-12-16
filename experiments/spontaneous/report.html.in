@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>24D · När vågen delar upp sig</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f4f0;color:#142f38;font:16px/1.48 system-ui,sans-serif}
+main{width:min(980px,100%);margin:auto}section{padding:24px 32px}h1,h2,p{margin:0 0 10px}
+h1{font-size:clamp(28px,4.6vw,43px);line-height:1.13;letter-spacing:-.04em}h2{font-size:21px;line-height:1.25}
+.small,small{font-size:14px;color:#425962}header{font-weight:750;font-size:13px;letter-spacing:.13em;color:#016b68;margin-bottom:12px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:17px 0 22px}
+.cards div{background:white;border-top:3px solid #15817c;padding:10px 15px;font-size:14px}
+b{font-variant-numeric:tabular-nums}.cards b{display:block;font-size:28px;line-height:1.2}
+figure{margin:0;padding:16px 21px;background:#102e3b;color:white;border-radius:10px}
+figcaption{font-size:14px;color:#cfe2e6}.map{position:relative;margin:12px 0 0}
+canvas{display:block;width:100%;height:187px}#mask{position:absolute;right:0;top:0;height:100%;background:#102e3bf0;border-left:1px solid white}
+.tag{position:absolute;display:flex;align-items:center;justify-content:center;right:0;height:11%;border:1px solid white;min-width:0;color:#fff;font-size:13px;background:#102e3b70;font-weight:bold}
+.flex{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+input{accent-color:#078d89;min-width:80px;flex:1}
+button,select{font:inherit;border:1px solid #9ab2b8;border-radius:6px;color:#183541;background:white;padding:6px 12px;cursor:pointer;max-width:100%}
+button:hover{background:#edf8f7}#overview{padding-bottom:10px}
+#lab{background:white;margin:10px 32px 28px;border-radius:10px;padding:20px}
+.axes{position:relative;font-size:13px;color:#c7e0e6;margin:3px 0 8px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;margin:10px 0}
+.legend b{border-bottom:3px solid;padding:2px 0}
+svg{display:block;width:100%;overflow:visible}#lab p{margin-top:12px}
+#values{font-size:15px;margin-top:8px;font-variant-numeric:tabular-nums}
+#note{margin-top:14px}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:right;border-bottom:1px solid #ccd9d8;padding:5px}th:first-child,td:first-child{text-align:left}
+@media(max-width:600px){section{padding:16px 12px}#lab{margin:10px 12px;padding:12px}.cards{gap:4px}.cards div{font-size:12px;padding:8px 6px}.cards b{font-size:22px}figure{padding:12px}table{font-size:14px}canvas{height:160px}.legend{gap:8px}#lab svg{min-height:145px}}
+</style>
+<main>
+<section id="overview">
+<header>VÅGOR &amp; FLÖDEN &nbsp; / &nbsp; FÖRSÖK 24D</header>
+<h1>En våg, två lokala paket</h1>
+<p>Vi startade med samma intensitet överallt på en ring. Små slumpmässiga fasskillnader räckte för att två områden skulle samla minst en fjärdedel av vågen vardera.</p>
+<div class="cards"><div><b>48 / 128</b>starter gav ett par i minst 20 tidsenheter</div><div><b>31 / 48</b>par svarade åt båda håll i vårt test</div><div><b>1 / 128</b>starter gav ett par i minst 80 tidsenheter</div></div>
+<figure>
+<h2>Från jämn start till ett par</h2>
+<figcaption>Frö 240401 · Varje rad är en plats på ringen. Tiden går åt höger. Ljusa spår visar högre intensitet. Rutorna till höger täcker de sista 20 tidsenheterna.</figcaption>
+<div class="map"><canvas id="heat" width="663" height="64" aria-label="Intensiteten vid 64 platser från tid 0 till 331"></canvas>
+<div class="tag" style="top:6.25%;width:6.04%">A</div><div class="tag" style="top:56.25%;width:6.04%">B</div><div id="mask"></div></div>
+<div class="flex axes"><span>0</span><span style="position:absolute;left:30.21%">100</span><span style="position:absolute;left:60.42%">200</span><span>331</span></div>
+<div class="flex"><button id="play">Spela upp</button><input id="frame" aria-label="Tid från jämn start" type="range" min="0" max="662" value="662"><b id="stamp"></b></div>
+<figcaption id="part"></figcaption>
+</figure>
+<h2 style="margin-top:18px">På längre avstånd kom svaret senare</h2>
+<table><thead><tr><th>Avstånd i steg</th><th>Godkända riktningar</th><th>Mediantid till träff</th></tr></thead>
+<tbody><tr><td>12–18</td><td>26 av 28</td><td>4,25</td></tr><tr><td>19–25</td><td>17 av 24</td><td>7,50</td></tr><tr><td>26–32</td><td>21 av 44</td><td>10,50</td></tr></tbody></table>
+<p class="small" style="margin-top:8px">Efteranalys av 96 riktningar. Medianen gäller träffar. Ett paket som flyttar sig kan lämna mätfönstret innan svaret hinner fram.</p>
+</section>
+<section id="lab">
+<h2>Hur svarar det andra paketet?</h2>
+<p>Vi ändrar fasen lite i ett paket och mäter hur mycket strömmen genom det andra ändras. I kontrollen återspelas kantvikterna från den ostörda vågen, så att störningen fortfarande kan färdas genom nätet.</p>
+<div class="flex"><select id="seed" aria-label="Välj par"></select><button id="flip">Byt riktning ⇄</button></div>
+<p id="info"></p><div class="legend"><b style="color:#007876">Levande D</b><b style="color:#b0550a">Återspelning P</b><b style="color:#6847b0">Skillnad F</b></div>
+<svg id="chart" role="img" aria-label="Integrerat strömsvar över tid"></svg>
+<div class="flex"><label for="time">Tid efter ingrepp</label><input id="time" type="range" min="0"><b id="clock"></b></div>
+<div id="values"></div><p class="small">Enhet 10⁻⁵. D och F ska samtidigt nå minst 1 i absolutvärde, med liknande respons per radian vid halverad störning. Skalan anpassas till tiden du väljer. Kurvorna slutar senast vid sista godkända prov för intensiteten.</p>
+<p id="note">En lokal ändring kan alltså märkas på avstånd. Ingreppet kan självt skicka ut en våg. Vi har ännu inte visat att ostörda paket dras till varandra eller stöter bort varandra.</p>
+</section>
+</main>
+<script>
+const data=ALL_ROWS,bytes=atob('HEAT_BYTES'),$=id=>document.getElementById(id);
+const fmt=(x,n=2)=>x.toFixed(n).replace('.',',');
+const ctx=$('heat').getContext('2d'),im=ctx.createImageData(663,64);
+const palette=[[8,25,42],[13,76,103],[13,150,155],[130,220,184],[255,217,116],[255,252,205]];
+for(let x=0;x<=662;x++)for(let y=0;y<64;y++){
+ let u=Math.min(4.999,bytes.charCodeAt(x*64+y)/22),i=Math.floor(u);
+ for(let c=0;c<3;c++)im.data[4*(y*663+x)+c]=palette[i][c]+(u-i)*(palette[i+1][c]-palette[i][c]);
+ im.data[4*(y*663+x)+3]=255;
+}
+ctx.putImageData(im,0,0);
+function draw(){
+ const t=+$('frame').value;
+ $('mask').style.width=(662-t)/663*100+'%';$('stamp').textContent='t = '+fmt(t/2,1);
+ let share=a=>Array.from({length:7},(_,i)=>(bytes.charCodeAt(t*64+a-3+i)/255)**2).reduce((a,b)=>a+b)*100;
+ $('part').textContent='Ungefärlig andel i de två markerade områdena vid vald tid  ·  A '+fmt(share(7),1)+' %   ·   B '+fmt(share(39),1)+' %';
+}
+let timer;
+function stop(){clearInterval(timer);timer=null;$('play').textContent='Spela upp'}
+$('play').onclick=()=>{if(timer)return stop();if(+$('frame').value===662)$('frame').value=0;
+ $('play').textContent='Pausa';draw();timer=setInterval(()=>{$('frame').value=+$('frame').value+2;draw();if(+$('frame').value>=662)stop()},30)};
+$('frame').oninput=()=>{stop();draw()};draw();
+for(let i=0;i<data.length;i+=2){
+ let n=Number(data[i][5]>=0)+Number(data[i+1][5]>=0);
+ $('seed').add(new Option(data[i][0]+' · '+['ingen träff','en riktning','båda riktningar'][n],i));
+}
+let rev=0;
+function current(){return data[+$('seed').value+rev]}
+function pick(){
+ let [seed,a,b,g,last,hit]=current();
+ $('info').textContent='Plats '+a+' → '+b+' · '+g+' steg · '+(hit<0?'Ingen träff':'Första träff vid '+fmt(hit/4))+' · Mätt till '+fmt(last/4);
+ $('time').max=last;$('time').value=hit<0?last:hit;plot();
+}
+function plot(){
+ const [seed,a,b,g,last,hit,d]=current(),t=+$('time').value;
+ let end=Math.min(last,Math.max(4,t)),q=d.slice(0,end+1).map(([v,p])=>[v,p,v-p]);
+ let lim=Math.max(1.25,1.1*Math.max(...q.flat().map(Math.abs)));
+ let W=Math.max(310,$('chart').clientWidth),H=216,x=i=>65+(W-81)*i/end,y=v=>95-78*v/lim;
+ $('chart').setAttribute('viewBox','0 0 '+W+' '+H);
+ let s='';
+ for(let v of [lim,0,-lim]){
+  s+='<path stroke="#d4dfe3" d="M65 '+y(v)+' H'+(W-16)+'"/><text x="58" y="'+(y(v)+4)+'" text-anchor="end" fill="#435862" font-size="12">'+fmt(v,lim>=100?0:2)+'</text>';
+ }
+ for(let i of [0,end/2,end])s+='<text x="'+x(i)+'" y="201" text-anchor="middle" fill="#435862" font-size="12">'+fmt(i/4,i?2:0)+'</text>';
+ s+='<path stroke="#87999f" stroke-dasharray="3 4" d="M'+x(t)+' 9 V180"/>';
+ ['#007876','#b0550a','#6847b0'].forEach((color,k)=>{
+ s+='<polyline stroke="'+color+'" stroke-width="2.4" fill="none" points="'+q.map((p,i)=>x(i)+','+y(p[k])).join(' ')+'"/><circle fill="'+color+'" cx="'+x(t)+'" cy="'+y(q[t][k])+'" r="4"/>'});
+ $('chart').innerHTML=s;$('clock').textContent=fmt(t/4);
+ $('values').textContent=q[t].map((v,i)=>['D','P','F'][i]+' = '+fmt(v,3)).join('  ·  ');
+}
+$('flip').onclick=()=>{rev=1-rev;pick()};$('seed').onchange=pick;$('time').oninput=plot;window.onresize=plot;pick();
+</script></html>
