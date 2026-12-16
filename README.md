@@ -289,6 +289,7 @@ Start with the Swedish research notes. They separate model assumptions, numerica
 - [Litteraturgenomgång med 48 arbeten](docs/related-work.md)
 - [Försök 24A – härledning och protokoll före körning](docs/reduction-protocol.md)
 - [Resultat 24A – vågen kan samlas utan kantminne](docs/reduction.md)
+- [Resultat 24B – sitter en knuff kvar utan kantminne?](docs/impulse.md)
 
 Run `node experiments/audit/check.cjs` to cross-check the cubic-moment witness, the hub counterexample, the seven-query decision bound and the linear prediction for 24A without the simulation data.
 
@@ -347,3 +348,6 @@ Each study includes its commands and measurements. Open the interactive HTML fil
 - **24A** [Localization without edge memory](docs/reduction.md) · [Interactive report](docs/utan-kantminne.html) · [Overview](docs/utan-kantminne.png).
   The instantaneous model passed in 36 of 64 starts. Compare the same seeds across four arms and two phase preparations.
   Run `python experiments/reduction/verify.py` to check the archived results and `node experiments/reduction/check-report.cjs` to test the HTML.
+- **24B** [Impulse response without edge memory](docs/impulse.md) · [Interactive report](docs/knuff-utan-minne.html) · [Overview](docs/knuff-utan-minne.png).
+  A paired test on 31 packets from 64 fresh starts compares instantaneous feedback, dynamic edges, frozen edges and replay.
+  Run `python experiments/impulse/verify.py` for the archived measurements and `node experiments/impulse/check-report.cjs` for the HTML.

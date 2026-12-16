@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="sv">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>24B · Sitter knuffen kvar?</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f4;color:#142e35;font:16px/1.48 system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:1020px;margin:auto;padding:20px}article{padding:clamp(16px,3vw,34px);border:1px solid #dfe6e5;background:white;border-radius:20px;margin:0 0 16px}
+h1,h2,p{margin:0 0 10px}h1{font-size:clamp(25px,4.2vw,40px);line-height:1.16;letter-spacing:-.043em}h2{font-size:21px;letter-spacing:-.025em}
+.k{font-size:12px;letter-spacing:.13em;font-weight:750;color:#087864;text-transform:uppercase;margin-bottom:12px}.lede{max-width:810px}.small{font-size:14px;color:#405b62}a{color:#006550}
+.metrics,.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:22px 0}
+.card{border-radius:8px;background:#f5f8f8;padding:10px 13px;border-top:4px solid;font-size:14px;line-height:1.3}
+.card b{font-size:27px;display:block;margin-top:3px}.card span{font-size:15px;font-weight:500;color:#49636b}
+svg{display:block;width:100%;height:auto}svg text{font:13px system-ui;fill:#3e5860}svg .note{fill:#764818;font-weight:700}
+.ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}button,select{background:white;border:1px solid #a6c1bd;border-radius:7px;padding:8px;color:#153b43;font:inherit;font-size:14px;cursor:pointer}button:hover,select:hover{background:#e2f5ee}
+.keys{margin:10px 0 16px;font-size:14px}.keys label{cursor:pointer;padding:4px 0;font-weight:650}input{accent-color:currentColor}input[type=range]{width:100%;margin:12px 0;accent-color:#007966}
+.line{display:flex;justify-content:space-between;font-size:14px;color:#49636b;gap:12px}
+#caption{margin-top:5px;padding:13px 15px;background:#f0f7f5;border-radius:8px;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:right;border-bottom:1px solid #e1ecec;padding:8px 4px}td:first-child,th:first-child{text-align:left}.scroll{overflow-x:auto}
+@media(max-width:700px){.metrics,.keys{grid-template-columns:1fr 1fr}.metrics{margin:16px 0}.card{padding:10px}.card b{font-size:22px}main{padding:8px}.keys{gap:4px}.line{flex-wrap:wrap;gap:0}body{font-size:15px}table{font-size:13px}}
+</style>
+<main>
+<article id="overview">
+<div class="k">Vågor och flöden &nbsp; / &nbsp; Försök 24B &nbsp; · &nbsp; 16 december 2026</div>
+<h1>Sitter knuffen kvar utan kantminne?</h1>
+<p class="lede">Ja, i 28 av 31 vågpaket på dubbelringen. När vi spelade upp de kantvikter som den ostörda vågen skulle ha skapat klarade bara ett paket hela testet.</p>
+<div class="metrics" id="counts"></div>
+<h2 id="heading">Hur mycket av strömsvaret återstår?</h2>
+<p class="small">100 % motsvarar svaret direkt efter knuffen. Negativa värden betyder att skillnaden mellan de två kopiornas strömmar har vänt tecken.</p>
+<div class="ctrl"><label for="seed">Start</label><select id="seed"></select><button id="reset">Visa median</button><button id="miss">Första underkända fallet i R</button></div>
+<div class="keys" id="keys"></div>
+<svg id="plot" role="img" aria-label="Strömsvar som andel av det omedelbara svaret, i löpande tvåtidsfönster"></svg>
+<div class="line"><span>Sluttid för de två senaste tidsenheterna</span><strong id="period"></strong></div>
+<input type="range" min="0" max="72" value="32" id="time" aria-label="Mätfönstrets sluttid">
+<div id="caption" aria-live="polite"></div>
+</article>
+<article>
+<h2>Det låsta testet vid tid 10</h2>
+<p>Av 64 starter bildade 31 ett paket. Samma startvåg fick motsatta knuffar och jämfördes med en ostörd kopia. För godkänt krävs minst 25 % kvarvarande strömsvar under tid 8–10, positiv skillnad i sammanlagd transport till tid 10 och minst halva intensiteten inom sju platser i alla tre kopior vid varje prov.</p>
+<div class="scroll"><table><thead><tr><th>Modell</th><th>Svar 8–10</th><th>Minsta M₇</th><th>Formöverlapp</th><th>Godkänt</th></tr></thead><tbody id="metrics"></tbody></table></div>
+<p class="small" style="margin-top:10px">Formöverlapp mäter likhet efter bästa heltalsförskjutning. Ett värde nära 1 kan också betyda att ett paket blev kvar på plats. I medianläget visas varje kolumns median och det totala antalet godkända.</p>
+<h2>Vad ändrade vi?</h2>
+<p>I R följer varje kant vågen direkt. I Dₑ får kanterna svänga från samma jämvikt. I F fryser vi vikterna före knuffen. I P följer de den ostörda vågen även när kopian får en knuff.</p>
+<p>Varje punkt i kurvan bygger på de två föregående tidsenheterna. Andelarna avser det riktade svaret på motsatta knuffar. De mäter varken energi eller sannolikhet. Huvudtestet avser bara tid 8–10. Tidsreglaget ändrar inte beslutet.</p>
+<a href="https://github.com/izaxon/dot-product-checks/blob/research/wave-flow/docs/impulse.md">Läs metod, kontroller och resultat på GitHub</a>
+</article></main>
+<script>
+const d=__DATA__, $=id=>document.getElementById(id);
+const names=['R · Utan kantminne','Dₑ · Svängande','F · Fryst','P · Uppspelning'];
+const colors=['#007765','#4056b0','#9b5405','#a23565'];
+const fmt=(x,n=0)=>x.toLocaleString('sv-SE',{maximumFractionDigits:n});
+const pct=x=>fmt(100*x)+' %';
+const keys=['R','Dₑ','F','P'];
+const hits=keys.map((_,j)=>d.hit.filter(r=>r[j]).length);
+const median=(array,j)=>array.map(x=>x[j]).sort((a,b)=>a-b)[15];
+$('seed').add(new Option('Median, 31 paket',-1));
+d.seeds.forEach((s,i)=>$('seed').add(new Option(s,i)));
+names.forEach((s,j)=>{
+ $('counts').innerHTML+='<div class="card" style="border-color:'+colors[j]+'">'+s+'<b style="color:'+colors[j]+'">'+hits[j]+' <span>av 31</span></b></div>';
+ $('keys').innerHTML+='<label style="color:'+colors[j]+'"><input checked type="checkbox" id="k'+j+'"> '+s+'</label>';
+});
+const text=(x,y,t,anc='middle',c='')=>'<text x="'+x+'" y="'+y+'" class="'+c+'" text-anchor="'+anc+'">'+t+'</text>';
+function draw(){
+ const i=+$('seed').value,k=+$('time').value,v=i<0?d.median:d.curves[i];
+ const W=Math.max(270,Math.round($('plot').clientWidth)),H=W<500?286:292;
+ const live=keys.map((_,j)=>$('k'+j).checked),all=v.filter((_,j)=>live[j]).flat();
+ const step=Math.max(1,Math.ceil((Math.max(1,...all)-Math.min(-1,...all))/5));
+ const low=Math.floor(Math.min(-1,...all)/step)*step,hi=Math.ceil(Math.max(1,...all)/step)*step;
+ const X=n=>55+(W-74)*n/72, Y=r=>H-31-(r-low)*(H-55)/(hi-low);
+ let svg='<rect x="'+X(24)+'" width="'+(X(32)-X(24))+'" y="19" height="'+(H-50)+'" fill="#fff3d9"/>'+text(X(28),14,'8–10','middle','note');
+ for(let y=low;y<=hi;y+=step)svg+='<path stroke="'+(y?'#dce7e6':'#829996')+'" d="M55 '+Y(y)+' H'+X(72)+'"/>'+text(49,Y(y)+4,100*y+'%','end');
+ for(let t=2;t<=20;t+=W<490?4:2)svg+=text(X((t-2)*4),H-8,t);
+ svg+='<path d="M'+X(k)+' 19 V'+(H-31)+'" stroke="#1b323b" stroke-dasharray="3,3"/>';
+ for(const j of [3,2,1,0])if(live[j]){
+  let path=v[j].map((r,n)=>(n?'L':'M')+X(n).toFixed(2)+' '+Y(r).toFixed(2)).join('');
+  svg+='<path d="'+path+'" stroke="'+colors[j]+'" stroke-width="'+(j?2.5:3)+'" fill="none" '+(j===1?'stroke-dasharray="6,4"':'')+'/>';
+  svg+='<circle cx="'+X(k)+'" cy="'+Y(v[j][k])+'" r="4" fill="'+colors[j]+'" stroke="white"/>';
+ }
+ $('plot').setAttribute('viewBox','0 0 '+W+' '+H);$('plot').innerHTML=svg;
+ $('period').textContent='Tid '+fmt(k/4,2)+'–'+fmt(2+k/4,2);
+ $('caption').innerHTML=(i<0?'Median':'Frö '+d.seeds[i])+' &nbsp; '+keys.map((s,j)=>'<b style="white-space:nowrap;color:'+colors[j]+'">'+s+' '+pct(v[j][k])+'</b>').join(' &nbsp; ');
+ const get=(a,j)=>i<0?median(a,j):a[i][j];
+ $('metrics').innerHTML=keys.map((s,j)=>'<tr><td>'+s+'</td><td>'+pct(v[j][32])+'</td><td>'+pct(get(d.minM,j))+'</td><td>'+fmt(get(d.shape,j),3)+'</td><td>'+(i<0?hits[j]+' / 31':d.hit[i][j]?'Ja':'Nej')+'</td></tr>').join('');
+}
+$('time').oninput=draw;$('keys').onchange=draw;$('seed').onchange=draw;
+$('reset').onclick=()=>{$('seed').value=-1;$('time').value=32;keys.forEach((_,j)=>$('k'+j).checked=true);draw()};
+$('miss').onclick=()=>{$('seed').value=d.hit.findIndex(x=>!x[0]);$('time').value=32;draw()};
+window.onresize=draw;draw();
+</script></html>
