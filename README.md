@@ -290,6 +290,7 @@ Start with the Swedish research notes. They separate model assumptions, numerica
 - [Försök 24A – härledning och protokoll före körning](docs/reduction-protocol.md)
 - [Resultat 24A – vågen kan samlas utan kantminne](docs/reduction.md)
 - [Resultat 24B – sitter en knuff kvar utan kantminne?](docs/impulse.md)
+- [Resultat 24C – två paket i ett enda vågfält](docs/coupling.md)
 
 Run `node experiments/audit/check.cjs` to cross-check the cubic-moment witness, the hub counterexample, the seven-query decision bound and the linear prediction for 24A without the simulation data.
 
@@ -351,3 +352,6 @@ Each study includes its commands and measurements. Open the interactive HTML fil
 - **24B** [Impulse response without edge memory](docs/impulse.md) · [Interactive report](docs/knuff-utan-minne.html) · [Overview](docs/knuff-utan-minne.png).
   A paired test on 31 packets from 64 fresh starts compares instantaneous feedback, dynamic edges, frozen edges and replay.
   Run `python experiments/impulse/verify.py` for the archived measurements and `node experiments/impulse/check-report.cjs` for the HTML.
+- **24C** [Two packets in a single field](docs/coupling.md) · [Interactive report](docs/tva-paket.html) · [Overview](docs/tva-paket.png).
+  A phase sweep tests for a second harmonic forbidden by linear propagation with phase-independent weights.
+  Run `python experiments/coupling/verify.py` and `python experiments/coupling/crosscheck.py` to verify the archived measurements and a separate NumPy calculation.

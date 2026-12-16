@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="sv">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>24C · Två paket i ett vågfält</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6f5;color:#142e35;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:1020px;margin:auto;padding:20px}article{padding:clamp(16px,3vw,34px);border:1px solid #dfe6e5;background:white;border-radius:20px;margin-bottom:16px}
+h1,h2,p{margin:0 0 12px}h1{font-size:clamp(26px,4vw,38px);line-height:1.16;letter-spacing:-.04em}h2{font-size:21px;letter-spacing:-.025em}.k{font-size:12px;letter-spacing:.13em;font-weight:750;color:#087864;text-transform:uppercase;margin-bottom:12px}.lead{max-width:790px}.small{font-size:14px;color:#405b62}a{color:#006550}
+.metrics,.ctrl{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.card{border-radius:8px;background:#f4f7f7;padding:10px 13px;border-top:4px solid;font-size:14px;line-height:1.3}
+.card b{font-size:25px;display:block;margin:4px 0}.card span{font-size:14px;color:#49636b}
+svg{display:block;width:100%;height:auto;cursor:crosshair}svg text{font:13px system-ui;fill:#3e5860}
+.ctrl{align-items:center;font-size:14px;font-weight:650;gap:18px}.ctrl label{display:flex;flex-direction:column;gap:6px}
+button,select{background:white;border:1px solid #a6c1bd;border-radius:7px;padding:8px;color:#153b43;font:inherit;cursor:pointer}button:hover,select:hover{background:#e2f5ee}
+input{width:100%;margin:5px 0;accent-color:#007966}.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
+#caption{margin-top:7px;padding:12px 14px;background:#f0f7f5;border-radius:8px;font-size:15px}
+#caption p:last-child{margin:0}.tag{color:#096450;font-weight:700}
+@media(max-width:670px){.metrics,.ctrl{grid-template-columns:1fr;gap:9px}.card{padding:9px;display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:4px;border-top:none;border-left:4px solid}.card b{font-size:18px;margin:0}.card span{font-size:13px}.ctrl label{gap:0}main{padding:8px}body{font-size:15px}}
+</style>
+<main><article id="overview">
+<div class="k">Vågor och flöden &nbsp; / &nbsp; Försök 24C &nbsp; · &nbsp; 16 december 2026</div>
+<h1>Två paket i ett enda vågfält</h1>
+<p class="lead">Vi vrider fasen på det vänstra paketet. Startenergin är oförändrad och inget paket får en knuff. Här ser du hur mycket intensitet som transporteras inne i det högra paketets område.</p>
+<div class="ctrl">
+<label>Startprofil och avstånd<select id="setup">
+<option value="d12r3">7 platser · avstånd 12</option>
+<option value="d10r3">7 platser · avstånd 10</option>
+<option value="d16r3">7 platser · avstånd 16</option>
+<option value="d20r3">7 platser · avstånd 20</option>
+<option value="d24r3">7 platser · avstånd 24</option>
+<option value="d12r5">11 platser · avstånd 12</option>
+</select></label>
+<label><span>Tid &nbsp; <output id="t"></output></span><input type="range" min="0" max="80" id="time" value="40"></label>
+<label><span>Fasskillnad &nbsp; <output id="p"></output></span><input type="range" min="0" max="32" id="phase" value="8"></label>
+</div>
+<div class="row"><label><input id="res" type="checkbox" style="width:auto"> Visa bara avvikelsen från vanlig interferens</label>
+<button id="reset">Återställ huvudfallet</button></div>
+<div class="metrics" id="values"></div>
+<div class="row"><strong id="axis">Sammanlagd transport</strong><span>Fasskillnad i grader →</span></div>
+<svg id="plot" role="img" aria-label="Transport i mottagarområdet som funktion av fasskillnaden"></svg>
+<div id="caption" aria-live="polite"></div>
+</article><article>
+<h2>Vad mäter vi?</h2>
+<p>Rörelsen mäts med den sammanlagda strömmen genom sex inre länkar på vardera ringen, integrerad från starten i ett fast område med sju platser. Positivt tecken är bort från det andra paketet längs den kortare vägen, negativt är mot det. Intensitet kan också passera fönstrets gränser. Måttet är därför inte ett exakt avstånd.</p>
+<p><b>R</b> räknar om varje vikt direkt från vågen. <b>P</b> använder samma sparade viktförlopp från fas 0° för alla faser. <b>Pᵦ</b> gör den uppspelningen bara vid mottagaren. Övriga vikter följer vågen.</p>
+<h2>Vad kan vanlig interferens förklara?</h2>
+<p>Med samma föreskrivna vikter för varje fas måste kurvan ha formen konstant plus en sinus och en cosinus av fasen. Kryssrutan tar bort dessa tre delar. Det som blir kvar innehåller alla högre harmoniska komponenter. H₂ anger amplituden hos den som gör två svängningar per fasvarv.</p>
+<p class="small">Varje kurva förbinder 32 beräknade faslägen. 360° upprepar 0°. Skalan anpassas när du byter fall. Värden med belopp under 10⁻¹² visas som noll. Det låsta testet gäller tid 10, avstånd 12 och en startprofil på sju platser.</p>
+<a href="https://github.com/izaxon/dot-product-checks/blob/research/wave-flow/docs/coupling.md">Rapport, kontrollberäkningar och begränsningar</a>
+</article></main>
+<script>
+const packed=__DATA__,d={};
+for(const [key,str] of Object.entries(packed))d[key]=new Float64Array(Uint8Array.from(atob(str),ch=>ch.charCodeAt(0)).buffer);
+const $=id=>document.getElementById(id);
+const names=['R · Direkt återkoppling','P · Uppspelning överallt','Pᵦ · Uppspelning vid B'];
+const cols=['#007765','#a23565','#4056b0'];
+const fmt=(x,n=4)=>Math.abs(x)<1e-12?'0':Math.abs(x)<.0001?x.toExponential(2).replace('.',','):x.toLocaleString('sv-SE',{maximumFractionDigits:n});
+const txt=(x,y,v,anchor='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'">'+v+'</text>';
+const ang=j=>j*Math.PI/16;
+const sum=v=>v.reduce((a,b)=>a+b,0);
+function series(key,t,m){
+ const y=Array.from({length:32},(_,i)=>d[key][(i*81+t)*3+m]);
+ const proj=(n,f)=>sum(y.map((v,i)=>v*f(n*ang(i))))/16;
+ const c=sum(y)/32,u=proj(1,Math.cos),v=proj(1,Math.sin);
+ return {y,delta:y.map((a,i)=>a-c-u*Math.cos(ang(i))-v*Math.sin(ang(i))),h:Math.hypot(proj(2,Math.cos),proj(2,Math.sin))};
+}
+function draw(){
+ const t=+$('time').value,k=+$('phase').value,key=$('setup').value,res=$('res').checked;
+ $('t').textContent=fmt(t/4);$('p').textContent=fmt(k*11.25)+'°';
+ const S=cols.map((_,j)=>series(key,t,j)), curves=S.map(s=>res?s.delta:s.y);
+ $('axis').textContent=res?'Avvikelse från konstant + första harmoniska':'Sammanlagd transport';
+ $('values').innerHTML=S.map((s,i)=>'<div class="card" style="border-color:'+cols[i]+'">'+names[i]+'<b style="color:'+cols[i]+'">'+fmt(curves[i][k%32],5)+'</b><span>H₂ = '+fmt(s.h,6)+'</span></div>').join('');
+ const W=Math.max(266,Math.round($('plot').clientWidth)),H=W<480?255:278;
+ const max=Math.max(...curves.flat().map(Math.abs)),scale=max<1e-12?1:max*1.07;
+ const left=76,X=i=>left+(W-left-22)*i/32,Y=v=>12+(H-45)*(1-v/scale)/2;
+ let svg='';
+ for(let i=-2;i<=2;i++){
+  const v=i*scale/2;
+  svg+='<path d="M'+left+' '+Y(v)+' H'+X(32)+'" stroke="'+(i?'#e0e9e9':'#809594')+'"/>'+txt(left-7,Y(v)+4,fmt(v,5),'end');
+ }
+ for(let i=0;i<=32;i+=W<600?8:4)svg+=txt(X(i),H-8,fmt(11.25*i)+'°');
+ svg+='<path d="M'+X(k)+' 8 V'+(H-33)+'" stroke="#546369" stroke-dasharray="3,3"/>';
+ for(const i of [2,1,0]){
+  const curve=curves[i];
+  const path=curve.concat(curve[0]).map((v,j)=>(j?'L':'M')+X(j).toFixed(2)+' '+Y(v).toFixed(2)).join('');
+  svg+='<path d="'+path+'" stroke="'+cols[i]+'" stroke-width="'+(i?2.5:3.3)+'" fill="none" '+(i===2?'stroke-dasharray="5 4"':'')+'/>';
+  svg+='<circle cx="'+X(k)+'" cy="'+Y(curve[k%32])+'" r="4.7" fill="'+cols[i]+'" stroke="white"/>';
+ }
+ $('plot').setAttribute('viewBox','0 0 '+W+' '+H);$('plot').innerHTML=svg;
+ $('caption').innerHTML='<p><b>Vid '+fmt(k*11.25)+'°</b> är skillnaden R − P i '+(res?'avvikelse':'transport')+' <b>'+fmt(curves[0][k%32]-curves[1][k%32],6)+'</b>.</p><p>En andra harmonisk komponent, H₂, kan inte uppstå med samma föreskrivna vikter för alla faslägen.</p>';
+}
+$('plot').onclick=e=>{const box=$('plot').getBoundingClientRect();$('phase').value=Math.round((e.clientX-box.left-76)*32/(box.width-98));draw()};
+for(let id of ['time','phase','setup','res'])$(id).oninput=draw;
+$('reset').onclick=()=>{$('time').value=40;$('phase').value=8;$('res').checked=false;$('setup').value='d12r3';draw()};
+window.onresize=draw;draw();
+</script></html>
