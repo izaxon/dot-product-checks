@@ -299,6 +299,7 @@ Start with the Swedish research notes. They separate model assumptions, numerica
 - [Resultat 25E – kan ordning i pulserna bli ordning i rummet?](docs/order.md)
 - [Resultat 25F – kan ett rum växa från fyra noder?](docs/growth.md)
 - [Resultat 25G – en puls, två rum](docs/single.md)
+- [Resultat 25H – kan en andra puls läsa den förstas spår?](docs/reader.md)
 
 Run `node experiments/audit/check.cjs` to cross-check the cubic-moment witness, the hub counterexample, the seven-query decision bound and the linear prediction for 24A without the simulation data.
 
@@ -386,3 +387,6 @@ Each study includes its commands and measurements. Open the interactive HTML fil
 - **25G** [One pulse, two geometries](docs/single.md) · [Snapshot](docs/en-puls.png) · [Interactive experiment](docs/en-puls.html).
   One active direction suffices for unbounded transport. Two placements on the same six-vertex seed produce logarithmic and linear distance growth. Triangle counts distinguish the two classes after two steps.
   See the [protocol](docs/25g-protocol.md), [proofs](docs/25g-math.md) and [reproduction steps](docs/single.md#reproduktion).
+- **25H** [Reading graph memory with a second pulse](docs/reader.md) · [Snapshot](docs/lasa-rummet.png) · [Interactive experiment](docs/lasa-rummet.html).
+  Remembering the first turn improves local readout. A radius-three observation distinguishes the two frozen growth classes from every starting point after at least two writing steps.
+  See the [protocol](docs/25h-protocol.md), [proofs](docs/25h-math.md) and [reproduction steps](docs/reader.md#reproduktion).
