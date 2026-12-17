@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>25B · Ett minne i rörelse</title>
+<style>
+*{box-sizing:border-box}body{max-width:980px;margin:auto;padding:28px 20px;font:16px/1.5 system-ui,sans-serif;background:#f7faf8;color:#132f40}
+h1{font-size:clamp(29px,5vw,43px);line-height:1.12;letter-spacing:-.04em;margin:10px 0}
+h2{font-size:20px;margin:0}p{margin:10px 0 16px}header,.green{font-weight:750;color:#00796d}header{letter-spacing:.11em;font-size:14px}
+section{padding:18px;border:1px solid #d5e0dc;border-radius:12px;background:white;margin-top:12px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+select,button{font:inherit;background:white;border:1px solid #aec1c5;color:#132f40;padding:7px 11px;border-radius:6px;max-width:100%;cursor:pointer}
+#play{background:#00796d;color:white}button:hover,select:hover{border-color:#00796d}
+input{flex:1;min-width:100px;accent-color:#00796d}
+#clock{font-variant-numeric:tabular-nums;min-width:78px}svg{display:block;width:100%;height:auto}
+.track{border-top:1px solid #dbe7e2;padding:10px 0}.track:first-child{border:0}
+small{font-size:14px;color:#516571}.orange{color:#b34d14;font-weight:700}
+.note{margin:6px 0;font-size:15px}.lab{position:sticky;top:0;padding:12px 0;background:#f7faf8;z-index:2}
+@media(max-width:600px){body{padding:14px 10px;font-size:15px}section{padding:10px}button,select{padding:5px 8px}h2{font-size:17px}}
+</style>
+<header>FÖRSÖK 25B &nbsp; / &nbsp; REGLERNA B1 OCH B2</header>
+<h1>Ett minne i rörelse</h1>
+<p>Här finns bara två bitar på varje plats. Alla ettor flyttar sig i varje steg. Går det ändå att lagra, läsa och radera ett meddelande?</p>
+<div class="row"><select id="rule" aria-label="Regel"><option value="2">B2 · upprepad läsning</option><option value="1">B1 · första träffen</option><option value="0">Kontroll · fri rörelse</option></select>
+<select id="stage" aria-label="Förlopp"><option value="read">Läs från vänster</option><option value="right">Läs från höger</option><option value="write">Se hur minnet bildas</option></select></div>
+<div class="lab"><div class="row"><button id="restart">Start</button><button id="back">−1</button><button id="play">Spela</button><button id="next">+1</button><b id="clock"></b>
+<input id="time" type="range" min="0" max="40" value="24" aria-label="Tid"></div></div>
+<div class="row"><span class="green">→ Åt höger</span><span class="orange">← Åt vänster</span><small>Varje kolumn är en plats på den oändliga kedjan.</small></div>
+<section id="tracks"></section>
+<p id="note"></p>
+<details><summary>Så fungerar regeln</summary>
+<p>Först rör sig varje puls ett steg. Vid B2 vänder pulsen om exakt en av de två närmaste grannplatserna är upptagen och båda platserna två steg bort är tomma. B1 byter roller på avstånden ett och två. En dubbel ankomst lämnar alltid en puls i varje riktning.</p>
+<p>Skrivning börjar med tre pulser. För noll går alla åt höger. För ett går den högra pulsen åt vänster. Vid läsning läggs en sond till 24 platser från mitten efter 64 eller 65 steg. Vi jämför med ett ostört förlopp. Pilarna visar riktning och har ingen individuell identitet.</p>
+</details>
+<script>
+const $=s=>document.getElementById(s), span=11;
+let timer,tracks;
+function step(x,i){
+ const y=x.map(([p,d])=>[p+d,d]),n=new Set(y.map(u=>u[0]));
+ return y.map(([p,d])=>{
+ const a=Number(n.has(p-1))+Number(n.has(p+1)),b=Number(n.has(p-2))+Number(n.has(p+2));
+ const flip=i==2?a==1&&b==0:i==1?b==1&&a==0:false;
+ return [p,flip?-d:d]});
+}
+function inner(x){return x.filter(([p])=>Math.abs(p)<16).map(p=>p.join('/')).sort().join(',')}
+function currentCount(x){return x.filter(([p])=>Math.abs(p)<=8).length}
+function setup(){
+ stop();let i=+$('rule').value,phase=$('stage').value,write=phase=='write',d=phase=='right'?-1:1;
+ tracks=[];$('time').max=write?16:64;$('time').value=write?3:25;
+ for(let j=0;j<(write?2:3);j++){
+ let b=i==1?3:4,x=[[-3,1],[0,1],[b,j?-1:1]],wait=write?0:j==2?65:64;
+ for(let k=0;k<wait;k++)x=step(x,i);
+ let z=x;if(!write)x=x.concat([[-24*d,d]]);
+ const states=[x],base=[z];
+ for(let k=0;k<+$('time').max;k++){x=step(x,i);z=step(z,i);states.push(x);base.push(z)}
+ let outcome=inner(x)==''?'Tomt i mitten':inner(x)==inner(z)?'Samma lokala mönster':'Ändrat lokalt mönster';
+ if(write)outcome=currentCount(x)==2&&j&&i?'Två pulser blir kvar':'Alla pulser lämnar området';
+ tracks.push({states,base,title:(j?'Skriv 1':'Skriv 0')+(write?'':' · sond vid steg '+wait),outcome});
+ }
+ $('note').textContent=write?'Följ hur två pulser börjar pendla när den tredje är på väg bort. Byt till kontrollen för att se fri passage.':'Tiden räknas från när sonden skickas. Dra till steg 20 och gå framåt ett steg i taget. När alla pulser har lämnat bildens mitt kan du fortfarande läsa utfallet för steg 64.';
+ draw()
+}
+function draw(){
+ let t=+$('time').value;$('clock').textContent='Steg '+t;
+ $('tracks').innerHTML=tracks.map(({states,base,title,outcome})=>{
+ let s='',current=states[t];
+ for(let p=-span;p<=span;p++){
+ const x=18+36*(p+span);
+ s+='<rect x="'+(x-16)+'" y="6" width="32" height="50" fill="'+(p?'#edf2f2':'#d5e4e6')+'" rx="4"/>';
+ if(!(p%2))s+='<text x="'+x+'" y="76" font-size="17" text-anchor="middle" fill="#46606b">'+p+'</text>';
+ }
+ for(let [p,d] of current)if(Math.abs(p)<=span){
+ let x=18+36*(p+span),y=d==1?20:42;
+ s+='<path stroke="'+(d==1?'#00796d':'#b34d14')+'" stroke-width="4" stroke-linecap="round" fill="none" d="M'+(x-d*10)+' '+y+'h'+(d*20)+'m'+(-d*7)+' -7l'+(d*7)+' 7l'+(-d*7)+' 7"/>';
+ }
+ let side=q=>current.filter(([p,d])=>p*q>span&&d==q).length;
+ return '<div class="track"><h2>'+title+'</h2><svg role="img" aria-label="'+title+'" viewBox="0 0 828 82">'+s+'</svg><div class="note">Utanför bilden på väg ut &nbsp; ← '+side(-1)+' &nbsp; · &nbsp; '+side(1)+' →</div><small>Slutläge vid steg '+(states.length-1)+' · '+outcome+'</small></div>'
+ }).join('')
+}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='Spela'}
+function set(t){$('time').value=t;draw()}
+$('time').oninput=()=>{stop();draw()};$('rule').onchange=$('stage').onchange=setup;
+$('restart').onclick=()=>{stop();set(0)};$('back').onclick=()=>{stop();set(+$('time').value-1)};
+$('next').onclick=()=>{stop();set(+$('time').value+1)};
+$('play').onclick=()=>{if(timer)return stop();if($('time').value==$('time').max)set(0);
+ $('play').textContent='Pausa';timer=setInterval(()=>{set(+$('time').value+1);if($('time').value==$('time').max)stop()},190)};
+setup();
+</script></html>
