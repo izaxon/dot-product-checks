@@ -1,0 +1,5 @@
+flags,region,trials,stored,anyRead,anyTurn,anyKept,anyTurnKept,tests,read,turn,kept,turnKept
+1,all,1244,51,51,51,51,0,306,270,168,51,0
+1,center,1244,0,0,0,0,0,0,0,0,0,0
+0,all,1244,0,0,0,0,0,0,0,0,0,0
+0,center,1244,0,0,0,0,0,0,0,0,0,0

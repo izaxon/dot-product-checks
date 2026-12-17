@@ -1,0 +1,66 @@
+{
+  "checks": {
+    "symmetric": {
+      "count": 36,
+      "good": [
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ]
+    },
+    "states": {
+      "Y": 4096,
+      "ring5": 1024,
+      "K4": 4096,
+      "diamond": 1024
+    },
+    "ringSteps": 1542,
+    "ladderSteps": 1542,
+    "junctionSteps": 2808
+  },
+  "Y": {
+    "ports": 156,
+    "trials": 1244,
+    "stored": 51,
+    "reads": 306
+  },
+  "register": [
+    {
+      "n": 8,
+      "hold": 40,
+      "duration": 680,
+      "words": 256,
+      "controls": 256,
+      "points": 8704
+    },
+    {
+      "n": 4,
+      "hold": 80,
+      "duration": 520,
+      "words": 16,
+      "controls": 16,
+      "points": 416
+    },
+    {
+      "n": 4,
+      "hold": 240,
+      "duration": 1160,
+      "words": 16,
+      "controls": 16,
+      "points": 416
+    }
+  ],
+  "independentReadBits": [
+    2048,
+    64,
+    64
+  ],
+  "reportFrames": 2400
+}

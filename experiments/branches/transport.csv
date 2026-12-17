@@ -1,0 +1,10 @@
+name,cycles,squares,starts,through
+cube,1,2,24,0
+cube,0,0,24,0
+K33,1,4,18,0
+K33,0,0,18,0
+Petersen,1,0,30,0
+Petersen,0,0,30,0
+ladder,1,1,1280,1280
+ladder,1,2,640,0
+ladder,0,0,1920,0

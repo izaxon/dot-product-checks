@@ -294,6 +294,7 @@ Start with the Swedish research notes. They separate model assumptions, numerica
 - [Resultat 24D – spontana par och ömsesidig påverkan](docs/spontaneous.md)
 - [Resultat 25A – hur lite information krävs för att en rörelse ska hålla sig kvar?](docs/bits.md)
 - [Resultat 25B – kan rörelse bära ett läsbart minne?](docs/moving-memory.md)
+- [Resultat 25C – måste en puls veta vad vänster och höger är?](docs/branches.md)
 
 Run `node experiments/audit/check.cjs` to cross-check the cubic-moment witness, the hub counterexample, the seven-query decision bound and the linear prediction for 24A without the simulation data.
 
@@ -366,3 +367,6 @@ Each study includes its commands and measurements. Open the interactive HTML fil
   Run the [reproduction steps](docs/bits.md#reproduktion) to verify the rule counts, period proofs and interactive cases.
 - **25B** [Memory carried by motion](docs/moving-memory.md) · [Space-time diagram](docs/rorligt-minne.svg) · [Interactive experiment](docs/rorligt-minne.html).
   Two moving bits per site support a localized memory. A timed probe can preserve or erase it. Read the [protocol](docs/25b-protocol.md) and [reproduction steps](docs/moving-memory.md#granskning-och-reproduktion).
+- **25C** [Routing without compass directions](docs/branches.md) · [Three snapshots](docs/vagval.svg) · [Interactive experiment](docs/vagval.html).
+  A symmetric junction reflects isolated pulses. Other arrivals or local four-cycles can select a route. Timed signals exchange a moving memory with a query at a Y junction.
+  See the [protocol](docs/25c-protocol.md) and [reproduction steps](docs/branches.md#reproduktion).
