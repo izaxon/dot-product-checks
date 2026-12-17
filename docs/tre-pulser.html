@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>25A · Tre pulser och ett minne</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;width:min(940px,100%);background:#f7f9f6;color:#132f40;font:17px/1.5 system-ui,sans-serif;padding:24px}header{color:#00776f;letter-spacing:.1em;font-size:14px;font-weight:700}
+h1{font-size:clamp(28px,5vw,41px);letter-spacing:-.03em;line-height:1.15;margin:10px 0}
+p{margin:12px 0}article{padding:20px;background:#102e3b;color:white;border-radius:12px;margin:18px 0}
+.row{display:flex;align-items:center;flex-wrap:wrap;gap:10px}select,button{font:inherit;background:#f7f9f6;color:#132f40;border:1px solid #aebfc2;padding:7px 10px;border-radius:6px;max-width:100%;cursor:pointer}
+button:hover{background:#d9ebe7}input{flex:1;accent-color:#00bfa7;min-width:80px}
+#clock{font-variant-numeric:tabular-nums}svg{display:block;width:100%;height:auto}#map{margin:12px 0}
+#stat{color:#a7eadc;font-weight:600}small{color:#c3d4d8}details{margin-top:20px}summary{cursor:pointer;font-weight:600}strong{color:#00776f}
+@media(max-width:560px){body{padding:12px;font-size:15px}article{padding:12px}button,select{padding:6px 8px}.row{gap:7px}}
+</style>
+<header>FÖRSÖK 25A &nbsp; / &nbsp; DISKRET INFORMATION</header>
+<h1>Kan en kollision lämna ett minne?</h1>
+<p>Varje plats på kedjan har tre bitar. Två kan röra sig åt varsitt håll. Den tredje stannar där den är. Två pulser som möts växlar den tredje biten. När en ensam puls når ett sparat spår vänder den.</p>
+<div class="row"><select id="example" aria-label="Startläge">
+<option>Tre pulser · period 8</option><option>Två pulser · ett spår</option>
+<option>En plats åt sidan · ingen fångst</option><option>Fyra pulser · period 398</option>
+</select>
+<select id="mode" aria-label="Minnesregel"><option>Med minne</option><option>Utan skrivning</option><option>Utan avläsning</option></select></div>
+<article>
+<div class="row"><b id="clock"></b><input type="range" min="0" max="40" value="8" id="t" aria-label="Tid"></div>
+<svg id="map" role="img" aria-label="Nuvarande läge och de senaste 24 stegen på kedjan"></svg>
+<div class="row"><button id="restart">Från start</button><button id="back">−1</button><button id="play">Spela</button><button id="next">+1</button><button id="jump">En period fram</button></div>
+<p id="stat"></p><small>Överst visas tillståndet nu. Pilar är pulser och orange prickar är minne. Under syns de senaste stegen med tiden nedåt. Omgivningen är tom och pulsens väg fortsätter utanför bilden.</small>
+</article>
+<p id="comment"></p>
+<p><strong>Prova själv.</strong> Välj tre pulser och stäng av avläsningen. Båda spåren finns kvar, men ingen puls stannar mellan dem. Flytta sedan en startplats ett steg. Pulser kan nu passera varandra mellan två platser utan att mötas.</p>
+<details><summary>Vad är inbyggt i regeln?</summary><p>Kedjan, klockan, rörelseriktningarna och minnesbiten är givna. Pulsantalet bevaras på hela kedjan. Ett spår kan skrivas utan att detta antal minskar. Försöket visar hur lokal periodisk rörelse kan bildas och säger inget om verkliga elementarpartiklar.</p></details>
+<script>
+const $=s=>document.getElementById(s);
+const setups=[[1<<18,(1<<2)|(1<<10),8,24],[1<<18,1<<10,0,12],
+ [1<<18,(1<<3)|(1<<10),0,12],[(1<<2)|(1<<22),1|(1<<18),398,6]];
+const notes=['Vid steg 4 skrivs ett spår på plats 14. Vid steg 8 skrivs ett till på plats 10. En puls går nu fram och tillbaka mellan dem.','Ett möte skriver ett spår. Båda pulserna fortsätter utåt.','Startplats 2 har flyttats till 3. Nu uteblir det andra mötet.','Två yttre spår bildas vid plats 1 och 20. De två inre pulserna skapar och släcker ett tredje spår. Från steg 6 upprepas hela det visade tillståndet efter 398 steg.'];
+let frames=[],timer=null,period=0;
+function count(x){let c=0;while(x){c+=x&1;x>>>=1}return c}
+function reset(){
+ stop();const j=$('example').selectedIndex,mode=$('mode').selectedIndex;
+ let [l,r,p,start]=setups[j],m=0;period=mode?0:p;frames=[];
+ $('t').max=j==3?810:60;$('t').value=mode?22:start;
+ for(let t=0;t<=+$('t').max;t++){
+  frames.push([l,r,m]);
+  l>>>=1;r=(r<<1)&0xffffff;
+  const b=mode==2?0:m&(l^r);
+  if(mode!=1)m^=l&r;
+  l^=b;r^=b;
+ }
+ $('comment').textContent=mode?'Kontrollförlopp. Pulserna passerar fritt och lämnar till slut hela det visade området.':notes[j];
+ draw();
+}
+function draw(){
+ const t=+$('t').value,[l,r,m]=frames[t],W=760,X=i=>44+30*i;
+ let s='',start=Math.max(0,t-24),Y=h=>98+(h-start)*10;
+ const path=(x,y,u,v,c,w=3)=>s+='<path d="M'+x+' '+y+' L'+u+' '+v+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>';
+ const txt=(x,y,v)=>s+='<text x="'+x+'" y="'+y+'" font-size="16" text-anchor="middle" fill="#cfe2e6">'+v+'</text>';
+ for(let i=0;i<24;i++){
+  const x=X(i);if(!(i%2))txt(x,18,i);
+  path(x,29,x,74,'#294859',24);
+  if(m>>i&1)s+='<circle cx="'+x+'" cy="67" r="6" fill="#ffb571"/>';
+  for(const [a,d,y] of [[l,-1,38],[r,1,51]])if(a>>i&1){
+    path(x-8*d,y,x+8*d,y,'#83efda');
+    for(let v of [-1,1])path(x+3*d,y+v*4,x+8*d,y,'#83efda');
+  }
+  path(x,98,x,338,'#294859',1);
+ }
+ for(let h=start;h<=t;h++){
+  let [a,b,c]=frames[h];
+  if(h==start||h==t&&t-start>=3)txt(16,Y(h)+4,h);
+  for(let i=0;i<24;i++){
+   if(c>>i&1)path(X(i),Y(h),X(i),Y(h)+(h==t?1:10),'#ffb571',4);
+   if(h<t)for(const [v,d] of [[a,-1],[b,1]])if(v>>i&1)path(X(i),Y(h),X(i+d),Y(h+1),'#83efda');
+  }
+ }
+ $('map').setAttribute('viewBox','0 0 '+W+' 353');$('map').innerHTML=s;
+ $('clock').textContent='Steg '+t;
+ $('stat').textContent='I bilden finns '+(count(l)+count(r))+' pulser och '+count(m)+' sparade spår.';
+ $('jump').disabled=!period||t+period>=frames.length;
+}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='Spela'}
+function set(t){$('t').value=t;draw()}
+$('play').onclick=()=>{if(timer)return stop();if(+$('t').value==frames.length-1)set(0);
+ $('play').textContent='Pausa';timer=setInterval(()=>{set(+$('t').value+1);if(+$('t').value>=frames.length-1)stop()},period>100?65:300)};
+$('t').oninput=()=>{stop();draw()};$('example').onchange=$('mode').onchange=reset;
+$('back').onclick=()=>{stop();set(+$('t').value-1)};$('next').onclick=()=>{stop();set(+$('t').value+1)};
+$('restart').onclick=()=>{stop();set(0)};$('jump').onclick=()=>{stop();set(+$('t').value+period)};reset();
+</script></html>

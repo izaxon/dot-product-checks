@@ -292,6 +292,7 @@ Start with the Swedish research notes. They separate model assumptions, numerica
 - [Resultat 24B – sitter en knuff kvar utan kantminne?](docs/impulse.md)
 - [Resultat 24C – två paket i ett enda vågfält](docs/coupling.md)
 - [Resultat 24D – spontana par och ömsesidig påverkan](docs/spontaneous.md)
+- [Resultat 25A – hur lite information krävs för att en rörelse ska hålla sig kvar?](docs/bits.md)
 
 Run `node experiments/audit/check.cjs` to cross-check the cubic-moment witness, the hub counterexample, the seven-query decision bound and the linear prediction for 24A without the simulation data.
 
@@ -359,3 +360,6 @@ Each study includes its commands and measurements. Open the interactive HTML fil
 - **24D** [Spontaneous pairs and reciprocal response](docs/spontaneous.md) · [Interactive report](docs/spontana-par.html) · [Overview](docs/spontana-par.png).
   Two concentrations formed in 48 of 128 trials. In 31 pairs, perturbing either one changed transport at the other beyond the replay control.
   Run `python experiments/spontaneous/verify.py` and `node experiments/spontaneous/check-report.cjs` to check the archived responses and the HTML.
+- **25A** [Minimal local information under specified constraints](docs/bits.md) · [Space-time diagram](docs/tre-pulser.svg) · [Interactive experiment](docs/tre-pulser.html).
+  Three pulses can create two persistent reflectors on a blank chain. A separate four-pulse enumeration tests the role of reading and writing memory.
+  Run the [reproduction steps](docs/bits.md#reproduktion) to verify the rule counts, period proofs and interactive cases.
