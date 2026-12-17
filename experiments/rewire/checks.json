@@ -1,0 +1,28 @@
+{
+  "validation": {
+    "allOnH": 1024,
+    "randomSteps": 768,
+    "parallelSteps": 32,
+    "peak": 6
+  },
+  "ensemble": [
+    {
+      "graphs": 70,
+      "pulses": 2,
+      "states": 10710,
+      "writes": 1440,
+      "forward": 360,
+      "reverse": 360,
+      "perGraph": 153
+    },
+    {
+      "graphs": 70,
+      "pulses": 3,
+      "states": 57120,
+      "writes": 1080,
+      "forward": 0,
+      "reverse": 0,
+      "perGraph": 816
+    }
+  ]
+}

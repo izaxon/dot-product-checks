@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>25D · Vägen som pulserna skriver</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;width:min(1040px,100%);background:#f4f6f1;color:#102f3b;font:16px/1.48 system-ui,sans-serif}
+section{padding:24px 32px}h1,h2,p{margin:0 0 10px}h1{font-size:clamp(29px,4.7vw,44px);line-height:1.13;letter-spacing:-.04em}
+header{font-weight:750;color:#006e68;font-size:13px;letter-spacing:.14em;margin-bottom:12px}
+h2{font-size:23px;line-height:1.2}.small,small{font-size:14px;color:#415b63}
+.row,.legend{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.legend{color:#e1eeee;justify-content:center;gap:18px;font-size:14px}
+.legend b:before{content:'';display:inline-block;width:11px;height:11px;background:var(--c);border-radius:100%;margin-right:7px}
+.legend .line:before{width:20px;height:3px;border-radius:1px;vertical-align:middle}
+figure{margin:15px 0 10px;padding:17px 18px 12px;color:#fff;background:#102e3b;border-radius:13px}
+.panels,.figures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.panels>div{text-align:center}.panels>div+div{border-left:1px solid #33515b}
+.panels h3{margin:10px 0 -3px;font-size:19px}
+svg{display:block;width:100%;height:auto;margin:auto}
+.panels svg{max-width:375px}
+.controls{margin:10px 0}
+button,select{font:inherit;background:white;color:#16333f;border:1px solid #b1c2c6;padding:6px 12px;border-radius:6px;cursor:pointer}
+button:hover,select:hover{background:#e2f5ee}
+input{flex:1;min-width:100px;accent-color:#00ae99}
+output{font-variant-numeric:tabular-nums;min-width:100px;text-align:right}
+#hint{font-size:15px;min-height:44px;background:white;padding:10px 14px;border-left:4px solid #007b74}
+.stats{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:8px;margin:12px 0}
+.stats div{background:#e1ece7;padding:12px 15px;border-radius:8px;font-size:14px}
+.stats b{display:block;font-size:23px;line-height:1.25}
+#extra{padding-top:0}table{width:100%;font-variant-numeric:tabular-nums;border-collapse:collapse}
+th,td{text-align:right;border-bottom:1px solid #c8d6d3;padding:6px}th:first-child,td:first-child{text-align:left}
+#extra p{margin:12px 0}
+@media(max-width:640px){section{padding:14px 12px}figure{padding:14px 6px}.row,.legend{gap:7px}button,select{font-size:14px;padding:6px 8px}.panels{gap:1px}.panels h3{font-size:14px}.stats div{font-size:12px;padding:9px 6px}.stats b{font-size:17px}.stats{gap:4px}table{font-size:13px}.legend{font-size:12px}.legend b:before{margin-right:4px}.controls input{order:6;flex-basis:100%}output{min-width:64px;font-size:14px}th,td{padding:4px}}
+</style>
+<main><section id="main">
+<header>FÖRSÖK 25D &nbsp; / &nbsp; DYNAMISK GEOMETRI</header>
+<h1>Vägen som pulserna skriver</h1>
+<p>Två pulser färdas medurs längs en sluten stege. En sond följer sex steg bakom. Till höger får pulserna byta förbindelser. Varje nod har hela tiden tre grannar.</p>
+<div class="row"><label for="size">Antal tvärpar</label><select id="size"><option>15</option><option selected>16</option><option>31</option><option>32</option><option>63</option><option>64</option></select>
+<button id="first">Första bytet</button><button id="cross">Sonden korsar</button><button id="last">Två varv</button></div>
+<figure>
+<div class="legend"><b style="--c:#66e8c1">Skrivpulser</b><b style="--c:#ffb857">Sond</b><b class="line" style="--c:#64c6fa">Bytta förbindelser</b></div>
+<div class="panels"><div><h3>Låst nät</h3><svg id="fixed" viewBox="0 0 380 380" role="img" aria-label="Oförändrade förbindelser"></svg></div>
+<div><h3>Föränderligt nät</h3><svg id="live" viewBox="0 0 380 380" role="img" aria-label="Pulsstyrda förbindelser"></svg></div></div>
+<div class="row controls"><button id="reset">Start</button><button id="back">−1</button><button id="play">Spela</button><button id="next">+1</button><input id="t" type="range" min="0" max="32" value="8" aria-label="Steg"><output id="clock"></output></div>
+</figure>
+<div id="hint"></div>
+<div class="stats"><div><b id="changed"></b>nodpar har ändrat avstånd</div><div><b id="delta"></b>kortare / längre avstånd</div><div><b id="shape"></b>nätets form utan nodnamn</div></div>
+<div class="small">Noderna ligger still i bilden så att vi kan följa dem. Korsande streck har ingen koppling i skärningspunkten. Avstånd mäts i antal kanter på den kortaste vägen.</div>
+</section>
+<section id="extra">
+<h2>Vad händer utan förberedda skrivpulser?</h2>
+<p>I 192 starter tändes i stället varje riktning slumpmässigt med sannolikhet ¼. Tabellen visar medianen av medelavståndet mellan noder före och efter 2N steg.</p>
+<div class="row"><label for="n">Antal noder N</label><select id="n"><option>64</option><option>128</option><option>256</option><option selected>512</option></select></div>
+<table><thead><tr><th>Startnät</th><th>Före</th><th>Efter</th><th>Förändring</th></tr></thead><tbody id="results"></tbody></table>
+<p>De tre familjerna behöll mycket olika avstånd. Pulserna kan ändra vilken väg som är kortast. Försöket visar ingen gemensam dimension eller hur ett rum skulle uppstå från ingenting.</p>
+<details><summary>Vad är uppmätt och vad är ritat?</summary><p>Sondens sida och alla avståndsmått kommer från körningarna. I just detta förlopp byts ett par länkar per steg. Bilden rekonstruerar länkarna från denna följd. Sonden gav exakt samma grafhistoria som när de två skrivpulserna kördes ensamma.</p>
+<p>Ett udda antal byten ger en vridning som ändrar vilka slingor som är möjliga. Vid ett jämnt antal kan man ge nätet dess ursprungliga form genom att byta namn på noderna i vissa tvärpar. Avståndet mellan två bestämda noder kan ändå ha ändrats.</p></details>
+</section></main>
+<script>
+const traces=TRACE_JSON,stats=DATA_JSON,$=id=>document.getElementById(id);
+let timer;
+function diagram(live,n,t,side){
+ const pos=(i,j)=>{const a=2*Math.PI*i/n-Math.PI/2,r=j?116:168;return [190+r*Math.cos(a),190+r*Math.sin(a)]};
+ const R=n>32?2.45:n>16?3.5:5;
+ let body='',nodes='',pulses='';
+ function line(p,q,c,w){body+='<line x1="'+p[0]+'" y1="'+p[1]+'" x2="'+q[0]+'" y2="'+q[1]+'" stroke="'+c+'" stroke-width="'+w+'"/>'}
+ function dot(p,r,c,edge,width){return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+r+'" fill="'+c+'" stroke="'+edge+'" stroke-width="'+width+'"/>'}
+ for(let i=0;i<n;i++){
+  const first=i||n;
+  const swap=live&&t>=first&&t<first+n;
+  line(pos(i,0),pos(i,1),'#43606e',1.6);
+  for(let j=0;j<2;j++){
+   const p=pos(i,j);
+   line(p,pos(i+1,swap?1-j:j),swap?'#64c6fa':'#849ea8',swap?2.7:1.9);
+   nodes+=dot(p,R,'#e1eaeb','#102e3b',1.3);
+   if(i===t%n)pulses+=dot(p,R+5,'#66e8c1','#102e3b',2);
+   if(i===(t-6+n)%n&&j===side)pulses+=dot(p,R+6,'#ffb857','#102e3b',2);
+  }
+ }
+ body+=nodes+pulses;
+ body+='<g text-anchor="middle" fill="#c2d7de" font-family="system-ui"><text x="190" y="170" font-size="17">Sondens sida</text><text x="190" y="205" font-size="27" font-weight="700" fill="#ffca7e">'+(side?'Inre':'Yttre')+'</text><text x="190" y="233" font-size="16">'+(live?t:0)+' byten</text></g>';
+ return body;
+}
+function draw(t){
+ const n=+$('size').value;t=Math.max(0,Math.min(2*n,t));$('t').max=2*n;$('t').value=t;
+ const [side,count,bip,less,more]=traces[n][t];
+ $('live').innerHTML=diagram(true,n,t,side);$('fixed').innerHTML=diagram(false,n,t,0);
+ $('clock').textContent='Steg '+t+' / '+2*n;$('changed').textContent=count+' av '+n*(2*n-1);
+ $('delta').textContent=less+' / '+more;
+ $('shape').textContent=t%2?'Ändrad':'Samma';
+ $('hint').textContent=t===0?'Alla tre pulserna startar på samma sätt i båda näten.':t===1?'Två nya länkar ger nätet en vridning. Nu ändras vilka slingor som kan ha udda längd.':t===8?'Sonden har just följt den första nya länken till den inre sidan. I det låsta nätet stannar den på utsidan.':t===2*n?'Alla ursprungliga länkar är tillbaka. '+(side?'Sonden är ändå på motsatt sida.':'Sonden är åter på startsidan.'):t<8?'Första länken byttes vid steg 1. Sonden når den efter sju steg till.':t%2?'Den nya formen kan inte fås bara genom att byta namn på noderna.':'Formen är densamma som från början. Enskilda nodpar kan ändå ha nya avstånd.';
+}
+function table(){
+ const names=['Stege','Sexkantsnät','Ring med extra parning'];
+ const fmt=x=>x.toFixed(2).replace('.',',');
+ $('results').innerHTML=stats.map((rows,i)=>{
+  const [n,a,b]=rows.find(x=>x[0]==+$('n').value);
+  return '<tr><td>'+names[i]+'</td><td>'+fmt(a)+'</td><td>'+fmt(b)+'</td><td>'+fmt(100*(b/a-1))+' %</td></tr>';
+ }).join('')
+}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='Spela'}
+$('size').onchange=()=>{stop();draw(8)};$('n').onchange=table;
+$('t').oninput=()=>{stop();draw(+$('t').value)};
+for(const k of ['first','cross','last','reset','back','next'])$(k).onclick=()=>{stop();const t=+$('t').value;
+ draw({first:1,cross:8,last:2*+$('size').value,reset:0,back:t-1,next:t+1}[k])};
+$('play').onclick=()=>{if(timer)return stop();if($('t').value===$('t').max)draw(0);
+ $('play').textContent='Pausa';timer=setInterval(()=>{draw(+$('t').value+1);if($('t').value===$('t').max)stop()},250)};
+draw(8);table();
+</script></html>

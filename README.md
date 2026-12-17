@@ -295,6 +295,7 @@ Start with the Swedish research notes. They separate model assumptions, numerica
 - [Resultat 25A – hur lite information krävs för att en rörelse ska hålla sig kvar?](docs/bits.md)
 - [Resultat 25B – kan rörelse bära ett läsbart minne?](docs/moving-memory.md)
 - [Resultat 25C – måste en puls veta vad vänster och höger är?](docs/branches.md)
+- [Resultat 25D – kan pulser ändra sitt eget rum?](docs/rewire.md)
 
 Run `node experiments/audit/check.cjs` to cross-check the cubic-moment witness, the hub counterexample, the seven-query decision bound and the linear prediction for 24A without the simulation data.
 
@@ -370,3 +371,6 @@ Each study includes its commands and measurements. Open the interactive HTML fil
 - **25C** [Routing without compass directions](docs/branches.md) · [Three snapshots](docs/vagval.svg) · [Interactive experiment](docs/vagval.html).
   A symmetric junction reflects isolated pulses. Other arrivals or local four-cycles can select a route. Timed signals exchange a moving memory with a query at a Y junction.
   See the [protocol](docs/25c-protocol.md) and [reproduction steps](docs/branches.md#reproduktion).
+- **25D** [Pulses that change their own network](docs/rewire.md) · [Snapshot](docs/vagen-som-skrivs.png) · [Interactive experiment](docs/vagen-som-skrivs.html).
+  A trailing pulse can use a path created by two earlier pulses and retain a trace after the graph returns. Three initial graph families remain separated in the scale test.
+  See the [protocol](docs/25d-protocol.md) and [reproduction steps](docs/rewire.md#granskning-och-reproduktion).
