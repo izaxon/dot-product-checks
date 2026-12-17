@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>25F · Ett rum som växer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ee;color:#123440;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1070px;margin:auto;padding:24px}h1,h2,p{margin:0 0 10px}h1{font-size:clamp(28px,5vw,43px);letter-spacing:-.04em}
+h2{font-size:18px}small{font-size:13px;font-weight:750;color:#006e69;text-transform:uppercase;letter-spacing:.13em}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+button,select{cursor:pointer;background:white;font:inherit;color:inherit;border:1px solid #aac0c0;border-radius:6px;padding:7px 12px}
+button:hover,select:hover{border-color:#0a786e}button[aria-pressed=true],#play{background:#007668;color:white;border-color:#007668}
+.grid{display:grid;grid-template-columns: minmax(0,1.9fr) minmax(285px,1fr);gap:18px;margin-top:16px}
+article{background:white;border:1px solid #d5e0dc;border-radius:14px;padding:16px}
+.dark{color:white;background:#0d2937;align-self:start}canvas{width:100%;display:block}
+#time{accent-color:#00b793;min-width:60px;flex:1;width:90px}
+.dark button{color:#102f3c;padding:6px 11px}#play{min-width:74px}
+.note{font-size:14px;opacity:.88}.legend{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;font-size:13px}
+#bits{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0 16px}
+#bits button{padding:5px 0}
+#prediction{background:#fff1cd;color:#5a4323;padding:10px 12px;border-radius:7px;margin-bottom:12px}
+.stat{display:flex;justify-content:space-between;align-items:baseline;gap:6px;border-bottom:1px solid #dae3df;padding:5px 0}
+.stat b{font-size:21px;font-variant-numeric:tabular-nums;color:#006e69}
+footer{padding:14px 0}
+@media(max-width:750px){main{padding:12px}.grid{grid-template-columns:1fr;gap:12px}.dark{padding:9px}.dark button{padding:5px 7px}.row{gap:6px}#play{min-width:60px}#step{font-size:14px}}
+</style>
+<main>
+<small>25F &nbsp; / &nbsp; Växande nät</small>
+<h1>Vilka noder förblir odelade?</h1>
+<p>Fyra noder har tre grannar var. När en puls kommer in delas noden i tre. Prova att vända alla tre pulserna vid A eller ändra en enda bit.</p>
+<div class="row"><label for="preset">Startmönster</label><select id="preset">
+<option value="7">Tre ut från A</option><option value="584">Tre in mot A</option><option value="1">En puls</option><option value="129">Två möts vid B</option><option value="4095">Alla bitar tända</option><option value="0">Tomt nät</option><option value="-1" disabled>Eget mönster</option></select>
+<button id="reverse">Vänd riktningarna</button></div>
+<div class="grid">
+<article class="dark">
+<div class="legend"><span style="color:#67efcc">● Aktiv förbindelse</span><span style="color:#ffc264">● Förblir odelad</span><span style="color:#a7bac7">● Övriga noder</span></div>
+<canvas id="graph" width="1460" height="1240" aria-label="Växande nät från fyra startnoder"></canvas>
+<div class="row"><button id="reset">Start</button><button id="back" aria-label="Föregående steg">−</button><button id="play">Spela</button><button id="next" aria-label="Nästa steg">+</button><input id="time" type="range" min="0" max="6" value="5" aria-label="Tidssteg"><b id="step"></b></div>
+</article>
+<article>
+<h2>De tolv startbitarna</h2>
+<div class="note">En grön knapp skickar en puls i pilens riktning vid starten.</div>
+<div id="bits"></div><div id="prediction" aria-live="polite"></div>
+<div class="stat">Noder <b id="nodes"></b></div>
+<div class="stat">Tända riktningar <b id="pulses"></b></div>
+<div class="stat">Delas i nästa steg <b id="splits"></b></div>
+<div class="stat">Startmönster <b id="mask"></b></div>
+</article>
+</div>
+<footer class="note">Gult visar en exakt förutsägelse från startbitarna. En grön linje har minst en tänd riktning. Avstånd räknas i länkar. Placeringen på skärmen och bokstäverna används enbart för visning. Vid hög täthet flyter enskilda noder ihop.</footer>
+</main>
+<script>
+"use strict";
+const assert=ok=>{if(!ok)throw Error('invalid')};
+const V=p=>Math.floor(p/3);
+function blank(n){return {n,link:new Int32Array(3*n).fill(-1),x:new Uint8Array(3*n)}}
+function join(g,p,q){g.link[p]=q;g.link[q]=p}
+function seed(type,pulses=[]){
+ const n={K4:4,K33:6,cube:8}[type],g=blank(n),d=new Uint8Array(n);
+ for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){
+  const diff=i^j;
+  if(type==="K4"||(type==="K33"?i<3&&j>=3:(diff&(diff-1))===0))
+   join(g,3*i+d[i]++,3*j+d[j]++);
+ }
+ for(const [u,v] of pulses){
+  const k=[0,1,2].find(i=>V(g.link[3*u+i])===v);
+  assert(k!==undefined);g.x[3*u+k]=1;
+ }
+ return g;
+}
+function draw(n,k,r){
+ const v=Int32Array.from({length:n},(_,i)=>i);
+ for(let i=0;i<k;i++){const j=i+Math.floor((n-i)*r());[v[i],v[j]]=[v[j],v[i]]}
+ return v.subarray(0,k);
+}
+function advance(g,{randomCount=null,random,quiet=false}={}){
+ const {n,link,x}=g,first=new Int32Array(n+1),split=new Uint8Array(n);
+ const histogram=[0,0,0,0];
+ if(randomCount!==null)for(const i of draw(n,randomCount,random))split[i]=1;
+ for(let v=0;v<n;v++){
+  const i=3*v,h=x[link[i]]+x[link[i+1]]+x[link[i+2]];
+  histogram[h]++;
+  if(randomCount===null)split[v]=+(h>0);
+  first[v+1]=first[v]+1+2*split[v];
+ }
+ const out=blank(first[n]),map=new Int32Array(3*n);
+ for(let v=0;v<n;v++)for(let i=0;i<3;i++){
+  const p=3*v+i;
+  if(!split[v]){map[p]=3*first[v]+i;continue}
+  const q=3*(first[v]+i);
+  map[p]=q;
+  join(out,q+1,3*(first[v]+(i+1)%3)+2);
+  out.x[q+1]=out.x[q+2]=x[link[p]];
+  if(!quiet)out.x[q]=x[link[3*v+(i+1)%3]]^x[link[3*v+(i+2)%3]];
+ }
+ for(let p=0;p<3*n;p++)out.link[map[p]]=map[link[p]];
+ return {out,first,split,map,histogram};
+}
+
+const $=id=>document.getElementById(id),ctx=$("graph").getContext("2d"),names="ABCD";
+const base=seed("K4"),slots=Array.from(base.link,(q,p)=>[V(p),V(q)]);
+let mask=7,t=5,frames=[],timer=null;
+function predict(m){
+ const x=(i,j)=>(m>>(i*3+j-Number(j>i)))&1;
+ return [0,1,2,3].filter(v=>{
+  const others=[0,1,2,3].filter(i=>i!==v),a={},p={};
+  if(others.some(i=>x(i,v)))return false;
+  for(const i of others){
+   const [j,k]=others.filter(u=>u!==i);
+   if(x(j,i)!==x(k,i))return false;
+   a[i]=x(j,i);p[i]=a[i]^x(v,i);
+  }
+  return others.every(i=>{const [j,k]=others.filter(u=>u!==i);return a[i]||p[j]===p[k]});
+ });
+}
+function initial(){
+ const angle=i=>-Math.PI/2-i*2*Math.PI/3;
+ return [0,1,2,3].map(i=>[0,1,2,3].filter(j=>j!==i).map(j=>{
+  const a=angle(i===3?j:i),d=i===3?102:j===3?139:288;
+  const w=i===3||j===3?0:((j-i+3)%3===1?-192:192);
+  return [365+d*Math.cos(a)-w*Math.sin(a),305+.93*(d*Math.sin(a)+w*Math.cos(a))];
+ }));
+}
+function create(m){
+ let g=seed("K4"),xy=initial(),ids=[0,1,2,3];
+ for(let p=0;p<12;p++)g.x[p]=(m>>p)&1;
+ const states=[];
+ for(let s=0;s<=6;s++){
+  const r=advance(g);
+  states.push({g,xy,ids,splits:(r.out.n-g.n)/2});
+  if(s===6)break;
+  const pos=[],id=[];
+  for(let u=0;u<g.n;u++){
+   if(!r.split[u]){pos.push(xy[u]);id.push(ids[u]);continue}
+   for(let i=0;i<3;i++){
+    const a=xy[u][i];
+    pos.push([0,1,2].map(j=>a.map((v,k)=>v+.47*(xy[u][(i+j)%3][k]-v))));
+    id.push(-1);
+   }
+  }
+  g=r.out;xy=pos;ids=id;
+ }
+ return states;
+}
+function draw(){
+ const {g,xy,ids,splits}=frames[t],still=predict(mask),points=xy.map(a=>[0,1].map(k=>(a[0][k]+a[1][k]+a[2][k])/3));
+ ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,730,620);
+ const w=[3,3,2.4,1.9,1.45,1.1,.8][t];
+ for(const lit of [false,true]){
+  ctx.beginPath();
+  for(let p=0;p<g.link.length;p++){
+   const q=g.link[p];if(p>q||Boolean(g.x[p]||g.x[q])!==lit)continue;
+   ctx.moveTo(...points[V(p)]);ctx.lineTo(...points[V(q)]);
+  }
+  ctx.strokeStyle=lit?'#67efcc':'#597786';ctx.lineWidth=w;ctx.stroke();
+ }
+ for(let i=0;i<g.n;i++){
+  const [a,b]=points[i],id=ids[i];
+  ctx.fillStyle=still.includes(id)?'#ffc264':'#e0ebed';ctx.beginPath();
+  ctx.arc(a,b,id>=0?17:[13,9,6.3,4,2.7,1.65,1.05][t],0,2*Math.PI);ctx.fill();
+  if(id>=0){ctx.font="bold 19px system-ui";ctx.fillStyle="#0d2937";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(names[id],a,b)}
+ }
+ $("nodes").textContent=g.n;$("pulses").textContent=g.x.reduce((a,b)=>a+b,0);$("splits").textContent=splits;
+ $("time").value=t;$("step").textContent="Steg "+t+"/6";$("mask").textContent=mask;
+ $("prediction").textContent=still.length?"Delas aldrig · "+still.map(i=>names[i]).join(", "):"Alla fyra startnoder kommer att delas.";
+}
+function stop(){clearInterval(timer);timer=null;$("play").textContent="Spela"}
+function select(m){
+ stop();mask=m;frames=create(m);
+ $("preset").value=[7,584,1,129,4095,0].includes(m)?String(m):"-1";
+ [...$("bits").children].forEach((b,p)=>b.setAttribute("aria-pressed",Boolean(m&(1<<p))));draw();
+}
+slots.forEach(([u,v],p)=>{
+ const b=document.createElement("button");b.textContent=names[u]+" → "+names[v];b.onclick=()=>select(mask^(1<<p));$("bits").append(b);
+});
+$("preset").onchange=e=>select(+e.target.value);
+$("reverse").onclick=()=>select(Array.from(base.link,(q,p)=>((mask>>q)&1)<<p).reduce((a,b)=>a+b,0));
+function jump(i){stop();t=Math.min(6,Math.max(0,i));draw()}
+$("time").oninput=e=>jump(+e.target.value);
+$("reset").onclick=()=>jump(0);$("back").onclick=()=>jump(t-1);$("next").onclick=()=>jump(t+1);
+$("play").onclick=()=>{if(timer)return stop();if(t===6)t=0;draw();$("play").textContent="Paus";timer=setInterval(()=>{t++;draw();if(t===6)stop()},700)};
+select(mask);
+</script></html>

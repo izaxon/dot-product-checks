@@ -297,6 +297,7 @@ Start with the Swedish research notes. They separate model assumptions, numerica
 - [Resultat 25C – måste en puls veta vad vänster och höger är?](docs/branches.md)
 - [Resultat 25D – kan pulser ändra sitt eget rum?](docs/rewire.md)
 - [Resultat 25E – kan ordning i pulserna bli ordning i rummet?](docs/order.md)
+- [Resultat 25F – kan ett rum växa från fyra noder?](docs/growth.md)
 
 Run `node experiments/audit/check.cjs` to cross-check the cubic-moment witness, the hub counterexample, the seven-query decision bound and the linear prediction for 24A without the simulation data.
 
@@ -378,3 +379,6 @@ Each study includes its commands and measurements. Open the interactive HTML fil
 - **25E** [Signal correlations and graph memory](docs/order.md) · [Snapshot](docs/natets-minne.png) · [Interactive results](docs/natets-minne.html).
   Port choices leave a small readable trace on fresh networks. The large-scale geometry test failed. A [counting argument](docs/25e-bound.md) bounds the formation of short cycles from uniform cubic graphs.
   See the [main protocol](docs/25e-protocol.md), [separate memory test](docs/25e-memory-protocol.md) and [reproduction steps](docs/order.md#reproduktion).
+- **25F** [A growing network from four vertices](docs/growth.md) · [Snapshot](docs/vaxande-rum.png) · [Interactive experiment](docs/vaxande-rum.html).
+  Signal locations affect which vertices split, but random locations give similar distance scaling. A local inverse recovers the seed. An exact criterion predicts which vertices never split.
+  See the [protocol](docs/25f-protocol.md), [proofs](docs/25f-math.md) and [reproduction steps](docs/growth.md#reproduktion).
