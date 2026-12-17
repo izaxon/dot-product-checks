@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>25E · Nätets minne</title>
+<style>
+*{box-sizing:border-box}body{background:#f6f6f1;color:#102f3c;margin:0;font:16px/1.48 system-ui,sans-serif}
+main{max-width:980px;margin:auto;padding:26px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+small{font-size:13px;font-weight:700;color:#006e69;letter-spacing:.12em;text-transform:uppercase}
+h1,h2,p{margin:0 0 9px}h1{font-size:clamp(28px,5vw,43px);letter-spacing:-.04em}h2{font-size:21px}
+select{font:inherit;border:1px solid #9aafaf;border-radius:6px;padding:6px;background:white;color:inherit}
+article{background:white;border:1px solid #dde4de;border-radius:14px;padding:20px;margin-top:16px;break-inside:avoid}
+.dark{color:white;background:#102f3c} .mint{color:#70edcd}.gold{color:#ffc065}
+#chart{display:flex;gap:3px;margin:18px 0 16px}
+.tick{flex:1;min-width:0;text-align:center;border:0;border-bottom:3px solid transparent;padding:8px 0 4px;color:#c3d6db;background:none;cursor:pointer;font:inherit;font-size:14px}
+.tick[aria-pressed=true],.tick:hover{background:#244751;border-color:#ffc065}
+.bars{height:110px;display:flex;gap:3px;align-items:end;justify-content:center;border-bottom:1px solid #79919a;background:linear-gradient(transparent 49%,#31505c 49%,#31505c 50%,transparent 50%);margin-bottom:5px}
+.bars i{width:24%;max-width:26px;border-radius:3px 3px 0 0}.c{background:#70edcd}.d{background:#ffc065}
+#detail{font-variant-numeric:tabular-nums;font-weight:650} .note{font-size:14px;opacity:.85}
+b.number{font-size:32px;letter-spacing:-.04em;display:block;color:#006e69}
+#dots{display:grid;grid-template-columns:repeat(24,1fr);gap:4px;margin:14px 0}
+#dots button{border:0;cursor:pointer;color:#fff;border-radius:4px;font-size:16px;padding:6px 0}
+#dots button:hover,#dots [aria-pressed=true]{outline:2px solid #102f3c;outline-offset:1px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}th,td{text-align:right;padding:8px 4px;border-bottom:1px solid #dae3df}th:first-child,td:first-child{text-align:left}
+@media(max-width:630px){main{padding:12px}article{padding:13px}.tick{font-size:12px}#dots{grid-template-columns:repeat(12,1fr)}th,td{font-size:12px;padding:6px 2px}h2{font-size:19px}}
+</style>
+<main>
+<header><small>Försök 25E · 17 december 2026</small><label>Antal noder <select id="size"><option>128</option><option>256</option><option>512</option><option selected>1024</option></select></label></header>
+<h1>Vad minns nätet?</h1>
+<p>Varje nät får lika många pulser i fyra olika mönster. Vi läser enbart av kopplingarna och jämför med startkartan. Inga nya pulser tillförs.</p>
+<article class="dark">
+<h2>1 &nbsp; Skillnaden mellan två mönster krymper</h2>
+<p>Vi följer två utvalda länkar på varje försöksplats. Staplarna visar andelen platser där båda länkarna finns kvar eller båda har försvunnit.</p>
+<div class="row"><b class="mint">C &nbsp; Lika val</b><b class="gold">D &nbsp; Motsatta val</b><span>Hela höjden = 100 %</span></div>
+<div id="chart"></div><div id="detail" aria-live="polite"></div>
+<div class="note">Välj en mätpunkt. Avstånden i tid varierar. Slut är medelvärdet över de 16 sista stegen. Varje mätpunkt bygger på 24 nät.</div>
+</article>
+<article id="memory">
+<h2>2 &nbsp; Ett enskilt vägval lämnar ett svagt spår</h2>
+<p>Efterprov på nya nät med lokala par. Om bara en av de två möjliga ingångarna finns kvar väljer vi den. Annars räknar vi med en rättvis slantsingling.</p>
+<div class="row"><div><b class="number" id="acc"></b>förväntad träffandel</div><div><b class="number" id="pos"></b>nät med fler rätt än fel</div><div><b class="number" id="guess"></b>tvetydiga fall</div></div>
+<div id="dots"></div>
+<div id="seed" aria-live="polite"></div>
+<div class="note">Välj ett nät. Grönt plus betyder fler rätt än fel, brunt minus färre. Varje ruta sammanfattar de sista 16 stegen för ett nät.</div>
+</article>
+<article>
+<h2>3 &nbsp; Fler byten, nästan samma avstånd</h2>
+<table><thead><tr><th>Start</th><th>Byten</th><th>Länkar kvar</th><th>Avstånd</th><th>Inom 4</th></tr></thead><tbody id="results"></tbody></table>
+<p class="note">Byten är medelantalet fram till sista steget. Övriga kolumner bygger på de sista 16 stegen. Avstånd är medianen av nätens medelavstånd. Inom 4 är medelantalet noder inom fyra steg, med startnoden inräknad.</p>
+<div id="gate"></div>
+</article>
+</main>
+<script>
+const data={"128":{"seq":[["0",1.0,1.0],["1",1.0,0.0],["2",1.0,0.0],["3",0.7083333333333334,0.6145833333333334],["4",0.6666666666666666,0.6458333333333334],["8",0.6979166666666666,0.6354166666666666],["128",0.6666666666666666,0.71875],["Slut",0.6907552083333334,0.6634114583333334]],"summary":[{"n":"128","arm":"A","restricted":"0.0","first":"1.0","score":"0.962890625","mean":"5.164033984887631","b4":"40.335489908854164","b8":"127.6343994140625","squares":"1.8098958333333333","retained":"0.978515625","writes":"165.72395833333334","medianD":"5.164074034202756","endWrites":"170.79166666666666"},{"n":"128","arm":"B","restricted":"76.65222598379364","first":"0.5104166666666666","score":"0.67578125","mean":"5.165342476111385","b4":"40.311971028645836","b8":"127.6461181640625","squares":"2.0755208333333335","retained":"0.8443060980902778","writes":"817.5208333333334","medianD":"5.164154773622047","endWrites":"840.4583333333334"},{"n":"128","arm":"C","restricted":"80.65222598379364","first":"1.0","score":"0.6907552083333334","mean":"5.164587626619915","b4":"40.301310221354164","b8":"127.65022786458333","squares":"2.0729166666666665","retained":"0.8417154947916666","writes":"825.2135416666666","medianD":"5.1686877153051185","endWrites":"847.7916666666666"},{"n":"128","arm":"D","restricted":"80.65222598379364","first":"0.0","score":"0.6634114583333334","mean":"5.159041917855971","b4":"40.3814697265625","b8":"127.66316731770833","squares":"2.0729166666666665","retained":"0.8333604600694444","writes":"817.21875","medianD":"5.159702571358268","endWrites":"840.0416666666666"}],"samples":[],"unknown":null},"256":{"seq":[["0",1.0,1.0],["1",1.0,0.0],["2",1.0,0.0],["3",0.65625,0.5677083333333334],["4",0.6354166666666666,0.6145833333333334],["8",0.6614583333333334,0.59375],["256",0.671875,0.703125],["Slut",0.6904296875,0.6982421875]],"summary":[{"n":"256","arm":"A","restricted":"0.0","first":"0.9895833333333334","score":"0.9674479166666666","mean":"6.1130074295343135","b4":"43.29693603515625","b8":"244.45528157552084","squares":"1.8385416666666667","retained":"0.9828016493055556","writes":"629.5","medianD":"6.1063342524509805","endWrites":"639.0416666666666"},{"n":"256","arm":"B","restricted":"156.11078940122","first":"0.4479166666666667","score":"0.6705729166666666","mean":"6.1151346443525325","b4":"43.236246744791664","b8":"244.3726806640625","squares":"2.0390625","retained":"0.8131646050347222","writes":"3038.4635416666665","medianD":"6.108876187193628","endWrites":"3080.6666666666665"},{"n":"256","arm":"C","restricted":"164.11078940122","first":"1.0","score":"0.6904296875","mean":"6.118160791334763","b4":"43.224894205729164","b8":"244.14656575520834","squares":"2.0598958333333335","retained":"0.8204413519965278","writes":"3053.5","medianD":"6.115768612132353","endWrites":"3096.25"},{"n":"256","arm":"D","restricted":"164.11078940122","first":"0.0","score":"0.6982421875","mean":"6.114070478451797","b4":"43.2923583984375","b8":"244.392333984375","squares":"1.7890625","retained":"0.8174981011284722","writes":"3082.7526041666665","medianD":"6.108642578125","endWrites":"3125.25"}],"samples":[],"unknown":null},"512":{"seq":[["0",1.0,1.0],["1",1.0,0.0],["2",1.0,0.0],["3",0.6848958333333334,0.578125],["4",0.6666666666666666,0.6588541666666666],["8",0.6640625,0.6640625],["512",0.6953125,0.6588541666666666],["Slut",0.66845703125,0.68310546875]],"summary":[{"n":"512","arm":"A","restricted":"0.0","first":"0.9895833333333334","score":"0.9796549479166666","mean":"7.095518705662916","b4":"44.65129597981771","b8":"402.3334452311198","squares":"1.5078125","retained":"0.9845208062065972","writes":"2865.3802083333335","medianD":"7.095111884249633","endWrites":"2886.5833333333335"},{"n":"512","arm":"B","restricted":"315.5222721023911","first":"0.5338541666666666","score":"0.67236328125","mean":"7.095317385201351","b4":"44.62572224934896","b8":"402.37274169921875","squares":"1.8020833333333333","retained":"0.8126152886284722","writes":"12622.0078125","medianD":"7.091979383255871","endWrites":"12711.0"},{"n":"512","arm":"C","restricted":"331.5222721023911","first":"1.0","score":"0.66845703125","mean":"7.096036110994323","b4":"44.642232259114586","b8":"402.20360310872394","squares":"1.671875","retained":"0.8104756673177084","writes":"12656.4453125","medianD":"7.093548380931996","endWrites":"12743.0"},{"n":"512","arm":"D","restricted":"331.5222721023911","first":"0.0","score":"0.68310546875","mean":"7.094290855890462","b4":"44.63837687174479","b8":"402.52329508463544","squares":"1.6744791666666667","retained":"0.8091600206163194","writes":"12711.739583333334","medianD":"7.092554618701076","endWrites":"12798.208333333334"}],"samples":[0.056640625,0.1025390625,-0.0087890625,0.0927734375,0.041015625,0.12890625,0.1259765625,0.033203125,0.1591796875,0.17578125,0.0537109375,0.0625,0.056640625,0.0810546875,0.0068359375,0.2392578125,-0.052734375,0.1240234375,-0.068359375,0.0380859375,0.1806640625,0.048828125,-0.0361328125,0.0087890625,0.177734375,0.1123046875,0.060546875,0.1357421875,0.0556640625,0.0166015625,0.03125,0.044921875,0.0498046875,0.0224609375,0.0478515625,-0.037109375,0.119140625,0.0263671875,0.06640625,0.068359375,0.2021484375,0.0380859375,0.1318359375,0.1708984375,0.119140625,0.0859375,0.1767578125,0.021484375],"unknown":0.4817911783854167},"1024":{"seq":[["0",1.0,1.0],["1",1.0,0.0],["2",1.0,0.0],["3",0.6549479166666666,0.5364583333333334],["4",0.6341145833333334,0.59765625],["8",0.6341145833333334,0.5963541666666666],["1024",0.6861979166666666,0.7005208333333334],["Slut",0.7246907552083334,0.6932779947916666]],"summary":[{"n":"1024","arm":"A","restricted":"0.0","first":"0.98046875","score":"0.9658203125","mean":"8.098920601515088","b4":"45.27013142903646","b8":"542.4931233723959","squares":"1.8932291666666667","retained":"0.9838443332248263","writes":"11337.453125","medianD":"8.100641960971867","endWrites":"11379.583333333334"},{"n":"1024","arm":"B","restricted":"634.8424148369206","first":"0.48828125","score":"0.721923828125","mean":"8.100049950782077","b4":"45.25104777018229","b8":"542.1282043457031","squares":"2.0364583333333335","retained":"0.7923600938585069","writes":"49344.2109375","medianD":"8.098038450597201","endWrites":"49511.75"},{"n":"1024","arm":"C","restricted":"666.8424148369206","first":"1.0","score":"0.7246907552083334","mean":"8.098779697610874","b4":"45.25575256347656","b8":"542.5787760416666","squares":"2.1536458333333335","retained":"0.7867346869574653","writes":"48667.671875","medianD":"8.09710245887555","endWrites":"48829.666666666664"},{"n":"1024","arm":"D","restricted":"666.8424148369206","first":"0.0","score":"0.6932779947916666","mean":"8.09926805841142","b4":"45.26215108235677","b8":"542.5462239583334","squares":"1.9505208333333333","retained":"0.7954525417751735","writes":"49475.546875","medianD":"8.097427979708883","endWrites":"49642.833333333336"}],"samples":[0.146484375,0.02197265625,0.0400390625,0.14697265625,0.1396484375,-0.009765625,0.1171875,0.09375,0.06103515625,0.06201171875,0.0322265625,0.04248046875,0.103515625,0.138671875,0.13525390625,0.03515625,0.0107421875,0.1416015625,0.1240234375,0.12939453125,0.0888671875,0.07373046875,0.0947265625,0.12451171875,0.05517578125,0.083984375,0.0615234375,0.01171875,0.04833984375,0.0791015625,0.0302734375,0.111328125,0.1572265625,0.0751953125,0.10986328125,0.0107421875,-0.0390625,0.0380859375,0.11181640625,0.0927734375,0.1103515625,0.03076171875,0.02783203125,0.09423828125,0.1015625,0.0478515625,0.169921875,0.0966796875],"unknown":0.5216064453125}},$=id=>document.getElementById(id);
+const fmt=(x,k=1)=>Number(x).toLocaleString('sv-SE',{minimumFractionDigits:k,maximumFractionDigits:k}),pct=x=>fmt(100*x)+' %';
+function choose(id,i){[...$(id).children].forEach((el,j)=>el.setAttribute('aria-pressed',j===i))}
+function draw(){
+ const n=+$('size').value,{seq,summary,samples}=data[n];
+ $('chart').replaceChildren();$('dots').replaceChildren();
+ seq.forEach(([t,c,d],i)=>{
+  const b=document.createElement('button');b.className='tick';
+  b.innerHTML='<span class="bars"><i class="c" style="height:'+100*c+'%"></i><i class="d" style="height:'+100*d+'%"></i></span>'+t;
+  b.setAttribute('aria-label',t+' · C '+pct(c)+' · D '+pct(d));
+  b.onclick=()=>{choose('chart',i);$('detail').textContent=(i===7?'Steg '+(2*n-15)+'–'+2*n:'Steg '+t)+'     ·     C '+pct(c)+'     ·     D '+pct(d)+'     ·     Skillnad '+fmt(100*(c-d))+' procentenheter'};
+  $('chart').append(b);
+ });
+ $('chart').children[1].click();
+ $('memory').hidden=!samples.length;
+ if(samples.length){
+  $('acc').textContent=fmt(50*(1+samples.reduce((a,b)=>a+b)/48),2)+' %';
+  $('pos').textContent=samples.filter(v=>v>0).length+' av 48';
+  $('guess').textContent=pct(n===512?data[512].unknown:data[1024].unknown);
+  samples.forEach((v,i)=>{
+   const b=document.createElement('button');b.style.background=v>0?'#006e69':'#97512e';b.textContent=v>0?'+':v<0?'−':'0';
+   b.setAttribute('aria-label','Frö '+(250600+i)+' · '+pct((1+v)/2));
+   b.onclick=()=>{choose('dots',i);$('seed').textContent='Frö '+(250600+i)+' · Förväntad träffandel '+pct((1+v)/2)};
+   $('dots').append(b);
+  });
+  $('dots').children[0].click();
+ }
+ $('results').innerHTML=summary.map((r,i)=>'<tr><td>'+['A · Fritt','B · Par','C · Lika','D · Motsatta'][i]+'</td><td>'+fmt(r.endWrites,0)+'</td><td>'+pct(r.retained)+'</td><td>'+fmt(r.medianD,3)+'</td><td>'+fmt(r.b4,2)+'</td></tr>').join('');
+ $('gate').textContent=n>=512?'0 av 24 nät nådde båda gränserna för C jämfört med A. Vi krävde minst 5 % längre medelavstånd och minst 5 % färre noder inom fyra steg.':'Förhandskraven prövades vid 512 och 1 024 noder. Välj en av dem för att se efterprovet.';
+}
+$('size').onchange=draw;draw();
+</script></html>

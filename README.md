@@ -296,6 +296,7 @@ Start with the Swedish research notes. They separate model assumptions, numerica
 - [Resultat 25B – kan rörelse bära ett läsbart minne?](docs/moving-memory.md)
 - [Resultat 25C – måste en puls veta vad vänster och höger är?](docs/branches.md)
 - [Resultat 25D – kan pulser ändra sitt eget rum?](docs/rewire.md)
+- [Resultat 25E – kan ordning i pulserna bli ordning i rummet?](docs/order.md)
 
 Run `node experiments/audit/check.cjs` to cross-check the cubic-moment witness, the hub counterexample, the seven-query decision bound and the linear prediction for 24A without the simulation data.
 
@@ -374,3 +375,6 @@ Each study includes its commands and measurements. Open the interactive HTML fil
 - **25D** [Pulses that change their own network](docs/rewire.md) · [Snapshot](docs/vagen-som-skrivs.png) · [Interactive experiment](docs/vagen-som-skrivs.html).
   A trailing pulse can use a path created by two earlier pulses and retain a trace after the graph returns. Three initial graph families remain separated in the scale test.
   See the [protocol](docs/25d-protocol.md) and [reproduction steps](docs/rewire.md#granskning-och-reproduktion).
+- **25E** [Signal correlations and graph memory](docs/order.md) · [Snapshot](docs/natets-minne.png) · [Interactive results](docs/natets-minne.html).
+  Port choices leave a small readable trace on fresh networks. The large-scale geometry test failed. A [counting argument](docs/25e-bound.md) bounds the formation of short cycles from uniform cubic graphs.
+  See the [main protocol](docs/25e-protocol.md), [separate memory test](docs/25e-memory-protocol.md) and [reproduction steps](docs/order.md#reproduktion).
