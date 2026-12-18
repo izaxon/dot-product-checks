@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>25N · En bit per länk</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ee;color:#113735;font:16px/1.49 system-ui,sans-serif}
+main{width:min(980px,94%);margin:26px auto}small{font-size:.77rem;letter-spacing:.16em;font-weight:750;color:#006e60}
+h1{font:normal clamp(34px,5vw,50px)/1.08 Georgia,serif;letter-spacing:-.03em;margin:10px 0}
+p{margin:8px 0 16px;max-width:84ch}nav,aside{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+nav{margin:16px 0 12px}button,select{background:transparent;color:inherit;border:1px solid #90a5a0;border-radius:20px;padding:7px 13px;font:inherit;cursor:pointer;max-width:100%}
+button.primary{background:#006e60;border-color:#006e60;color:white;font-weight:600}button:hover{border-color:#006e60}button:disabled,select:disabled{opacity:.5;cursor:default}
+article{background:#102e33;border-radius:18px;color:#f5fbf7;padding:12px 17px}h2{font-size:1.13rem;margin:0}svg{width:100%;display:block}
+section{display:grid;grid-template-columns:1.14fr 1fr;gap:24px;align-items:center}article p{font-size:.92rem;color:#c6dedb;margin:4px 0 10px}
+strong{color:#006e60}aside{margin:14px 0}label{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+details{border-top:1px solid #bdcbc4;padding:12px 0}summary{cursor:pointer;font-weight:650}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:right;border-bottom:1px solid #ccd6cf;padding:7px 2px}th:first-child,td:first-child{text-align:left}
+#data{min-height:84px}input{width:100%;accent-color:#006e60}#hint{font-size:.93rem}
+@media(max-width:720px){section{grid-template-columns:1fr;gap:14px}article{padding:10px}main{margin-top:16px}nav,aside{gap:6px}button,select{padding:6px 9px}}
+</style>
+<main><small>25N  /  VÅGOR OCH FLÖDEN</small>
+<h1>En bit per länk</h1>
+<p>Följ ett mönster av tända länkar. Den långa grenen ligger bak och den korta visar framåt. Vid ett möte byter grenarna plats. Båda pulserna vänder.</p>
+<nav><label>Start<select id="seed"></select></label><label>Förtur<select id="mode"><option value="alternate">Växelvis</option><option value="A">Alltid turkos</option><option value="B">Alltid gul</option></select></label></nav>
+<section>
+<article><svg viewBox="0 0 460 460" role="img"></svg><p id="caption"></p></article>
+<div><h2 id="title"></h2><p id="data" aria-live="polite"></p>
+<aside><button id="restart">Börja om</button><button id="one">Ett steg</button><button class="primary" id="skip">Nästa möte</button></aside>
+<label>Regelsteg <output></output><input type="range" min="0" value="0" id="pos"></label>
+<table><thead><tr><th id="kind">Möte</th><th>Framsteg</th><th>Mellanrum</th></tr></thead><tbody></tbody></table>
+<p id="hint"></p></div></section>
+<p>Visningen följer den valda tända komponenten. Släckta länkar och övriga komponenter är dolda. Noderna placeras om längs cirkeln vid varje steg. Geometrin på skärmen styr inga beslut.</p>
+<details><summary>Varifrån kommer exemplen?</summary>
+<p>Paren hittades i ett efterprov med 1 048 576 slumpmässiga bitstarter. Den ensamma pulsen kommer från huvudförsöket. Exemplen är valda för att visa sällsynta träffar. De små hålen i noderna på ringen markerar ursprungliga noder. Färger och markeringar används bara i visningen.</p>
+<p>Ett framsteg flyttar grenarna framåt och lägger till två noder i nätet, varav en på ringen. Ett möte räknas som ett eget regelsteg utan tillväxt. Det är antalet framsteg mellan möten som fördubblas.</p></details>
+</main><script>
+"use strict";
+"use strict";
+// A plain Map<vertex,Map<neighbor,bit>>. No node data or port order.
+// The caller chooses which enabled pattern fires. H,T etc. exist only
+// during one local match; no labels survive in the state.
+function join(g,u,v,b){
+ if(u===v||g.get(u).has(v))throw Error("loop or duplicate");
+ g.get(u).set(v,b);g.get(v).set(u,b);
+}
+function cut(g,u,v,b){
+ if(g.get(u).get(v)!==b||g.get(v).get(u)!==b)throw Error("wrong old bit");
+ g.get(u).delete(v);g.get(v).delete(u);
+}
+function adjacent(g,u,b=1){
+ const a=[];for(const [v,x] of g.get(u))if(b===x)a.push(v);
+ return a;
+}
+function deg(g,u){let n=0;for(const x of g.get(u).values())n+=x;return n}
+function next(g,u,prev){
+ for(const [v,b] of g.get(u))if(b&&v!==prev)return v;
+}
+function read(g,h){
+ if(deg(g,h)!==3)return;
+ const hot=adjacent(g,h),leaves=hot.filter(v=>deg(g,v)===1);
+ if(leaves.length!==1)return;
+ const b=leaves[0];
+ let found;
+ for(const t of hot){
+  if(deg(g,t)!==3)continue;
+  const side=adjacent(g,t).filter(v=>v!==h);
+  if(side.some(v=>deg(g,v)<2))continue;
+  const arms=side.filter(v=>deg(g,v)===2&&deg(g,next(g,v,t))===1);
+  if(arms.length!==1)continue;
+  const p=arms[0],q=next(g,p,t),r=side.find(v=>v!==p);
+  const f=hot.find(v=>v!==b&&v!==t);
+  if(new Set([r,t,h,f,p,q,b]).size!==7)continue;
+  if(found)return;
+  found={r,t,h,f,p,q,b};
+ }
+ return found;
+}
+function match(g,h){
+ const a=read(g,h);if(!a)return;
+ const {r,t,f,p,q,b}=a;
+ if(deg(g,f)===2){
+  const x=next(g,f,h);
+  if(deg(g,x)<2||[t,h,p,q,b].includes(x))return;
+  return {a};
+ }
+ const d=read(g,f);
+ if(d&&d.f===h&&new Set([h,t,p,q,b,d.h,d.t,d.p,d.q,d.b]).size===10&&
+    ![d.p,d.q,d.b,d.h,d.t].includes(r)&&![t,h,p,q,b].includes(d.r))
+  return {a,d};
+}
+function flip(g,{t,h,p,b}){
+ cut(g,t,p,1);cut(g,h,b,1);join(g,t,b,1);join(g,h,p,1);
+}
+function apply(g,{a,d},fresh){
+ if(d){flip(g,a);flip(g,d);return}
+ // r-t-h-f becomes r-z-t-h-f. Old h and f carry the new
+ // branches. The cold wire at p is subdivided to support z.
+ const {r,t,h,f,p,b}=a,z=fresh(),c=fresh();
+ g.set(z,new Map());g.set(c,new Map());
+ const [s]=adjacent(g,p,0);
+ cut(g,p,s,0);join(g,p,c,0);join(g,c,s,0);join(g,z,c,0);
+ const [y]=adjacent(g,f,0);
+ cut(g,f,y,0);
+ cut(g,r,t,1);cut(g,t,p,1);cut(g,h,b,1);
+ join(g,r,z,1);join(g,z,t,1);join(g,t,y,0);
+ join(g,h,p,1);join(g,f,b,1);
+}
+
+const examples=[{"name":"Par · nät 63 / 607","kind":"opposite","n":48,"edges":[[0,44,0],[0,14,1],[0,7,0],[1,21,0],[1,32,1],[1,11,0],[2,17,0],[2,46,0],[2,41,1],[3,44,0],[3,9,0],[3,4,1],[4,40,0],[4,13,1],[5,41,1],[5,13,0],[5,36,0],[6,26,0],[6,15,0],[6,27,1],[7,18,0],[7,35,0],[8,24,1],[8,38,1],[8,34,1],[9,23,0],[9,20,1],[10,33,1],[10,45,0],[10,32,1],[11,13,0],[11,19,0],[12,26,1],[12,28,0],[12,46,1],[14,28,1],[14,25,0],[15,21,1],[15,17,0],[16,36,1],[16,38,0],[16,20,1],[17,26,0],[18,23,1],[18,42,1],[19,45,1],[19,47,1],[20,25,1],[21,37,0],[22,42,0],[22,41,1],[22,37,0],[23,44,1],[24,30,1],[24,31,1],[25,47,1],[27,39,0],[27,29,1],[28,37,1],[29,34,1],[29,32,1],[30,45,0],[30,33,0],[31,35,0],[31,33,1],[34,42,0],[35,38,1],[36,43,0],[39,47,1],[39,40,1],[40,43,1],[43,46,0]],"ring":[8,24,31,33,10,32,29,34],"heads":[24,32]},{"name":"Par · nät 421 / 20","kind":"opposite","n":48,"edges":[[0,29,0],[0,38,0],[0,42,0],[1,13,0],[1,44,0],[1,10,0],[2,31,1],[2,45,0],[2,37,0],[3,6,0],[3,10,0],[3,11,0],[4,36,0],[4,11,0],[4,24,1],[5,18,0],[5,21,0],[5,31,1],[6,13,0],[6,39,1],[7,39,1],[7,29,1],[7,24,1],[8,27,1],[8,21,0],[8,41,1],[9,46,0],[9,15,1],[9,44,1],[10,25,1],[11,43,1],[12,28,0],[12,24,1],[12,44,1],[13,37,1],[14,23,1],[14,38,0],[14,30,0],[15,40,0],[15,25,0],[16,19,1],[16,43,1],[16,20,0],[17,45,1],[17,21,0],[17,31,0],[18,35,1],[18,45,0],[19,41,1],[19,30,1],[20,33,0],[20,23,1],[22,39,1],[22,46,0],[22,32,0],[23,47,0],[25,34,1],[26,35,0],[26,38,1],[26,28,0],[27,28,0],[27,33,0],[29,47,1],[30,33,0],[32,42,1],[32,41,1],[34,43,1],[34,40,1],[35,37,1],[36,42,1],[36,40,1],[46,47,0]],"ring":[41,19,16,43,34,40,36,42,32],"heads":[19,43]},{"name":"Ensam · frö 2518062","kind":"solo","n":48,"edges":[[0,47,1],[0,17,0],[0,25,1],[1,40,1],[1,38,1],[1,8,1],[2,29,1],[2,26,1],[2,46,0],[3,24,1],[3,42,1],[3,34,0],[4,39,0],[4,11,1],[4,21,1],[5,13,1],[5,46,1],[5,28,0],[6,27,1],[6,38,0],[6,32,0],[7,47,1],[7,24,0],[7,14,1],[8,43,0],[8,45,1],[9,37,1],[9,32,0],[9,27,0],[10,27,0],[10,30,1],[10,36,1],[11,31,1],[11,28,1],[12,35,1],[12,28,1],[12,44,0],[13,15,0],[13,23,1],[14,33,0],[14,29,0],[15,16,0],[15,19,1],[16,31,1],[16,23,1],[17,21,1],[17,18,1],[18,20,0],[18,30,1],[19,21,1],[19,46,0],[20,34,1],[20,41,0],[22,25,1],[22,47,1],[22,44,1],[23,24,0],[25,33,0],[26,34,0],[26,30,1],[29,40,1],[31,36,1],[32,44,0],[33,43,1],[35,42,1],[35,37,0],[36,41,0],[37,40,1],[38,45,1],[39,43,0],[39,45,1],[41,42,1]],"ring":[47,22,25,0],"heads":[22]}],$=q=>document.querySelector(q),sel=$('#seed'),mode=$('#mode'),pos=$('#pos');
+examples.forEach((v,i)=>sel.add(new Option(v.name,i)));
+let marks=[],states=[],solo=false;
+function reset(){
+ const e=examples[+sel.value],g=new Map(Array.from({length:e.n},(_,i)=>[i,new Map()]));
+ for(const [a,b,x] of e.edges)join(g,a,b,x);
+ let seq=e.n,S=0,ring=e.ring.slice(),heads=e.heads.slice(),last='Startläge';
+ solo=e.kind==='solo';mode.disabled=solo;marks=[];states=[];
+ for(let step=0;step<4096;step++){
+  const patterns=heads.map(h=>read(g,h));
+  states.push({S,ring:ring.slice(),patterns,last,count:marks.length});
+  if(marks.length===7)break;
+  const who=solo||mode.value==='A'?0:mode.value==='B'?1:S%2;
+  const ev=match(g,heads[who]),{a,d}=ev;
+  if(!d){
+   const i=ring.indexOf(a.r),j=ring.indexOf(a.t);
+   const at=(i+1)%ring.length===j?i:j;
+   ring.splice(at+1,0,seq);
+   heads[who]=a.f;S++;
+   last=(who?'Gul':'Turkos')+' går framåt';
+   if(solo&&heads[0]===e.heads[0]){marks.push({step:step+1,S});last='Tillbaka vid startnoden'}
+  }else{
+   heads[who]=a.t;heads[1-who]=d.t;
+   marks.push({step:step+1,S});last='Båda vänder';
+  }
+  apply(g,ev,()=>seq++);
+ }
+ pos.max=states.length-1;pos.value=0;
+ $('#skip').textContent=solo?'Nästa varv':'Nästa möte';
+ $('#kind').textContent=solo?'Varv':'Möte';
+ $('#caption').textContent=solo?'Den rosa ringen markerar startnoden. Pulsen läser aldrig av den.':'Färgerna följer de korta grenarna. Den vita pilen visar varje puls riktning.';
+ draw();
+}
+function draw(){
+ const i=+pos.value,e=examples[+sel.value],{S,ring,patterns,last,count}=states[i],m=ring.length;
+ const r=Math.min(6,250/m),angle=2*Math.PI/m;
+ const xy=(j,a)=>[230+Math.sin(j*angle)*a,230-Math.cos(j*angle)*a];
+ let html='';
+ function dot([x,y],size,c){html+='<circle cx="'+x+'" cy="'+y+'" r="'+size+'" fill="'+c+'"/>'}
+ function line(a,b,c,width){html+='<path d="M'+a+'L'+b+'" fill="none" stroke="'+c+'" stroke-width="'+width+'" stroke-linecap="round"/>'}
+ ring.forEach((v,j)=>line(xy(j,150),xy(j+1,150),'#91adaa',2));
+ ring.forEach((v,j)=>{dot(xy(j,150),r,'#b7d1cd');if(v<e.n)dot(xy(j,150),Math.max(1.7,r*.5),'#102e33')});
+ if(solo){const [x,y]=xy(ring.indexOf(e.heads[0]),150);html+='<circle cx="'+x+'" cy="'+y+'" r="12" fill="none" stroke="#ff9ed6" stroke-width="2"/>'}
+ patterns.forEach((p,k)=>{
+  const t=ring.indexOf(p.t),h=ring.indexOf(p.h),c=k?'#ffcd61':'#64f5ce',d=(t+1)%m===h?1:-1;
+  const point=xy(h,115),rotate=h*angle*180/Math.PI+(d===1?0:180);
+  line(xy(t,150),xy(h,150),c,5);
+  for(const [j,l] of [[t,211],[h,181]]){
+   line(xy(j,150),xy(j,l),c,3);dot(xy(j,150),Math.max(5,r+1),c);dot(xy(j,181),5,c);dot(xy(j,l),5,c);
+  }
+  html+='<path transform="translate('+point+') rotate('+rotate+')" d="M-15 0H11 M3 -7L11 0L3 7" stroke="white" fill="none" stroke-width="3"/>';
+ });
+ html+='<text x="230" y="229" text-anchor="middle" fill="#fff" font-size="33">'+m+'</text><text x="230" y="250" text-anchor="middle" fill="#c6dedb" font-size="15">ringnoder</text>';
+ $('svg').innerHTML=html;$('svg').setAttribute('aria-label',m+' ringnoder. '+last);
+ $('#title').textContent=last;$('output').textContent=i+' / '+pos.max;
+ $('#data').innerHTML='<strong>'+S+' framsteg</strong> · '+(e.n+2*S)+' noder totalt.<br>'+(solo?'Den ensamma pulsen går runt igen.':'Mönstren läses ur grafen på nytt vid varje steg.');
+ $('#one').disabled=$('#skip').disabled=i===states.length-1;
+ $('tbody').innerHTML=marks.map(({S,step},j)=>'<tr style="color:'+(j<count?'#006e60':'#526c68')+'"><td>'+(j+1)+(j<count?' ✓':'')+'</td><td>'+S+'</td><td>'+(j?S-marks[j-1].S:solo?S:'—')+'</td></tr>').join('');
+ $('#hint').textContent='Tabellen visar hela körningen. ✓ markerar passerade händelser. Vid många ringnoder flyter punkterna ihop.';
+}
+sel.onchange=mode.onchange=reset;pos.oninput=draw;$('#restart').onclick=()=>{pos.value=0;draw()};
+$('#one').onclick=()=>{pos.stepUp();draw()};$('#skip').onclick=()=>{pos.value=marks.find(q=>q.step>+pos.value).step;draw()};reset();
+</script></html>

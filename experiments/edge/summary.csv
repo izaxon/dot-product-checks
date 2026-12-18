@@ -1,0 +1,11 @@
+series,mode,n,moved,anyTriangle,idle,success
+prepared,A,136,136,129,0,136
+prepared,B,136,136,127,0,136
+prepared,alternate,136,136,116,0,136
+prepared,random,136,136,122,0,136
+prepared,all,544,544,494,0,544
+noise,0,192,0,0,192,0
+noise,0.25,192,0,0,192,0
+noise,0.5,192,54,0,190,0
+noise,0.75,192,23,1,192,0
+noise,1,192,0,0,192,0
