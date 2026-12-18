@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>25O · När pulser föds</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#122f34;background:#f6f5ee;font:16px/1.48 system-ui,sans-serif}
+main{width:min(960px,94%);margin:26px auto}h1{font:normal clamp(37px,6vw,57px)/1.07 Georgia,serif;letter-spacing:-.04em;margin:8px 0}
+small{font-size:.77rem;letter-spacing:.15em;font-weight:750;color:#006e60}p{margin:8px 0 16px;max-width:83ch}
+nav,aside{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:15px 0}button,select{background:transparent;color:inherit;border:1px solid #93a6a2;border-radius:20px;padding:8px 14px;font:inherit;cursor:pointer;max-width:100%}button.primary{background:#006c5f;color:white;border-color:#006c5f;font-weight:600}button:hover{border-color:#006c5f}button:disabled{opacity:.5;cursor:default}
+section{display:grid;grid-template-columns:1fr 1fr;gap:15px}article{background:#102e33;border-radius:18px;color:#f5fbf7;padding:15px 20px}
+h2{font-size:1.04rem;margin:0}svg{width:100%;display:block}article p{font-size:.91rem;color:#c6dedb;margin:4px 0 2px}article b{color:#65f4cf;font-size:1.04rem}
+input{width:100%;accent-color:#006c5f;margin:6px 0 0}output{font-variant-numeric:tabular-nums;font-weight:600}strong{color:#006c5f}
+#note{min-height:48px}footer{border-top:1px solid #bdcbc4;padding-top:10px;font-size:.92rem}label{display:block}
+#bars{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:16px}#bars div{border-bottom:2px solid #b5c5bd;position:relative;padding:4px 0;font-variant-numeric:tabular-nums}
+#bars i{position:absolute;height:4px;bottom:-3px;background:#006c5f;left:0}
+@media(max-width:620px){main{margin-top:14px}article{padding:10px 7px}article p,h2,article b{font-size:.83rem}section{gap:6px}nav,aside{gap:5px}button,select{font-size:.9rem;padding:7px 10px}#bars{gap:5px}}
+</style>
+<main><small>25O &nbsp; / &nbsp; VÅGOR OCH FLÖDEN</small><h1>När pulser föds</h1>
+<p>Två körningar startar med samma åtta tända länkar och samma släckta nät runtom. Följ hur sex lokala val ger olika framtid.</p>
+<nav><button id="restart">Från början</button><button id="one">Ett steg</button><button id="six">Sex tändningar</button><button id="next" class="primary">Nästa möte</button></nav>
+<section>
+<article><h2>A · Växande ring</h2><svg role="img" viewBox="0 0 440 440"></svg><b></b><p></p></article>
+<article><h2 id="other">B · Samma start</h2><svg role="img" viewBox="0 0 440 440"></svg><b></b><p></p></article>
+</section>
+<label><output></output><input type="range" min="0" max="457" value="0" aria-label="Regelsteg"></label>
+<aside><label for="compare">Jämför A med</label><select id="compare"><option value="1">B · Samma nät, annan ordning</option><option value="2">C · Rytm utan rörelse</option></select><button id="cycle">Se trestegscykeln</button></aside>
+<p id="note" aria-live="polite"></p>
+<h2>Framsteg mellan möten i A</h2><div id="bars"></div>
+<footer><p>Vita pilar visar riktningen hos läsbara mönster. Färgerna följer de två korta grenarna i A. Varje punkt på ringen motsvarar en nod. När de blir många flyter punkterna ihop. Släckta länkar och inaktiva noder är dolda.</p>
+<p>Visningen återger sparade förlopp. A och B kommer från graf 7814245. B står kvar efter steg 6. C kommer från en annan graf, 7618264. Från steg 9 i C upprepas tre verifierade tillstånd. Ringens form på skärmen styr inga val.</p></footer>
+</main><script>
+const data=TRACES,$=q=>document.querySelector(q),pos=$('input'),compare=$('#compare');
+const cards=document.querySelectorAll('article');
+function card(panel,id,step){
+ const {frames}=data[id],i=id===2&&step>12?9+(step-9)%3:Math.min(step,frames.length-1);
+ const [n,arms,pulses,op,S,count,safe,choices]=frames[i];
+ const svg=panel.querySelector('svg'),da=2*Math.PI/n;
+ const xy=(j,a)=>[220+Math.sin(j*da)*a,220-Math.cos(j*da)*a];
+ let html='';
+ function dot([x,y],r,c){html+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>'}
+ function line(a,b,c,w){html+='<path d="M'+a+'L'+b+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>'}
+ const color=b=>id===0&&b===10?'#ffcd61':'#64f5ce';
+ for(let j=0;j<n;j++){line(xy(j,128),xy(j+1,128),'#98b7b2',2);dot(xy(j,128),Math.min(7,240/n),'#d0e3de')}
+ for(const [j,l] of arms){
+  const pulse=pulses.find(([t,h])=>t===j||h===j),c=pulse?color(pulse[2]):'#ff977d';
+  line(xy(j,128),xy(j,128+l*27),c,3);
+  for(let k=0;k<=l;k++)dot(xy(j,128+k*27),6,c);
+ }
+ for(const [t,h,b] of pulses){
+  line(xy(t,128),xy(h,128),color(b),5);
+  const a=h*da*180/Math.PI+((t+1)%n===h?0:180);
+  html+='<path transform="translate('+xy(h,96)+') rotate('+a+')" d="M-14 0H11 M3 -8L11 0L3 8" stroke="white" fill="none" stroke-width="4"/>';
+ }
+ html+='<g text-anchor="middle" fill="#f3fcfa"><text x="220" y="221" font-size="44">'+n+'</text><text x="220" y="247" font-size="20">ringnoder</text></g>';
+ svg.innerHTML=html;svg.setAttribute('aria-label',n+' ringnoder, '+arms.length+' sidogrenar.');
+ const last=({start:'Startläge',move:'Ett framsteg',add:'En länk tänds',turn:'Gemensam vändning'})[op];
+ panel.querySelector('b').textContent=!choices?'Stopp efter sex steg':id===2&&step>=9?'Cykel · läge '+(1+(step-9)%3):last;
+ panel.querySelector('p').textContent=S+' framsteg · '+(id===2&&step>12?step-9:count)+' möten';
+}
+function draw(){
+ const i=+pos.value,id=+compare.value;card(cards[0],0,i);card(cards[1],id,i);
+ $('#other').textContent=id===1?'B · Samma start':'C · Annan start';
+ $('output').textContent='Regelsteg '+i+' av 457';
+ $('#one').disabled=$('#next').disabled=i===457;
+ $('#note').textContent=id===2?'I C bildas sex sidogrenar. Från steg 9 är bara ett byte möjligt per steg. Tre byten återställer hela nätet. Ingen puls går framåt.':
+ i===0?'Alla noder längs vägen har två tända länkar. Ännu finns inga pulser.':
+ i<4?'Varje tändning ansluter en ny nod. För att få en riktning behövs en kort och en lång gren bredvid varandra.':
+ i<6?'A har fått ett riktat mönster. Ytterligare tändningar kan fortfarande ändra vad som händer.':
+ 'I A kan inga fler grenar bildas eller släckas. Avståndet mellan mötena kommer nu att fördubblas. I B saknas ett tillåtet nästa steg.';
+ $('#bars').innerHTML=data[0].marks.slice(1).map(([t,s],j)=>{
+  const d=s-data[0].marks[j][1];return '<div>'+(i>=t?d:'–')+'<i style="width:'+(i>=t?100*d/224:0)+'%"></i></div>';
+ }).join('');
+}
+function go(i){pos.value=i;draw()}
+$('#restart').onclick=()=>go(0);$('#one').onclick=()=>go(+pos.value+1);$('#six').onclick=()=>{compare.value=1;go(6)};
+$('#next').onclick=()=>go(data[0].marks.find(([t])=>t>+pos.value)[0]);
+$('#cycle').onclick=()=>{compare.value=2;go(9)};
+pos.oninput=compare.onchange=draw;draw();
+</script></html>
