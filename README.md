@@ -303,6 +303,7 @@ Start with the Swedish research notes. They separate model assumptions, numerica
 - [Resultat 25I – två pulser i samma växande nät](docs/twin.md)
 - [Resultat 25J – kan två pulser hitta takten igen?](docs/phase.md)
 - [Resultat 25K – en rytm utan gemensam klocka](docs/clock.md)
+- [Resultat 25L – en länk i taget](docs/mail.md)
 
 Run `node experiments/audit/check.cjs` to cross-check the cubic-moment witness, the hub counterexample, the seven-query decision bound and the linear prediction for 24A without the simulation data.
 
@@ -402,3 +403,6 @@ Each study includes its commands and measurements. Open the interactive HTML fil
 - **25K** [A rhythm without global ticks](docs/clock.md) · [Interactive experiment](docs/utan-klocka.html).
   Local coordination preserves shared reversal marks in total graph growth for arbitrary initiative orders on one prism start. The pulses can accumulate very different visit counts.
   See the [protocol](docs/25k-protocol.md), [proof](docs/25k-math.md) and [reproduction steps](docs/clock.md#reproduktion).
+- **25L** [One link at a time](docs/mail.md) · [Interactive experiment](docs/grannpost.html).
+  Separate single-node decisions preserve paired reversal marks on the prism ring with local acknowledgements. A finite-state variant uses one payload bit per message.
+  See the [protocol](docs/25l-protocol.md), [argument](docs/25l-math.md) and [reproduction steps](docs/mail.md#reproduktion).

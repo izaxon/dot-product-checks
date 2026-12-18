@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>25L · En länk i taget</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ee;color:#113735;font:16px/1.5 system-ui,sans-serif}
+main{width:min(980px,94%);margin:28px auto}small{font-size:.77rem;letter-spacing:.16em;font-weight:750;color:#006e60}
+h1{font:normal clamp(32px,5vw,50px)/1.08 Georgia,serif;letter-spacing:-.03em;margin:10px 0}
+p{margin:8px 0 16px;max-width:84ch}nav,aside{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+nav{margin:20px 0 14px}button,select{background:transparent;color:inherit;border:1px solid #90a5a0;border-radius:20px;padding:8px 13px;font:inherit;cursor:pointer;max-width:100%}
+button{background:#006e60;border-color:#006e60;color:white;font-weight:600}button:hover{background:#075651}
+article{background:#102e33;border-radius:18px;color:#f5fbf7;padding:18px 22px 14px}h2{font-size:1.13rem;margin:0}svg{width:100%;display:block}
+section{display:grid;grid-template-columns:1fr 1fr;gap:12px}article p{font-size:.92rem;color:#c6dedb;margin:4px 0}
+footer{border-top:1px solid #426064;padding-top:12px;color:#c6dedb;font-size:.95rem;font-variant-numeric:tabular-nums}strong{color:#006e60}
+aside{margin:14px 0;justify-content:space-between}input[type=range]{flex:1;min-width:120px;accent-color:#006e60}
+output{font-variant-numeric:tabular-nums}label{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+details{border-top:1px solid #bdcbc4;padding:12px 0}summary{cursor:pointer;font-weight:650}
+@media(max-width:730px){section{grid-template-columns:1fr}article{padding:14px}main{margin-top:16px}nav,aside{gap:7px}article svg{max-height:166px}button,select{padding:6px 11px}}
+</style>
+<main><small>25L  /  VÅGOR OCH FLÖDEN</small>
+<h1>En länk i taget</h1>
+<p>Varje meddelande når en enda granne. Kan A och B turas om att vända utan att någon hinner ge sig av för tidigt? Följ det första mötet i båda nätverken.</p>
+<nav><label>Leverera<select id="order"><option value="newest">Nyaste kanal först</option><option value="oldest">Äldsta kanal först</option><option value="random">Slumpmässigt</option><option value="old90">Oftast äldsta</option><option value="new90">Oftast nyaste</option></select></label>
+<button id="again" hidden>Nytt frö</button><label><input id="bit" type="checkbox" checked> En bit med kvittens</label></nav>
+<section>
+<article><h2>Utan kvittens</h2><p>Får gå när den egna vägen är klar.</p><svg viewBox="0 0 430 170" role="img"></svg><footer></footer></article>
+<article><h2>Med kvittens</h2><p>Väntar även på den andra pulsens besked.</p><svg viewBox="0 0 430 170" role="img"></svg><footer></footer></article>
+</section>
+<aside><button id="prev" aria-label="Föregående leverans">−</button><input id="pos" type="range" min="1" value="13" max="13" aria-label="Leverans"><button id="next" aria-label="Nästa leverans">+</button><output></output></aside>
+<p>En punkt betyder att pulsen delar en nod. En böjd pil betyder att pulsen vänder. Mellan punkterna skickas meddelanden utan någon delning.</p>
+<p id="info" aria-live="polite"></p>
+<details open><summary>Hela försöket med upp till 2 048 delningar</summary><p id="all"></p></details>
+<details><summary>Vad är det som räknas?</summary>
+<p>En vändning ska följas av den andra pulsens vändning vid nästa delning. De första paren ska komma vid delning 3 och 4, 7 och 8, 15 och 16. Meddelanden får levereras mellan vändningarna. Vid en miss avslutas körningen.</p>
+<p>Diagrammet räknar leveranser. Köerna är pålitliga och bevarar ordningen per riktning. En bit gäller innehållet i ett enskilt meddelande i högra panelen. Den mottagande noden använder också sin port och sitt lokala tillstånd. Modellen mäter ingen tid i sekunder.</p></details></main>
+<script>
+"use strict";
+function ok(x){if(!x)throw Error('Grafvillkor')}
+ok.equal=(a,b)=>ok(a===b);ok.notEqual=(a,b)=>ok(a!==b);
+ok.deepEqual=(a,b)=>ok(JSON.stringify(a)===JSON.stringify(b));
+const bundle={"node:assert/strict":ok},require=k=>bundle[k];
+bundle['../single/law.cjs']=(()=>{const module={};
+"use strict";
+// A state consists of an undirected adjacency map and a single ordered pair
+// [source, target]. The pair is a sparse representation of the only lit bit.
+// Fresh integer ids only allocate vertices. They never enter a routing choice.
+function requireThat(ok,msg="invalid graph"){if(!ok)throw Error(msg)}
+function graph(edges){
+ const g=new Map();
+ for(const [a,b] of edges){
+  if(!g.has(a))g.set(a,new Set());
+  if(!g.has(b))g.set(b,new Set());
+  link(g,a,b);
+ }
+ return g;
+}
+function link(g,a,b){
+ requireThat(a!==b&&!g.get(a).has(b));
+ g.get(a).add(b);g.get(b).add(a);
+}
+function remove(g,v){
+ for(const a of g.get(v))g.get(a).delete(v);
+ g.delete(v);
+}
+function triangles(g,v){
+ const n=[...g.get(v)],result=[];
+ for(let i=0;i<3;i++)for(let j=i+1;j<3;j++)
+  if(g.get(n[i]).has(n[j]))result.push([n[i],n[j]]);
+ return result;
+}
+function swapPorts(g,v){
+ const tri=triangles(g,v);
+ if(tri.length!==1){
+  const pair=[...g.get(v)].filter(i=>triangles(g,i).length);
+  return pair.length===2?pair:[];
+ }
+ const [a,b]=tri[0],inside=new Set([v,a,b]);
+ const outside=i=>[...g.get(i)].find(w=>!inside.has(w));
+ const marked=[a,b].filter(i=>triangles(g,outside(i)).length);
+ if(marked.length===1)return [marked[0],outside(v)];
+ return marked;
+}
+function route(g,u,v,fixed=false){
+ requireThat(g.get(v).has(u));
+ if(fixed)return u;
+ const [a,b]=swapPorts(g,v);
+ return u===a?b:u===b?a:u;
+}
+function expand(g,v,allocate){
+ const byNeighbor=new Map();
+ for(const i of g.get(v)){
+  const w=allocate();requireThat(!g.has(w));
+  byNeighbor.set(i,w);g.set(w,new Set());
+ }
+ remove(g,v);
+ const [a,b,c]=byNeighbor.values();
+ link(g,a,b);link(g,a,c);link(g,b,c);
+ for(const [i,w] of byNeighbor)link(g,i,w);
+ return byNeighbor;
+}
+function step(g,arc,allocate,fixed=false){
+ const [u,v]=arc,w=route(g,u,v,fixed);
+ const children=expand(g,v,allocate);
+ return {arc:[children.get(w),w],children,turn:u===w};
+}
+function undo(g,arc,allocate,fixed=false){
+ const [s,w]=arc,t=triangles(g,s);
+ requireThat(t.length===1&&g.get(s).has(w)&&!t[0].includes(w),"not an output");
+ const group=new Set([s,...t[0]]);
+ const neighbors=[...group].map(i=>[...g.get(i)].find(j=>!group.has(j)));
+ requireThat(new Set(neighbors).size===3);
+ for(const i of group)remove(g,i);
+ const v=allocate();requireThat(!g.has(v));g.set(v,new Set());
+ for(const i of neighbors)link(g,i,v);
+ return [route(g,w,v,fixed),v];
+}
+function state(edges,arc){
+ const g=graph(edges);let id=Math.max(...g.keys())+1;
+ return {g,arc,allocate:()=>id++};
+}
+function edgesOf(g){
+ const edges=[];
+ for(const [i,adj] of g)for(const j of adj)if(i<j)edges.push([i,j]);
+ return edges;
+}
+function seed(pre=null){
+ const s=state([[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]],[0,1]);
+ if(pre!==null)expand(s.g,pre,s.allocate);
+ return s;
+}
+if(typeof module!=="undefined")module.exports={state,edgesOf,step,undo,route,seed,triangles,expand,graph};
+
+return module.exports})();
+bundle['./law.cjs']=(()=>{const module={};
+"use strict";
+// This handler sees just the recipient's finite state, the incoming port
+// and the message type. It cannot inspect any other vertex or channel.
+// A rim has three ports: outer link, other rim, inner corner. On a split,
+// the child at the old inner port becomes the new inner corner.
+const OUT=0,SIDE=1,HUB=2;
+function requireLocal(ok){if(!ok)throw Error("unexpected local message")}
+function receive(s,port,msg,ack,send,split){
+ if(s.inner){
+  requireLocal(msg==="ASK");
+  if(!s.taken){s.taken=true;send(port,"YES")}
+  return;
+ }
+ function leave(){
+  if(s.own&&(s.peer||!ack)){
+   s.wait=false;
+   send(SIDE,"START");
+  }
+ }
+ function bounce(){
+  // Split this exit alone and choose the incoming link. Hold the
+  // pulse at the outer child until its return path is ready.
+  const emit=split(SIDE,SIDE,true);
+  emit(SIDE,OUT,"BACK");
+ }
+ switch(msg){
+ case "GO":{
+  requireLocal(port===OUT||port===HUB); // HUB only at the two seed entries
+  const emit=split(port,SIDE,false);
+  emit(SIDE,OUT,"RUN");
+  break;
+ }
+ case "RUN":
+  requireLocal(port===SIDE&&!s.running);
+  s.running=true;
+  send(OUT,"OPEN");
+  if(s.open)bounce();
+  break;
+ case "OPEN":
+  requireLocal(port===OUT&&!s.open);
+  s.open=true;
+  if(s.running)bounce();
+  else send(HUB,"ASK");
+  break;
+ case "BACK":
+  requireLocal(port===OUT&&!s.open);
+  s.back=true;send(HUB,"ASK");
+  break;
+ case "YES":
+  requireLocal(port===HUB&&!s.running&&(s.open||s.back));
+  send(OUT,s.back?"HOME":"CLEAR");
+  break;
+ case "CLEAR":{
+  requireLocal(port===OUT&&s.running&&!s.open);
+  const emit=split(SIDE,OUT,false);
+  emit(OUT,OUT,"GO");
+  break;
+ }
+ case "HOME":
+  requireLocal(port===OUT);
+  send(SIDE,"READY");
+  break;
+ case "READY":
+  requireLocal(port===SIDE&&s.wait&&!s.own);
+  s.own=true;
+  if(ack)send(OUT,"DONE");
+  leave();
+  break;
+ case "DONE":
+  requireLocal(ack&&port===OUT&&s.wait&&!s.peer);
+  s.peer=true;
+  leave();
+  break;
+ case "START":
+  requireLocal(port===SIDE);
+  send(OUT,"GO");
+  break;
+ default:throw Error(msg);
+ }
+}
+module.exports={receive};
+
+return module.exports})();
+bundle['./bit.cjs']=(()=>{const module={};
+"use strict";
+// Exploratory one-bit implementation for the acknowledged protocol.
+// The packet payload is one bit. Names at send sites are trace labels
+// only. No name, pulse identity or emitter state reaches this handler.
+const bit=label=>+(label==="BACK"||label==="CLEAR");
+const OUT=0,SIDE=1,HUB=2;
+const FREE=0,TAKEN=1,IDLE=2,PENDING=3,RETURNING=4,GRANTED=5,RUNNING=6,
+      WAIT=7,OWN=8,PEER=9,HOME=10,START=11;
+const initial=(inner,taken)=>inner?(taken?TAKEN:FREE):IDLE;
+function one(s,p,b,send,split){
+ function forward(){
+  const emit=split(p,SIDE,false);
+  emit(SIDE,OUT,"RUN");
+ }
+ function turn(){
+  const emit=split(SIDE,SIDE,true);
+  emit(SIDE,OUT,"BACK");
+ }
+ switch(s.code){
+ case FREE:
+  s.code=TAKEN;send(p,"YES");return;
+ case TAKEN:
+  return;
+ case IDLE:
+  if(p===HUB)return forward();
+  if(p===SIDE){s.code=RUNNING;send(OUT,"OPEN");return}
+  s.code=b?RETURNING:PENDING;send(HUB,"ASK");return;
+ case PENDING:
+  if(p===SIDE){send(OUT,"OPEN");return turn()}
+  if(p===HUB){s.code=GRANTED;send(OUT,"CLEAR");return}
+  break;
+ case RETURNING:
+  if(p===HUB){s.code=GRANTED;send(OUT,"HOME");return}
+  break;
+ case GRANTED:
+  if(p===OUT)return forward();
+  break;
+ case RUNNING:
+  if(p!==OUT)break;
+  if(!b)return turn();
+  split(SIDE,OUT,false)(OUT,OUT,"GO");return;
+ case HOME:
+  if(p===OUT){s.code=START;send(SIDE,"READY");return}
+  break;
+ case START:
+  if(p===SIDE){s.code=IDLE;send(OUT,"GO");return}
+  break;
+ case WAIT:
+  if(p===SIDE){s.code=OWN;send(OUT,"DONE");return}
+  if(p===OUT){s.code=PEER;return}
+  break;
+ case PEER:
+  if(p===SIDE){s.code=IDLE;send(OUT,"DONE");send(SIDE,"START");return}
+  break;
+ case OWN:
+  if(p===OUT){s.code=IDLE;send(SIDE,"START");return}
+  break;
+ }
+ throw Error("unexpected state/port "+s.code+"/"+p);
+}
+module.exports={bit,initial,one,WAIT,HOME};
+
+return module.exports})();
+const {triangles}=require('../single/law.cjs');bundle['../clock/local.cjs']={mark:function mark({g,arcs}){
+ const blocks=[];
+ for(const [u,v] of arcs){
+  const t=triangles(g,u);
+  if(t.length!==1||t[0].includes(v)||!triangles(g,v).length)return false;
+  blocks.push([u,...t[0]]);
+ }
+ const [a,b]=blocks;
+ return new Set([...a,...b]).size===6&&
+  !a.includes(arcs[1][1])&&!b.includes(arcs[0][1])&&
+  a.some(v=>b.some(w=>g.get(v).has(w)));
+}
+};
+bundle['./model.cjs']=(()=>{const module={};
+"use strict";
+const {bit,initial,one,WAIT,HOME}=require("./bit.cjs");
+const {receive}=require("./law.cjs");
+const {route}=require("../single/law.cjs");
+const {mark}=require("../clock/local.cjs");
+const assert=require("node:assert/strict");
+
+// Each link has two stable sockets. Packets wait at the receiving
+// socket; a split only changes the owners of the three local sockets.
+function model(ack,rename=false,compact=false){
+ const live=new Map(),ready=[],arcs=[],counts={},turns=[],samples=[];
+ if(compact)assert(ack);
+ let serial=0,S=0,D=0,maxQueue=0,wrong=0,fail="",last=null;
+ const visits=[0,0],different=[0,0];
+ function vertex(inner=false,taken=false,id=serial++){
+  const n={id:rename?1000000-7*id:id,state:compact?{code:initial(inner,taken)}:{inner,taken},ports:[],token:null};
+  live.set(n.id,n);return n;
+ }
+ function attach(v,i,p){p.node=v;p.index=i;v.ports[i]=p}
+ function link(a,i,b,j){
+  const u={q:[]},v={q:[]};u.other=v;v.other=u;
+  attach(a,i,u);attach(b,j,v);
+ }
+ function send(p,msg,tag,token=null){
+  const to=p.other;
+  if(!to.q.length)ready.push(to);
+  to.q.push({msg:compact?bit(msg):msg,tag,token});
+  maxQueue=Math.max(maxQueue,to.q.length);
+  counts[msg]=(counts[msg]||0)+1;
+ }
+ // Only the two seed triangles have a busy inner corner at start.
+ const a=vertex(true,true,0),b=vertex(false,false,1),c=vertex(false,false,3);
+ const d=vertex(true,true,4),e=vertex(false,false,5),f=vertex(false,false,6);
+ serial=7;
+ link(a,0,d,0);link(b,0,e,0);link(c,0,f,0);
+ for(const [h,u,v] of [[a,b,c],[d,e,f]]){
+  link(u,1,v,1);link(u,2,h,1);link(v,2,h,2);
+ }
+ for(const [i,n] of [a,d].entries()){
+  arcs[i]=n.ports[1];send(arcs[i],"GO",i,i);
+ }
+ // Passive observer only. This graph view is never given to receive().
+ const g={get(id){return new Set(live.get(id).ports.map(p=>p.other.node.id))}};
+ const arc=p=>[p.node.id,p.other.node.id];
+ function observe(who,back,disagrees){
+  S++;visits[who]++;
+  assert.equal(live.size,6+2*S);
+  if(disagrees)different[who]++;
+  const due=S>=3&&(((S+1)&S)===0||(S&(S-1))===0);
+  if(back!==due)fail=back?"earlyTurn":"missingTurn";
+  if(back){
+   turns.push(S);
+   if(last){
+    if(last.who===who||S!==last.S+1)fail="badPair";
+    const motif=+mark({g,arcs:arcs.map(arc)});
+    if(!motif)wrong++;
+    samples.push({S,D,first:last.who,between:D-last.D-1,A:visits[0],B:visits[1],motif});
+    last=null;
+   }else last={who,S,D};
+  }
+ }
+ function deliver(index){
+  const p=ready.splice(index,1)[0],port=p.index,v=p.node,packet=p.q.shift();
+  if(p.q.length)ready.push(p);
+  assert(live.has(v.id)&&v.ports[p.index]===p);
+  D++;
+  if(packet.token!==null){
+   assert.equal(v.token,null);v.token=packet.token;
+  }
+  let owner=v,record=null;
+  function post(source,port,msg){
+   let token=null;
+   if(["GO","RUN","START"].includes(msg)){
+    token=owner.token;assert(token===0||token===1);owner.token=null;
+   }
+   send(source.ports[port],msg,packet.tag,token);
+  }
+  function split(input,output,hold){
+   assert(!record&&owner===v&&!v.state.inner);
+   const who=v.token;assert(who===0||who===1);
+   const incoming=v.ports[input].other;
+   assert.equal(arcs[who],incoming);
+   const choice=route(g,incoming.node.id,v.id);
+   record=[who,input===output,choice!==v.ports[output].other.node.id];
+   const kids=[vertex(),vertex(),vertex(true)];
+   live.delete(v.id);
+   for(let j=0;j<3;j++)attach(kids[j],0,v.ports[j]);
+   link(kids[0],1,kids[1],1);link(kids[0],2,kids[2],1);link(kids[1],2,kids[2],2);
+   arcs[who]=kids[output].ports[0];
+   owner=kids[0];owner.token=who;v.token=null;
+   if(compact){
+    if(hold){owner.state.code=WAIT;kids[1].state.code=HOME}
+   }else owner.state.wait=hold;
+   return (i,j,msg)=>post(kids[i],j,msg);
+  }
+  if(compact)one(v.state,p.index,packet.msg,(i,msg)=>post(v,i,msg),split);
+  else receive(v.state,p.index,packet.msg,ack,(i,msg)=>post(v,i,msg),split);
+  if(record)observe(...record);
+  return {port,msg:packet.msg,node:v.id,who:record?.[0],turn:record?.[1],S,D};
+ }
+ function validate(){
+  const seen=new Set([live.keys().next().value]),tokens=[];
+  for(const id of seen){
+   const v=live.get(id);assert(v&&v.ports.length===3&&g.get(id).size===3);
+   if(v.token!==null)tokens.push(v.token);
+   for(const p of v.ports){
+    assert(p.node===v&&p.other.other===p&&p.other.node!==v);
+    seen.add(p.other.node.id);
+    for(const z of p.q)if(z.token!==null)tokens.push(z.token);
+   }
+  }
+  assert.equal(seen.size,live.size);assert.deepEqual(tokens.sort(),[0,1]);
+  assert.notEqual(arcs[0],arcs[1]);
+ }
+ function stats(){
+  return {S,D,A:visits[0],B:visits[1],turns:turns.join("/"),pairs:samples.length,
+   maxBetween:Math.max(0,...samples.map(r=>r.between)),badMotif:wrong,
+   diffA:different[0],diffB:different[1],maxQueue,fail};
+ }
+ return {ready,deliver,validate,stats,samples,counts,get S(){return S},get D(){return D},get fail(){return fail}};
+}
+module.exports={model};
+
+return module.exports})();
+function rng(seed){
+ let x=seed>>>0;
+ return function(){
+  x=(x+0x6D2B79F5)>>>0;
+  let t=Math.imul(x^(x>>>15),1|x);
+  t^=t+Math.imul(t^(t>>>7),t|61);
+  return ((t^(t>>>14))>>>0)/4294967296;
+ };
+}
+
+function selector(name,seed){
+ const random=rng(seed);
+ return list=>{
+  if(name==="oldest")return 0;
+  if(name==="newest")return list.length-1;
+  if(name==="preferA"||name==="preferB"){
+   const i=list.findIndex(p=>p.q[0].tag===+(name==="preferB"));
+   return Math.max(0,i);
+  }
+  if(name!=="random"&&random()<.90)return name==="old90"?0:list.length-1;
+  return Math.floor(random()*list.length);
+ };
+}
+
+const {model}=require("./model.cjs"),$=q=>document.querySelector(q);
+const pos=$('#pos'),order=$('#order');
+let examples=[],offset=0;
+function run(ack,name,seed){
+ const m=model(ack,false,ack&&$('#bit').checked),pick=selector(name,seed),log=[];
+ while(m.ready.length&&!m.fail&&m.S<2048&&m.D<200000){
+  const r=m.deliver(pick(m.ready));
+  if(!log.length||log.at(-1).S<4)log.push(r);
+ }
+ m.validate();
+ return {log,r:m.stats()};
+}
+function show(){
+ const n=+pos.value,w=+pos.max;
+ $('output').textContent='Leverans '+n+' av '+w;
+ document.querySelectorAll('article').forEach((a,i)=>{
+  const {log}=examples[i],svg=a.querySelector('svg');
+  const end=log[Math.min(n,log.length)-1],X=t=>45+357*(t-1)/(w-1);
+  let html='';
+  for(let k=1;k<=w;k++){
+   const x=X(k);
+   html+='<path d="M'+x+' 11v116" stroke="'+(k===n?'#fff':'#3e5b61')+'"/><text x="'+x+'" y="151" fill="#c6dedb" text-anchor="middle" font-size="14">'+k+'</text>';
+  }
+  for(const [j,c] of ['#64f5ce','#ffcd61'].entries()){
+   const y=40+60*j;
+   html+='<text x="3" y="'+(y+6)+'" fill="'+c+'" font-size="18">'+(j?'B':'A')+'</text><path d="M45 '+y+'H402" stroke="#698789"/>';
+   for(const e of log)if(e.who===j&&e.D<=n){
+    const x=X(e.D);
+    html+='<circle cx="'+x+'" cy="'+y+'" r="7" fill="'+c+'"/>';
+    if(e.turn)html+='<path d="M'+(x+2)+' '+(y-10)+'q14 -15 -10 -12l6 -6m-6 6 6 5" stroke="'+c+'" stroke-width="2.5" fill="none"/>';
+   }
+  }
+  svg.innerHTML=html;svg.setAttribute('aria-label','Första mötet, '+end.S+' delningar');
+  a.querySelector('footer').textContent=end.S+' delningar · '+(n>log.length?'Första mötet avslutat':'Nod '+end.node+' tar emot '+end.msg);
+ });
+ $('#info').textContent=order.value==='newest'&&n>=12?'I leverans 12 får B äntligen besked om att A har brutit upp sin triangel i nätet med kvittens. Utan kvittens börjar A redan förbereda nästa delning och hinner före B i leverans 13.':'Prova att flytta reglaget en leverans i taget. En försenad leverans kan ändra vilken puls som får dela nästa nod.';
+}
+function reset(){
+ const name=order.value,base={random:2515001,old90:2516001,new90:2517001}[name]||0,seed=base?base+offset:0;
+ $('#again').hidden=!seed;
+ examples=[run(false,name,seed),run(true,name,seed)];
+ pos.max=Math.max(...examples.map(e=>e.log.length));pos.value=pos.max;
+ $('#all').innerHTML=examples.map(({r},i)=>'<strong>'+(i?'Med':'Utan')+' kvittens</strong> · '+(r.fail?'Första avvikelse vid delning '+r.S:'Alla tio par stämmer')+' · '+r.D+' leveranser').join('<br>')+(seed?'<br>Slumpfrö '+seed:'');
+ show();
+}
+order.onchange=()=>{offset=0;reset()};$('#bit').onchange=reset;$('#again').onclick=()=>{offset=(offset+1)%(order.value==='random'?64:32);reset()};
+pos.oninput=show;$('#prev').onclick=()=>{pos.stepDown();show()};$('#next').onclick=()=>{pos.stepUp();show()};reset();
+</script></html>

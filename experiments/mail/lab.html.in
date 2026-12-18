@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>25L · En länk i taget</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ee;color:#113735;font:16px/1.5 system-ui,sans-serif}
+main{width:min(980px,94%);margin:28px auto}small{font-size:.77rem;letter-spacing:.16em;font-weight:750;color:#006e60}
+h1{font:normal clamp(32px,5vw,50px)/1.08 Georgia,serif;letter-spacing:-.03em;margin:10px 0}
+p{margin:8px 0 16px;max-width:84ch}nav,aside{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+nav{margin:20px 0 14px}button,select{background:transparent;color:inherit;border:1px solid #90a5a0;border-radius:20px;padding:8px 13px;font:inherit;cursor:pointer;max-width:100%}
+button{background:#006e60;border-color:#006e60;color:white;font-weight:600}button:hover{background:#075651}
+article{background:#102e33;border-radius:18px;color:#f5fbf7;padding:18px 22px 14px}h2{font-size:1.13rem;margin:0}svg{width:100%;display:block}
+section{display:grid;grid-template-columns:1fr 1fr;gap:12px}article p{font-size:.92rem;color:#c6dedb;margin:4px 0}
+footer{border-top:1px solid #426064;padding-top:12px;color:#c6dedb;font-size:.95rem;font-variant-numeric:tabular-nums}strong{color:#006e60}
+aside{margin:14px 0;justify-content:space-between}input[type=range]{flex:1;min-width:120px;accent-color:#006e60}
+output{font-variant-numeric:tabular-nums}label{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+details{border-top:1px solid #bdcbc4;padding:12px 0}summary{cursor:pointer;font-weight:650}
+@media(max-width:730px){section{grid-template-columns:1fr}article{padding:14px}main{margin-top:16px}nav,aside{gap:7px}article svg{max-height:166px}button,select{padding:6px 11px}}
+</style>
+<main><small>25L  /  VÅGOR OCH FLÖDEN</small>
+<h1>En länk i taget</h1>
+<p>Varje meddelande når en enda granne. Kan A och B turas om att vända utan att någon hinner ge sig av för tidigt? Följ det första mötet i båda nätverken.</p>
+<nav><label>Leverera<select id="order"><option value="newest">Nyaste kanal först</option><option value="oldest">Äldsta kanal först</option><option value="random">Slumpmässigt</option><option value="old90">Oftast äldsta</option><option value="new90">Oftast nyaste</option></select></label>
+<button id="again" hidden>Nytt frö</button><label><input id="bit" type="checkbox" checked> En bit med kvittens</label></nav>
+<section>
+<article><h2>Utan kvittens</h2><p>Får gå när den egna vägen är klar.</p><svg viewBox="0 0 430 170" role="img"></svg><footer></footer></article>
+<article><h2>Med kvittens</h2><p>Väntar även på den andra pulsens besked.</p><svg viewBox="0 0 430 170" role="img"></svg><footer></footer></article>
+</section>
+<aside><button id="prev" aria-label="Föregående leverans">−</button><input id="pos" type="range" min="1" value="13" max="13" aria-label="Leverans"><button id="next" aria-label="Nästa leverans">+</button><output></output></aside>
+<p>En punkt betyder att pulsen delar en nod. En böjd pil betyder att pulsen vänder. Mellan punkterna skickas meddelanden utan någon delning.</p>
+<p id="info" aria-live="polite"></p>
+<details open><summary>Hela försöket med upp till 2 048 delningar</summary><p id="all"></p></details>
+<details><summary>Vad är det som räknas?</summary>
+<p>En vändning ska följas av den andra pulsens vändning vid nästa delning. De första paren ska komma vid delning 3 och 4, 7 och 8, 15 och 16. Meddelanden får levereras mellan vändningarna. Vid en miss avslutas körningen.</p>
+<p>Diagrammet räknar leveranser. Köerna är pålitliga och bevarar ordningen per riktning. En bit gäller innehållet i ett enskilt meddelande i högra panelen. Den mottagande noden använder också sin port och sitt lokala tillstånd. Modellen mäter ingen tid i sekunder.</p></details></main>
+<script>
+"use strict";
+function ok(x){if(!x)throw Error('Grafvillkor')}
+ok.equal=(a,b)=>ok(a===b);ok.notEqual=(a,b)=>ok(a!==b);
+ok.deepEqual=(a,b)=>ok(JSON.stringify(a)===JSON.stringify(b));
+const bundle={"node:assert/strict":ok},require=k=>bundle[k];
+/*RULES*/
+const {model}=require("./model.cjs"),$=q=>document.querySelector(q);
+const pos=$('#pos'),order=$('#order');
+let examples=[],offset=0;
+function run(ack,name,seed){
+ const m=model(ack,false,ack&&$('#bit').checked),pick=selector(name,seed),log=[];
+ while(m.ready.length&&!m.fail&&m.S<2048&&m.D<200000){
+  const r=m.deliver(pick(m.ready));
+  if(!log.length||log.at(-1).S<4)log.push(r);
+ }
+ m.validate();
+ return {log,r:m.stats()};
+}
+function show(){
+ const n=+pos.value,w=+pos.max;
+ $('output').textContent='Leverans '+n+' av '+w;
+ document.querySelectorAll('article').forEach((a,i)=>{
+  const {log}=examples[i],svg=a.querySelector('svg');
+  const end=log[Math.min(n,log.length)-1],X=t=>45+357*(t-1)/(w-1);
+  let html='';
+  for(let k=1;k<=w;k++){
+   const x=X(k);
+   html+='<path d="M'+x+' 11v116" stroke="'+(k===n?'#fff':'#3e5b61')+'"/><text x="'+x+'" y="151" fill="#c6dedb" text-anchor="middle" font-size="14">'+k+'</text>';
+  }
+  for(const [j,c] of ['#64f5ce','#ffcd61'].entries()){
+   const y=40+60*j;
+   html+='<text x="3" y="'+(y+6)+'" fill="'+c+'" font-size="18">'+(j?'B':'A')+'</text><path d="M45 '+y+'H402" stroke="#698789"/>';
+   for(const e of log)if(e.who===j&&e.D<=n){
+    const x=X(e.D);
+    html+='<circle cx="'+x+'" cy="'+y+'" r="7" fill="'+c+'"/>';
+    if(e.turn)html+='<path d="M'+(x+2)+' '+(y-10)+'q14 -15 -10 -12l6 -6m-6 6 6 5" stroke="'+c+'" stroke-width="2.5" fill="none"/>';
+   }
+  }
+  svg.innerHTML=html;svg.setAttribute('aria-label','Första mötet, '+end.S+' delningar');
+  a.querySelector('footer').textContent=end.S+' delningar · '+(n>log.length?'Första mötet avslutat':'Nod '+end.node+' tar emot '+end.msg);
+ });
+ $('#info').textContent=order.value==='newest'&&n>=12?'I leverans 12 får B äntligen besked om att A har brutit upp sin triangel i nätet med kvittens. Utan kvittens börjar A redan förbereda nästa delning och hinner före B i leverans 13.':'Prova att flytta reglaget en leverans i taget. En försenad leverans kan ändra vilken puls som får dela nästa nod.';
+}
+function reset(){
+ const name=order.value,base={random:2515001,old90:2516001,new90:2517001}[name]||0,seed=base?base+offset:0;
+ $('#again').hidden=!seed;
+ examples=[run(false,name,seed),run(true,name,seed)];
+ pos.max=Math.max(...examples.map(e=>e.log.length));pos.value=pos.max;
+ $('#all').innerHTML=examples.map(({r},i)=>'<strong>'+(i?'Med':'Utan')+' kvittens</strong> · '+(r.fail?'Första avvikelse vid delning '+r.S:'Alla tio par stämmer')+' · '+r.D+' leveranser').join('<br>')+(seed?'<br>Slumpfrö '+seed:'');
+ show();
+}
+order.onchange=()=>{offset=0;reset()};$('#bit').onchange=reset;$('#again').onclick=()=>{offset=(offset+1)%(order.value==='random'?64:32);reset()};
+pos.oninput=show;$('#prev').onclick=()=>{pos.stepDown();show()};$('#next').onclick=()=>{pos.stepUp();show()};reset();
+</script></html>
