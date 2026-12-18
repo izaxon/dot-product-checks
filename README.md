@@ -300,6 +300,7 @@ Start with the Swedish research notes. They separate model assumptions, numerica
 - [Resultat 25F – kan ett rum växa från fyra noder?](docs/growth.md)
 - [Resultat 25G – en puls, två rum](docs/single.md)
 - [Resultat 25H – kan en andra puls läsa den förstas spår?](docs/reader.md)
+- [Resultat 25I – två pulser i samma växande nät](docs/twin.md)
 
 Run `node experiments/audit/check.cjs` to cross-check the cubic-moment witness, the hub counterexample, the seven-query decision bound and the linear prediction for 24A without the simulation data.
 
@@ -390,3 +391,6 @@ Each study includes its commands and measurements. Open the interactive HTML fil
 - **25H** [Reading graph memory with a second pulse](docs/reader.md) · [Snapshot](docs/lasa-rummet.png) · [Interactive experiment](docs/lasa-rummet.html).
   Remembering the first turn improves local readout. A radius-three observation distinguishes the two frozen growth classes from every starting point after at least two writing steps.
   See the [protocol](docs/25h-protocol.md), [proofs](docs/25h-math.md) and [reproduction steps](docs/reader.md#reproduktion).
+- **25I** [Two pulses on a growing graph](docs/twin.md) · [Snapshot](docs/tva-pulser.png) · [Interactive experiment](docs/tva-pulser.html).
+  Pulses can change each other's routing while visiting disjoint regions. A mirrored pair reverses exactly at steps 2, 4, 8, 16, … . The update is injective for any number of pulses.
+  See the [protocol](docs/25i-protocol.md), [proofs](docs/25i-math.md) and [reproduction steps](docs/twin.md#reproduktion).

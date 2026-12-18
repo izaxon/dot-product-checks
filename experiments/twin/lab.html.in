@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>25I · Två pulser i samma nät</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ee;color:#113735;font:16px/1.48 system-ui,sans-serif}
+main{width:min(980px,94%);margin:32px auto}small{font-size:.77rem;letter-spacing:.16em;font-weight:750;color:#006e60}
+h1{font:normal clamp(32px,5vw,52px)/1.08 Georgia,serif;letter-spacing:-.03em;margin:10px 0}
+p{margin:8px 0 16px;max-width:79ch}nav,aside{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+nav{margin:20px 0 14px}button{background:none;color:inherit;border:1px solid #90a5a0;border-radius:20px;padding:7px 15px;font:inherit;font-weight:600;cursor:pointer}
+button[aria-pressed=true]{color:white;background:#006e60;border-color:#006e60}label{margin-left:auto}input{accent-color:#006e60;width:17px;height:17px;vertical-align:-3px}
+section{display:grid;grid-template-columns:1fr 1fr;gap:14px}article{background:#102e33;border-radius:18px;color:#f5fbf7;padding:18px 22px 14px}
+h2{font-size:1.04rem;margin:0}svg{width:100%;display:block}footer{border-top:1px solid #426064;padding-top:12px;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+strong{font-size:1.24rem;color:#79f1d0}aside{font-size:.91rem;gap:10px 22px;margin:16px 0}
+i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+details{border-top:1px solid #bdcbc4;padding:12px 0}summary{cursor:pointer;font-weight:650}summary:hover{text-decoration:underline}
+@media(max-width:710px){section{grid-template-columns:1fr}label{width:100%;margin:4px 0}article{padding:14px}main{margin-top:16px}button{padding:6px 12px}}
+</style>
+<main><small>25I  /  VÅGOR OCH FLÖDEN</small>
+<h1>Varför vänder pulsen?</h1>
+<p>Följ den turkosa pulsen A. Till höger tar vi bort den gula pulsen B precis före dess senaste delning. All tidigare historia är densamma.</p>
+<nav aria-label="Välj ett vägval"><b>Steg</b>
+<button>2</button><button>4</button><button>8</button><button>16</button>
+<label><input type="checkbox" checked> Visa A:s nästa väg</label></nav>
+<section aria-live="polite">
+<article><h2>Båda pulserna delar nätet</h2><svg viewBox="0 0 456 380" role="img"></svg><footer></footer></article>
+<article><h2>Utan B:s senaste delning</h2><svg viewBox="0 0 456 380" role="img"></svg><footer></footer></article>
+</section>
+<aside><span><i style="background:#058572"></i>Puls A</span><span><i style="background:#d59512"></i>Puls B</span><span><i style="border:2px solid #a34a86"></i>Granne i en triangel</span><span>⤏ &nbsp;A:s nästa väg visas streckad</span></aside>
+<p id="info"></p>
+<details><summary>Hur läser man nätet?</summary>
+<p>Varje punkt har tre grannar. Pilarna visar ankomster precis före det valda steget. Den streckade pilen visar utgången på den gamla grafen. Därefter ersätts varje mottagare med tre nya hörn. Kurvan runt ytterkanten är en enda länk mellan två noder.</p>
+<p>I just dessa lägen ligger A:s mottagare utanför alla trianglar. Med exakt två grannar i trianglar byter regeln plats på deras portar. I övriga fall går pulsen tillbaka. Även ingången räknas när den kommer från en triangel.</p>
+<p>Bilderna bygger på beräknade grafer. Positionerna är valda för läsbarhet. Alla beslut använder enbart kopplingarna. Den symmetriska starten ger vändningar på steg 2, 4, 8, 16, 32 och så vidare. Gemensamma tidssteg ingår i modellen.</p></details>
+</main><script>
+const data=MEASURED,buttons=[...document.querySelectorAll('button')],check=document.querySelector('input');
+let step=4;
+function draw(article,side){
+ const {coords:c,edges,marked,arcs,w}=data[step][side],[[u,v]]=arcs;
+ const svg=article.querySelector('svg'),r=step===16?3.5:5;
+ const [x,y]=c[v],dir=x===46?1:-1;
+ let html='';
+ function line(p,color,width=2,extra=''){
+   html+='<path d="'+p+'" stroke="'+color+'" stroke-width="'+width+'" fill="none" stroke-linecap="round" '+extra+'/>';
+ }
+ function dot([a,b],size,color,stroke='none'){
+   html+='<circle cx="'+a+'" cy="'+b+'" r="'+size+'" fill="'+color+'" stroke="'+stroke+'" stroke-width="2.5"/>';
+ }
+ function arrow(X,Y,dx,dy,color,size){
+   html+='<path d="M'+X+' '+Y+'l'+(-dx*size-dy*size*.6)+' '+(-dy*size+dx*size*.6)+'l'+(dy*size*1.2)+' '+(-dx*size*1.2)+'Z" fill="'+color+'"/>';
+ }
+ const outside=x===46?441:15;
+ for(const [a,b] of edges){
+   if(a===0&&b===4){
+    line('M'+c[a]+' Q'+outside+' -15 '+outside+' 54 V326 Q'+outside+' 395 '+c[b],'#537178',1.8);
+   }else line('M'+c[a]+' L'+c[b],'#75979a');
+ }
+ for(const p of Object.values(c))dot(p,r,'#c6dcda');
+ arcs.forEach(([a,b],i)=>{
+    const col=i?'#ffcd61':'#64f5ce',[X,Y]=c[b],dx=Math.sign(X-c[a][0]);
+    line('M'+c[a]+' L'+c[b],col,4);
+    dot(c[a],r,col);dot(c[b],r+2,col);
+    arrow(X-dx*(r+3),Y,dx,0,col,step===16?7:11);
+ });
+ for(const a of marked)dot(c[a],r+4,'none','#ff9ed6');
+ if(check.checked){
+   const back=u===w,X=back?x+dir*Math.min(55,Math.abs(c[u][0]-x)):x,Y=back?y-20:y+50;
+   line(back?'M'+x+' '+(y-9)+' q0 -11 '+dir*10+' -11 H'+X:'M'+x+' '+(y+10)+' V'+Y,'#fff',2.8,'stroke-dasharray="4 5"');
+   arrow(X,Y,back?dir:0,back?0:1,'#fff',9);
+ }
+ const answer=w===u?'A vänder':'A korsar nätet';
+ svg.setAttribute('aria-label','Steg '+step+', '+edges.length*2/3+' noder. '+(check.checked?answer:'Vägval dolt'));
+ svg.innerHTML=html;
+ article.querySelector('footer').innerHTML='<span>'+marked.length+' '+(marked.length===1?'triangelgranne':'triangelgrannar')+'</span><strong>'+(check.checked?answer:'?')+'</strong>';
+}
+function show(){
+ buttons.forEach(b=>b.setAttribute('aria-pressed',+b.textContent===step));
+ document.querySelectorAll('article').forEach(draw);
+ document.querySelector('#info').textContent=check.checked?'I steg '+(step-1)+' bryter B upp triangeln på andra sidan förbindelsen. När A väljer väg i steg '+step+' har en av grannarna därför förlorat sin ring. Det räcker för att vända A.':'Titta vid spetsen av den turkosa pilen. Följ länken nedåt. Vilken granne har fått en ring i kontrollen?';
+}
+buttons.forEach(b=>b.onclick=()=>{step=+b.textContent;show()});check.onchange=show;show();
+</script></html>
