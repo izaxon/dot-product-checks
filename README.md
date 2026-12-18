@@ -302,6 +302,7 @@ Start with the Swedish research notes. They separate model assumptions, numerica
 - [Resultat 25H – kan en andra puls läsa den förstas spår?](docs/reader.md)
 - [Resultat 25I – två pulser i samma växande nät](docs/twin.md)
 - [Resultat 25J – kan två pulser hitta takten igen?](docs/phase.md)
+- [Resultat 25K – en rytm utan gemensam klocka](docs/clock.md)
 
 Run `node experiments/audit/check.cjs` to cross-check the cubic-moment witness, the hub counterexample, the seven-query decision bound and the linear prediction for 24A without the simulation data.
 
@@ -398,3 +399,6 @@ Each study includes its commands and measurements. Open the interactive HTML fil
 - **25J** [Shared reversal times after perturbations](docs/phase.md) · [Snapshot](docs/rytm.png) · [Interactive experiment](docs/rytm.html).
   Two mirror-related starts recover exact doubling after unequal turns. Chain endpoints explain both exact doubling and an alternating one-step correction.
   See the [protocol](docs/25j-protocol.md), [proofs](docs/25j-math.md) and [reproduction steps](docs/phase.md#reproduktion).
+- **25K** [A rhythm without global ticks](docs/clock.md) · [Interactive experiment](docs/utan-klocka.html).
+  Local coordination preserves shared reversal marks in total graph growth for arbitrary initiative orders on one prism start. The pulses can accumulate very different visit counts.
+  See the [protocol](docs/25k-protocol.md), [proof](docs/25k-math.md) and [reproduction steps](docs/clock.md#reproduktion).

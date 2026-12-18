@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>25K · Utan gemensam klocka</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ee;color:#113735;font:16px/1.5 system-ui,sans-serif}
+main{width:min(960px,94%);margin:28px auto}small{font-size:.77rem;letter-spacing:.16em;font-weight:750;color:#006e60}
+h1{font:normal clamp(32px,5vw,50px)/1.08 Georgia,serif;letter-spacing:-.03em;margin:10px 0}
+p{margin:8px 0 16px;max-width:84ch}nav,aside{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+nav{margin:20px 0 14px}button,select{background:transparent;color:inherit;border:1px solid #90a5a0;border-radius:20px;padding:8px 13px;font:inherit;cursor:pointer;max-width:100%}
+button{background:#006e60;border-color:#006e60;color:white;font-weight:600}button:hover{background:#075651}
+article{background:#102e33;border-radius:18px;color:#f5fbf7;padding:20px 24px}h2{font-size:1.13rem;margin:0}svg{width:100%;display:block;min-width:540px}
+#plot{overflow-x:auto}#plot:focus{outline-color:#aef7cf}footer{border-top:1px solid #426064;padding-top:12px;color:#c6dedb;font-size:.95rem}
+aside{font-size:.93rem;margin:12px 0 16px}select{font-weight:500;display:block;margin-top:3px}
+strong{color:#006e60}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:right;border-bottom:1px solid #ccd6cf;padding:7px 4px}th:first-child,td:first-child{text-align:left}
+#stats{display:flex;gap:24px;flex-wrap:wrap;margin-bottom:12px}b{font-variant-numeric:tabular-nums;font-size:1.55rem}
+details{border-top:1px solid #bdcbc4;padding:12px 0}summary{cursor:pointer;font-weight:650}
+@media(max-width:670px){article{padding:14px}main{margin-top:16px}#stats{gap:9px 18px}b{font-size:1.25rem}nav{gap:7px}}
+</style>
+<main><small>25K  /  VÅGOR OCH FLÖDEN</small>
+<h1>En rytm utan gemensam klocka</h1>
+<p>Prova att låta A ta alla initiativ. Hur många gånger måste B ändå delta? Nätet räknas om här i webbläsaren för varje val.</p>
+<nav><label>Regel<select id="rule"><option value="local">Lokal förtur · efterprov</option><option value="pass">Hel passage</option><option value="pair">Lokal konflikt</option><option value="free">Fri ordning</option><option value="sync">Gemensamma steg · kontroll</option></select></label>
+<label>Vem tar initiativ?<select id="who"><option value="A">Alltid A</option><option value="B">Alltid B</option><option value="AB">Växelvis A och B</option><option value="fair">Slump · lika chans</option><option value="biased">Slump · 90 % A</option><option value="burst">Slump · i serier</option></select></label>
+<button id="again">Ny slumpföljd</button></nav>
+<article><div id="stats" aria-live="polite"></div><h2>Vändningar räknade i nätets delningar</h2>
+<div id="plot" tabindex="0"><svg viewBox="0 0 850 200" role="img" aria-label="Vändningar för A, B och båda tillsammans"></svg></div>
+<footer>Varje punkt är en vändning. Varje lodrätt streck innebär dubbelt så många delningar som det förra. Nedersta raden kräver gemensam lokal vändning vid skilda noder.</footer></article>
+<p id="info"></p><p id="method"></p>
+<details open><summary>Vad har pulserna hunnit med när de vänder tillsammans?</summary>
+<table><thead><tr><th>Delningar</th><th>Noder</th><th>Besök A</th><th>Besök B</th></tr></thead><tbody></tbody></table>
+<p id="note"></p></details>
+</main><script>
+"use strict";
+const bundle={"node:assert/strict":v=>{if(!v)throw Error('Grafvillkor')}};
+const require=k=>bundle[k];
+bundle['../single/law.cjs']=(()=>{const module={};
+"use strict";
+// A state consists of an undirected adjacency map and a single ordered pair
+// [source, target]. The pair is a sparse representation of the only lit bit.
+// Fresh integer ids only allocate vertices. They never enter a routing choice.
+function requireThat(ok,msg="invalid graph"){if(!ok)throw Error(msg)}
+function graph(edges){
+ const g=new Map();
+ for(const [a,b] of edges){
+  if(!g.has(a))g.set(a,new Set());
+  if(!g.has(b))g.set(b,new Set());
+  link(g,a,b);
+ }
+ return g;
+}
+function link(g,a,b){
+ requireThat(a!==b&&!g.get(a).has(b));
+ g.get(a).add(b);g.get(b).add(a);
+}
+function remove(g,v){
+ for(const a of g.get(v))g.get(a).delete(v);
+ g.delete(v);
+}
+function triangles(g,v){
+ const n=[...g.get(v)],result=[];
+ for(let i=0;i<3;i++)for(let j=i+1;j<3;j++)
+  if(g.get(n[i]).has(n[j]))result.push([n[i],n[j]]);
+ return result;
+}
+function swapPorts(g,v){
+ const tri=triangles(g,v);
+ if(tri.length!==1){
+  const pair=[...g.get(v)].filter(i=>triangles(g,i).length);
+  return pair.length===2?pair:[];
+ }
+ const [a,b]=tri[0],inside=new Set([v,a,b]);
+ const outside=i=>[...g.get(i)].find(w=>!inside.has(w));
+ const marked=[a,b].filter(i=>triangles(g,outside(i)).length);
+ if(marked.length===1)return [marked[0],outside(v)];
+ return marked;
+}
+function route(g,u,v,fixed=false){
+ requireThat(g.get(v).has(u));
+ if(fixed)return u;
+ const [a,b]=swapPorts(g,v);
+ return u===a?b:u===b?a:u;
+}
+function expand(g,v,allocate){
+ const byNeighbor=new Map();
+ for(const i of g.get(v)){
+  const w=allocate();requireThat(!g.has(w));
+  byNeighbor.set(i,w);g.set(w,new Set());
+ }
+ remove(g,v);
+ const [a,b,c]=byNeighbor.values();
+ link(g,a,b);link(g,a,c);link(g,b,c);
+ for(const [i,w] of byNeighbor)link(g,i,w);
+ return byNeighbor;
+}
+function step(g,arc,allocate,fixed=false){
+ const [u,v]=arc,w=route(g,u,v,fixed);
+ const children=expand(g,v,allocate);
+ return {arc:[children.get(w),w],children,turn:u===w};
+}
+function undo(g,arc,allocate,fixed=false){
+ const [s,w]=arc,t=triangles(g,s);
+ requireThat(t.length===1&&g.get(s).has(w)&&!t[0].includes(w),"not an output");
+ const group=new Set([s,...t[0]]);
+ const neighbors=[...group].map(i=>[...g.get(i)].find(j=>!group.has(j)));
+ requireThat(new Set(neighbors).size===3);
+ for(const i of group)remove(g,i);
+ const v=allocate();requireThat(!g.has(v));g.set(v,new Set());
+ for(const i of neighbors)link(g,i,v);
+ return [route(g,w,v,fixed),v];
+}
+function state(edges,arc){
+ const g=graph(edges);let id=Math.max(...g.keys())+1;
+ return {g,arc,allocate:()=>id++};
+}
+function edgesOf(g){
+ const edges=[];
+ for(const [i,adj] of g)for(const j of adj)if(i<j)edges.push([i,j]);
+ return edges;
+}
+function seed(pre=null){
+ const s=state([[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]],[0,1]);
+ if(pre!==null)expand(s.g,pre,s.allocate);
+ return s;
+}
+if(typeof module!=="undefined")module.exports={state,edgesOf,step,undo,route,seed,triangles,expand,graph};
+
+return module.exports})();
+bundle['../twin/law.cjs']=(()=>{const module={};
+"use strict";
+// The list of lit arcs represents a set. Array order is used by the
+// observer only, never by P or the rule that determines the split sites.
+const {route,triangles,graph}=require("../single/law.cjs");
+const assert=require("node:assert/strict");
+const key=(u,v)=>u+":"+v;
+function state(edges,arcs){
+ const g=graph(edges);let id=0;
+ for(const v of g.keys())id=Math.max(id,v+1);
+ return {g,arcs:arcs.map(([u,v])=>[u,v]),fresh:()=>id++};
+}
+function checkArcs({g,arcs}){
+ const seen=new Set();
+ for(const [u,v] of arcs){
+  assert(g.get(u).has(v)&&!seen.has(key(u,v)));
+  seen.add(key(u,v));
+ }
+}
+function connect(g,a,b){
+ assert(a!==b&&!g.get(a).has(b));g.get(a).add(b);g.get(b).add(a);
+}
+// Replace disjoint groups simultaneously. Emit all boundary links,
+// including links with changing endpoints on both sides, exactly once.
+function replace(g,change,end){
+ const edges=[];
+ for(const a of change.keys())for(const b of g.get(a)){
+  if(change.has(b)&&a>b)continue;
+  const u=end(a,b),v=end(b,a);
+  if(u!==v)edges.push([u,v]); // internal edges disappear on contraction
+ }
+ for(const v of change.keys()){
+  for(const u of g.get(v))if(!change.has(u))g.get(u).delete(v);
+  g.delete(v);
+ }
+ for(const [u,v] of edges)connect(g,u,v);
+}
+function advance(s){
+ const {g,arcs,fresh}=s;
+ checkArcs(s);
+ const choices=arcs.map(([u,v])=>route(g,u,v));
+ const children=new Map();
+ for(const [,v] of arcs)if(!children.has(v)){
+  const group=new Map();
+  for(const w of g.get(v))group.set(w,fresh());
+  children.set(v,group);
+ }
+ for(const group of children.values()){
+  const [a,b,c]=group.values();
+  for(const x of [a,b,c])g.set(x,new Set());
+  connect(g,a,b);connect(g,b,c);connect(g,c,a);
+ }
+ const end=(v,w)=>children.has(v)?children.get(v).get(w):v;
+ replace(g,children,end);
+ s.arcs=arcs.map(([,v],i)=>[end(v,choices[i]),end(choices[i],v)]);
+ checkArcs(s);
+ return {children,choices,turn:arcs.map(([u],i)=>+(u===choices[i]))};
+}
+function reverse(s){
+ const {g,arcs,fresh}=s;
+ checkArcs(s);
+ const parent=new Map();
+ for(const [u,v] of arcs){
+  if(parent.has(u))continue;
+  const t=triangles(g,u);
+  assert(t.length===1&&!t[0].includes(v));
+  const p=fresh();g.set(p,new Set());
+  for(const i of [u,...t[0]]){assert(!parent.has(i));parent.set(i,p)}
+ }
+ const end=v=>parent.get(v)??v;
+ const old=arcs.map(([u,v])=>[end(u),end(v)]);
+ replace(g,parent,end);
+ // P is an involution evaluated only after ALL contractions are done.
+ s.arcs=old.map(([v,w])=>[route(g,w,v),v]);
+ checkArcs(s);
+ return parent;
+}
+module.exports={state,advance,reverse,checkArcs,key};
+
+return module.exports})();
+bundle['./law.cjs']=(()=>{const module={};
+"use strict";
+// No counter is passed to the rule. "want" denotes a proposed local
+// activation. Indexing the two arcs is just how the driver addresses it.
+const {route,expand,triangles,step}=require("../single/law.cjs");
+const {advance,checkArcs}=require("../twin/law.cjs");
+
+function close(g,a,b){
+ if(a===b||g.get(a).has(b))return true;
+ for(const x of g.get(a)){
+  if(g.get(x).has(b))return true;
+  for(const y of g.get(x))if(g.get(y).has(b))return true;
+ }
+ return false;
+}
+function lift([u,v],z,kids){
+ return [u===z?kids.get(v):u,v===z?kids.get(u):v];
+}
+// Copy adjacency lists through radius three. The extra list at each
+// neighbor of z allows us to split even a vertex on the boundary.
+function changes(g,[u,v],z){
+ const old=route(g,u,v),h=new Map(),add=i=>h.set(i,new Set(g.get(i)));
+ add(v);
+ for(const a of g.get(v)){
+  add(a);
+  for(const b of g.get(a)){add(b);for(const c of g.get(b))add(c)}
+ }
+ for(const i of g.get(z))add(i);
+ const kids=expand(h,z,()=>Symbol());
+ const [p]=lift([u,v],z,kids);
+ return route(h,p,v)!==(old===z?kids.get(v):old);
+}
+function conflict({g,arcs:[a,b]}){
+ const v=a[1],w=b[1];
+ return v===w||close(g,v,w)&&(changes(g,a,w)||changes(g,b,v));
+}
+function blocked({g,arcs},i){
+ const [u,v]=arcs[i],[p,q]=arcs[1-i];
+ return p===v&&q===route(g,u,v);
+}
+function choose(x,mode,want){
+ if(mode==="sync"||x.arcs[0][1]===x.arcs[1][1]||
+   mode!=="free"&&conflict(x))return [0,1];
+ if(!blocked(x,want))return [want];
+ if(!blocked(x,1-want))return [1-want];
+ return [];
+}
+function enters(g,[u,v]){
+ const t=triangles(g,v);
+ return t.length===1&&!t[0].includes(u)&&t[0].includes(route(g,u,v));
+}
+function update(x,ids,observe){
+ const turns=[null,null];
+ let count;
+ if(ids.length===2){
+  const r=advance(x);count=r.children.size;
+  turns[0]=r.turn[0];turns[1]=r.turn[1];
+ }else{
+  const i=ids[0],z=x.arcs[i][1],r=step(x.g,x.arcs[i],x.fresh);
+  x.arcs[i]=r.arc;x.arcs[1-i]=lift(x.arcs[1-i],z,r.children);
+  checkArcs(x);turns[i]=+r.turn;count=1;
+ }
+ observe(turns,count);
+}
+function fire(x,mode,want,observe=()=>{}){
+ const ids=choose(x,mode,want);
+ if(!ids.length)return 0;
+ const pass=mode==="pass"&&ids.every(i=>enters(x.g,x.arcs[i]));
+ update(x,ids,observe);
+ if(pass){
+  if(ids.length===1&&(conflict(x)||blocked(x,ids[0])))return 1;
+  update(x,ids,observe);
+  return 2;
+ }
+ return 1;
+}
+module.exports={fire,conflict,changes,choose,close,enters};
+
+return module.exports})();
+bundle['./local.cjs']=(()=>{const module={};
+"use strict";
+// Exploratory variant: one subupdate per event, no multi-step reservation.
+const {triangles}=require("../single/law.cjs");
+const {fire,close}=require("./law.cjs");
+function prefer(x,want){
+ const {g,arcs:[[u,v],[p,q]]}=x;
+ if(![...g.get(v)].some(w=>close(g,w,q)))return want;
+ const a=!!triangles(g,v).length,b=!!triangles(g,q).length;
+ return a===b?want:+a; // closest unfinished passage first
+}
+function local(x,want,observe){
+ return fire(x,"pair",prefer(x,want),observe);
+}
+// Read a mark from the snapshot alone. The criterion is specific to the
+// ring family. Inspect linked source triangles and outgoing lit links.
+function mark({g,arcs}){
+ const blocks=[];
+ for(const [u,v] of arcs){
+  const t=triangles(g,u);
+  if(t.length!==1||t[0].includes(v)||!triangles(g,v).length)return false;
+  blocks.push([u,...t[0]]);
+ }
+ const [a,b]=blocks;
+ return new Set([...a,...b]).size===6&&
+  !a.includes(arcs[1][1])&&!b.includes(arcs[0][1])&&
+  a.some(v=>b.some(w=>g.get(v).has(w)));
+}
+module.exports={prefer,local,mark};
+
+return module.exports})();
+function rng(seed){
+ let x=seed>>>0;
+ return function(){
+  x=(x+0x6D2B79F5)>>>0;
+  let t=Math.imul(x^(x>>>15),1|x);
+  t^=t+Math.imul(t^(t>>>7),t|61);
+  return ((t^(t>>>14))>>>0)/4294967296;
+ };
+}
+
+function driver(name,seed){
+ let pos=0,left=0,side=0;
+ const r=rng(seed);
+ return ()=>{
+  if(!seed)return +(name[pos++%name.length]==="B");
+  if(name==="burst"){
+   if(!left){left=1+Math.floor(16*r());side=+(r()>=.5)}
+   left--;return side;
+  }
+  return +(r()>=(name==="biased"?.9:.5));
+ };
+}
+
+const {state}=require("../twin/law.cjs"),{fire}=require("./law.cjs"),{local,mark}=require("./local.cjs");
+const $=q=>document.querySelector(q),rule=$('#rule'),who=$('#who'),colors=['#64f5ce','#ffcd61','#fff'];
+const desc={
+ local:'När mottagarna är högst fyra länkar isär får den utanför en triangel förtur om den andra är i en triangel. Konfliktregeln gäller fortfarande.',
+ pass:'Vid inträde från sidan genomförs hela passagen genom triangeln i samma händelse om den lokala regeln tillåter det.',
+ pair:'Om en delning ändrar den andra pulsens omedelbara vägval läser de båda samma lokala nät före delningen.',
+ free:'En mottagare uppdateras åt gången. Då kan två olika mottagare aldrig vända i samma händelse. Titta även på deras enskilda mönster.',
+ sync:'Båda gör alltid ett besök tillsammans, precis som i 25I. Val av initiativ saknar betydelse i kontrollen.'
+};
+let offset=0;
+function run(){
+ const mode=rule.value,name=who.value,base={fair:2511001,biased:2512001,burst:2513001}[name]||0,seed=base?base+offset:0;
+ const chooseNext=driver(name,seed);
+ const x=state([[0,1],[0,3],[0,4],[1,3],[1,5],[3,6],[4,5],[4,6],[5,6]],[[0,1],[4,5]]);
+ const visits=[0,0],turns=[[],[],[]],rows=[];
+ let marks=0,falseYes=0,falseNo=0;
+ function observe(t,c){
+  const S=(x.g.size-6)/2;
+  for(let i=0;i<2;i++)if(t[i]!==null){visits[i]++;if(t[i])turns[i].push(S)}
+  const both=c===2&&t[0]&&t[1],read=mark(x);
+  if(read)marks++;
+  if(read&&!both)falseYes++;
+  if(!read&&both)falseNo++;
+  if(both){turns[2].push(S);rows.push([S,x.g.size,...visits])}
+ }
+ while(x.g.size<8198){
+  if(!(mode==='local'?local(x,chooseNext(),observe):fire(x,mode,chooseNext(),observe)))break;
+ }
+ who.disabled=mode==='sync';
+ $('#again').hidden=!seed||who.disabled;
+ const metric=(c,n,l)=>'<span style="color:'+c+'"><b>'+n.toLocaleString("sv-SE")+'</b> '+l+'</span>';
+ $('#stats').innerHTML=metric(colors[0],visits[0],'besök A')+metric(colors[1],visits[1],'besök B')+metric(colors[2],rows.length,'gemensamma vändningar');
+ let svg='';const X=n=>100+60*Math.log2(n);
+ for(let i=0;i<=12;i++){
+  const h=X(2**i);
+  svg+='<path d="M'+h+' 14v144" stroke="#416268"/><text x="'+h+'" y="185" text-anchor="middle" fill="#c6dedb" font-size="16">'+2**i+'</text>';
+ }
+ turns.forEach((v,i)=>{
+  const y=37+i*48;
+  svg+='<text x="0" y="'+(y+5)+'" fill="'+colors[i]+'" font-size="17">'+['A','B','Båda'][i]+'</text><path d="M100 '+y+'h720" stroke="#678485"/>';
+  for(const s of v)svg+='<circle cx="'+X(s)+'" cy="'+y+'" r="6" fill="'+colors[i]+'"/>';
+ });
+ $('svg').innerHTML=svg;
+ const ok=turns.every(v=>v.length===11&&v.every((s,i)=>s===2**(i+2)));
+ $('#info').innerHTML='<strong>'+(ok?'Alla elva fördubblingar stämmer.':'Hela mönstret saknas.')+'</strong> Nätets form gav '+marks+' signaler om gemensam vändning. Felaktiga signaler '+falseYes+'. Missade vändningar '+falseNo+'.';
+ $('#method').textContent=desc[mode];
+ $('tbody').innerHTML=rows.map(a=>'<tr>'+a.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')||'<tr><td colspan="4">Inga gemensamma vändningar.</td></tr>';
+ $('#note').textContent='Antalet delningar läses ur antalet noder med (N − 6) / 2. Detta mäter aktivitet. Modellen anger ingen varaktighet i sekunder.'+(seed?' Slumpfrö '+seed+'.':'');
+ return {visits,ok,rows};
+}
+who.onchange=()=>{offset=0;run()};rule.onchange=run;
+$('#again').onclick=()=>{offset=(offset+1)%(who.value==='fair'?64:32);run()};run();
+</script></html>

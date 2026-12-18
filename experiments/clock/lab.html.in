@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>25K · Utan gemensam klocka</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ee;color:#113735;font:16px/1.5 system-ui,sans-serif}
+main{width:min(960px,94%);margin:28px auto}small{font-size:.77rem;letter-spacing:.16em;font-weight:750;color:#006e60}
+h1{font:normal clamp(32px,5vw,50px)/1.08 Georgia,serif;letter-spacing:-.03em;margin:10px 0}
+p{margin:8px 0 16px;max-width:84ch}nav,aside{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+nav{margin:20px 0 14px}button,select{background:transparent;color:inherit;border:1px solid #90a5a0;border-radius:20px;padding:8px 13px;font:inherit;cursor:pointer;max-width:100%}
+button{background:#006e60;border-color:#006e60;color:white;font-weight:600}button:hover{background:#075651}
+article{background:#102e33;border-radius:18px;color:#f5fbf7;padding:20px 24px}h2{font-size:1.13rem;margin:0}svg{width:100%;display:block;min-width:540px}
+#plot{overflow-x:auto}#plot:focus{outline-color:#aef7cf}footer{border-top:1px solid #426064;padding-top:12px;color:#c6dedb;font-size:.95rem}
+aside{font-size:.93rem;margin:12px 0 16px}select{font-weight:500;display:block;margin-top:3px}
+strong{color:#006e60}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:right;border-bottom:1px solid #ccd6cf;padding:7px 4px}th:first-child,td:first-child{text-align:left}
+#stats{display:flex;gap:24px;flex-wrap:wrap;margin-bottom:12px}b{font-variant-numeric:tabular-nums;font-size:1.55rem}
+details{border-top:1px solid #bdcbc4;padding:12px 0}summary{cursor:pointer;font-weight:650}
+@media(max-width:670px){article{padding:14px}main{margin-top:16px}#stats{gap:9px 18px}b{font-size:1.25rem}nav{gap:7px}}
+</style>
+<main><small>25K  /  VÅGOR OCH FLÖDEN</small>
+<h1>En rytm utan gemensam klocka</h1>
+<p>Prova att låta A ta alla initiativ. Hur många gånger måste B ändå delta? Nätet räknas om här i webbläsaren för varje val.</p>
+<nav><label>Regel<select id="rule"><option value="local">Lokal förtur · efterprov</option><option value="pass">Hel passage</option><option value="pair">Lokal konflikt</option><option value="free">Fri ordning</option><option value="sync">Gemensamma steg · kontroll</option></select></label>
+<label>Vem tar initiativ?<select id="who"><option value="A">Alltid A</option><option value="B">Alltid B</option><option value="AB">Växelvis A och B</option><option value="fair">Slump · lika chans</option><option value="biased">Slump · 90 % A</option><option value="burst">Slump · i serier</option></select></label>
+<button id="again">Ny slumpföljd</button></nav>
+<article><div id="stats" aria-live="polite"></div><h2>Vändningar räknade i nätets delningar</h2>
+<div id="plot" tabindex="0"><svg viewBox="0 0 850 200" role="img" aria-label="Vändningar för A, B och båda tillsammans"></svg></div>
+<footer>Varje punkt är en vändning. Varje lodrätt streck innebär dubbelt så många delningar som det förra. Nedersta raden kräver gemensam lokal vändning vid skilda noder.</footer></article>
+<p id="info"></p><p id="method"></p>
+<details open><summary>Vad har pulserna hunnit med när de vänder tillsammans?</summary>
+<table><thead><tr><th>Delningar</th><th>Noder</th><th>Besök A</th><th>Besök B</th></tr></thead><tbody></tbody></table>
+<p id="note"></p></details>
+</main><script>
+"use strict";
+const bundle={"node:assert/strict":v=>{if(!v)throw Error('Grafvillkor')}};
+const require=k=>bundle[k];
+/*RULES*/
+const {state}=require("../twin/law.cjs"),{fire}=require("./law.cjs"),{local,mark}=require("./local.cjs");
+const $=q=>document.querySelector(q),rule=$('#rule'),who=$('#who'),colors=['#64f5ce','#ffcd61','#fff'];
+const desc={
+ local:'När mottagarna är högst fyra länkar isär får den utanför en triangel förtur om den andra är i en triangel. Konfliktregeln gäller fortfarande.',
+ pass:'Vid inträde från sidan genomförs hela passagen genom triangeln i samma händelse om den lokala regeln tillåter det.',
+ pair:'Om en delning ändrar den andra pulsens omedelbara vägval läser de båda samma lokala nät före delningen.',
+ free:'En mottagare uppdateras åt gången. Då kan två olika mottagare aldrig vända i samma händelse. Titta även på deras enskilda mönster.',
+ sync:'Båda gör alltid ett besök tillsammans, precis som i 25I. Val av initiativ saknar betydelse i kontrollen.'
+};
+let offset=0;
+function run(){
+ const mode=rule.value,name=who.value,base={fair:2511001,biased:2512001,burst:2513001}[name]||0,seed=base?base+offset:0;
+ const chooseNext=driver(name,seed);
+ const x=state([[0,1],[0,3],[0,4],[1,3],[1,5],[3,6],[4,5],[4,6],[5,6]],[[0,1],[4,5]]);
+ const visits=[0,0],turns=[[],[],[]],rows=[];
+ let marks=0,falseYes=0,falseNo=0;
+ function observe(t,c){
+  const S=(x.g.size-6)/2;
+  for(let i=0;i<2;i++)if(t[i]!==null){visits[i]++;if(t[i])turns[i].push(S)}
+  const both=c===2&&t[0]&&t[1],read=mark(x);
+  if(read)marks++;
+  if(read&&!both)falseYes++;
+  if(!read&&both)falseNo++;
+  if(both){turns[2].push(S);rows.push([S,x.g.size,...visits])}
+ }
+ while(x.g.size<8198){
+  if(!(mode==='local'?local(x,chooseNext(),observe):fire(x,mode,chooseNext(),observe)))break;
+ }
+ who.disabled=mode==='sync';
+ $('#again').hidden=!seed||who.disabled;
+ const metric=(c,n,l)=>'<span style="color:'+c+'"><b>'+n.toLocaleString("sv-SE")+'</b> '+l+'</span>';
+ $('#stats').innerHTML=metric(colors[0],visits[0],'besök A')+metric(colors[1],visits[1],'besök B')+metric(colors[2],rows.length,'gemensamma vändningar');
+ let svg='';const X=n=>100+60*Math.log2(n);
+ for(let i=0;i<=12;i++){
+  const h=X(2**i);
+  svg+='<path d="M'+h+' 14v144" stroke="#416268"/><text x="'+h+'" y="185" text-anchor="middle" fill="#c6dedb" font-size="16">'+2**i+'</text>';
+ }
+ turns.forEach((v,i)=>{
+  const y=37+i*48;
+  svg+='<text x="0" y="'+(y+5)+'" fill="'+colors[i]+'" font-size="17">'+['A','B','Båda'][i]+'</text><path d="M100 '+y+'h720" stroke="#678485"/>';
+  for(const s of v)svg+='<circle cx="'+X(s)+'" cy="'+y+'" r="6" fill="'+colors[i]+'"/>';
+ });
+ $('svg').innerHTML=svg;
+ const ok=turns.every(v=>v.length===11&&v.every((s,i)=>s===2**(i+2)));
+ $('#info').innerHTML='<strong>'+(ok?'Alla elva fördubblingar stämmer.':'Hela mönstret saknas.')+'</strong> Nätets form gav '+marks+' signaler om gemensam vändning. Felaktiga signaler '+falseYes+'. Missade vändningar '+falseNo+'.';
+ $('#method').textContent=desc[mode];
+ $('tbody').innerHTML=rows.map(a=>'<tr>'+a.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')||'<tr><td colspan="4">Inga gemensamma vändningar.</td></tr>';
+ $('#note').textContent='Antalet delningar läses ur antalet noder med (N − 6) / 2. Detta mäter aktivitet. Modellen anger ingen varaktighet i sekunder.'+(seed?' Slumpfrö '+seed+'.':'');
+ return {visits,ok,rows};
+}
+who.onchange=()=>{offset=0;run()};rule.onchange=run;
+$('#again').onclick=()=>{offset=(offset+1)%(who.value==='fair'?64:32);run()};run();
+</script></html>
