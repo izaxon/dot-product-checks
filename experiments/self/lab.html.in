@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>25M · Från slump till rytm</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ee;color:#113735;font:16px/1.48 system-ui,sans-serif}
+main{width:min(980px,94%);margin:26px auto}small{font-size:.77rem;letter-spacing:.16em;font-weight:750;color:#006e60}
+h1{font:normal clamp(34px,5vw,50px)/1.08 Georgia,serif;letter-spacing:-.03em;margin:10px 0}
+p{margin:8px 0 16px;max-width:84ch}nav,aside{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+nav{margin:16px 0 12px}button,select{background:transparent;color:inherit;border:1px solid #90a5a0;border-radius:20px;padding:7px 13px;font:inherit;cursor:pointer;max-width:100%}
+button[aria-pressed=true]{background:#006e60;border-color:#006e60;color:white;font-weight:600}button:hover{border-color:#006e60}
+article{background:#102e33;border-radius:18px;color:#f5fbf7;padding:12px 17px}h2{font-size:1.13rem;margin:0}svg{width:100%;display:block}
+section{display:grid;grid-template-columns:1.15fr 1fr;gap:24px;align-items:center}article p{font-size:.92rem;color:#c6dedb;margin:4px 0 10px}
+strong{color:#006e60}aside{margin:14px 0}label{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+details{border-top:1px solid #bdcbc4;padding:12px 0}summary{cursor:pointer;font-weight:650}#answer{font-size:1.02rem;line-height:1.6}
+#times{color:#006e60;font-size:1.12rem;font-weight:650;word-spacing:3px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:right;border-bottom:1px solid #ccd6cf;padding:8px 1px}th:first-child,td:first-child{text-align:left}
+#seed{margin-left:auto;font-size:.88rem}#choose{margin:14px 0}
+@media(max-width:720px){section{grid-template-columns:1fr;gap:14px}article{padding:10px}main{margin-top:16px}nav,aside{gap:6px}button,select{padding:6px 9px}#seed{margin-left:0}}
+</style>
+<main><small>25M  /  VÅGOR OCH FLÖDEN</small>
+<h1>Från slump till rytm</h1>
+<p>Alla noder börjar likadant. Växla mellan två försök på samma startnät och se vilka ringar som får två pulser. Första exemplet är valt för att visa en träff.</p>
+<aside><label>Noder<select id="n"><option>48</option><option>96</option><option>192</option></select></label>
+<label>Nät<select id="id"></select></label><button id="next">Nästa nät →</button><button id="example">Visa träff</button><span id="seed"></span></aside>
+<nav aria-label="Välj vy"><button>Startnät</button><button>Utan minne</button><button>Med minne</button><button>Aktiv ring</button></nav>
+<section>
+<article><svg viewBox="0 0 440 440" role="img"></svg><p id="caption"></p></article>
+<div><h2>Samma start, två regler</h2>
+<table><thead><tr><th>Antal</th><th>Utan minne</th><th>Med minne</th></tr></thead><tbody></tbody></table>
+<label id="choose">Granska<select id="ring"></select></label>
+<div aria-live="polite"><div id="answer"></div><p id="times"></p></div>
+</div></section>
+<p id="note">Positionerna i bilden väljs efter körningen. De används aldrig för att välja väg.</p>
+<details><summary>Vad är inbyggt i försöket?</summary>
+<p>Startgrafen är trevalent, sammanhängande och fri från trianglar. Slumpmässiga länkbyten kan skapa trianglar. Minnet skyddar en ny triangel om dess tre yttre grannar är olika. I kontrollen grupperas trianglar först när bytena är klara.</p>
+<p>Slumpbitar på länkar mellan grupper justeras till jämnt antal aktiva länkar per grupp. Det ger noll eller två. Varje ringblock får sedan 1/8 chans att starta en puls, med slumpmässig riktning. Vid exakt två starter körs meddelanderegeln från 25L med tre leveransordningar.</p>
+<p>En träff kräver sex vändpar där avståndet mellan avslutade par fördubblas varje gång. Måttet är delningar av noder. En ring som saknar ett par testas inte för rytm.</p></details>
+</main><script>
+"use strict";
+function assert(x){if(!x)throw Error('Grafvillkor')}
+assert.equal=(a,b)=>assert(a===b);
+assert.deepEqual=(a,b)=>assert(a.size===b.size&&[...a].every(v=>b.has(v)));
+const bundle={"node:assert/strict":assert},require=k=>bundle[k];
+/*RULES*/
+const $=q=>document.querySelector(q),n=$('#n'),id=$('#id'),sel=$('#ring'),buttons=[...document.querySelectorAll('nav button')];
+for(let i=1;i<=64;i++)id.add(new Option(i,i));
+let view=3,arms;
+function reset(){
+ const size=+n.value,seed=2518000+1000*n.selectedIndex+(+id.value);
+ const source=seeds(size,seed);arms=[false,true].map(m=>trial(size,seed,m,false,source));
+ $('#seed').textContent='Frö '+seed;
+ $('tbody').innerHTML=[['Trianglar bildade','births'],['Grupper vid slutet','blocks'],['Aktiva ringar','rings'],['Pulsstarter','starts'],['Träffar','hits']].map(([label,key])=>'<tr><td>'+label+'</td>'+arms.map(x=>'<td>'+x.row[key]+'</td>').join('')+'</tr>').join('');
+ sel.replaceChildren(...arms[1].cycles.map(c=>new Option('Ring '+(c.index+1)+' · '+c.m+' block',c.index)));
+ sel.value=String(Math.max(0,arms[1].cycles.findIndex(c=>c.pass)));
+ draw();
+}
+function draw(){
+ const main=arms[1],size=main.row.n,svg=$('svg');
+ const net=arms[view===1?0:1],index=+sel.value,c=main.cycles[index];
+ buttons.forEach((b,i)=>b.setAttribute("aria-pressed",i===view));
+ $('#choose').style.display=view===3&&c?'flex':'none';
+ let ink='',tip='',answer='',times='';
+ function pt(a,r){return [220+r*Math.sin(a),220-r*Math.cos(a)]}
+ function line(a,b,col,w){ink+='<path d="M'+a+'L'+b+'" fill="none" stroke="'+col+'" stroke-width="'+w+'"/>'}
+ function dot(a,r,col){ink+='<circle cx="'+a[0]+'" cy="'+a[1]+'" r="'+r+'" fill="'+col+'"/>'}
+ function triangle(a,b,h,col){ink+='<path d="M'+a+'L'+b+'L'+h+'Z" fill="#164b49" stroke="'+col+'" stroke-width="1.8"/>'}
+ if(view===3&&c){
+  const ring=main.f.rings[index],m=ring.length,d=2*Math.PI/m,r=Math.min(5,115/m);
+  const pts=ring.map((v,i)=>[pt((i-.31)*d,190),pt((i+.31)*d,190),pt(i*d,190-Math.min(69,650/m))]);
+  ring.forEach((u,i)=>{
+   const [a,b,h]=pts[i],j=(i+1)%m;
+   line(b,pts[j][0],'#64f5ce',2.8);
+   triangle(a,b,h,'#58c9b0');for(const v of [a,b,h])dot(v,r,'#c7eee6');
+   if(main.start.has(u)){
+    const enter=main.start.get(u)===ring[j]?a:b;
+    line(h,enter,'#ffcb56',4);dot(enter,r+2,'#ffcb56');
+    const angle=Math.atan2(enter[1]-h[1],enter[0]-h[0])*180/Math.PI;
+    ink+='<path d="M7 0L-4 -5V5Z" fill="#ffcb56" transform="translate('+[(h[0]+enter[0])/2,(h[1]+enter[1])/2]+')rotate('+angle+')"/>';
+   }
+  });
+  ink+='<text x="220" y="215" text-anchor="middle" fill="#fff" font-size="31">'+m+' block</text><text x="220" y="242" text-anchor="middle" fill="#ffcb56" font-size="18">'+c.starts+' starter</text>';
+  tip='En aktiv ring före första delningen. Gult visar startlänkarna. Oanvända yttre länkar är dolda.';
+  if(c.pass){
+   answer='<strong>Sex vändpar i alla tre körningarna.</strong> Pulserna går åt motsatta håll. De avslutar sina vändpar vid följande antal delningar.';
+   times=c.ends.split('/').join(' · ');
+  }else if(c.starts===2)answer='Pulserna går åt samma håll. Ringen klarade inte rytmtestet. Leveransgränsen eller en kollision kan avbryta ett försök.';
+  else answer='Den här ringen bär trafik men fick '+c.starts+' starter. Rytmtestet kräver exakt två.';
+ }else{
+  const xy=new Map(),groups=[],highlight=new Set();
+  if(view===0){
+   for(let i=0;i<size;i++)xy.set(i,pt(2*Math.PI*i/size,193));
+  }else{
+   const units=[...net.net.adj.keys()],d=2*Math.PI/units.length;
+   units.forEach((u,i)=>{
+    const tri=net.net.blocks.get(u);
+    if(!tri){xy.set(u,pt(i*d,193));return}
+    const p=[pt((i-.3)*d,193),pt((i+.3)*d,193),pt(i*d,193-Math.min(55,610/units.length))];
+    groups.push(p);tri.forEach((v,j)=>{xy.set(v,p[j]);highlight.add(v)});
+   });
+  }
+  const edges=view===0?net.source.edges:[...net.g].flatMap(([a,ns])=>[...ns].filter(b=>a<b).map(b=>[a,b]));
+  for(const [a,b] of edges)line(xy.get(a),xy.get(b),'#52777b',size===192?.7:1.1);
+  for(const group of groups)triangle(...group,'#64f5ce');
+  for(const [v,p] of xy)dot(p,Math.min(4,330/size),highlight.has(v)?'#64f5ce':'#c6dedb');
+  tip=view===0?'Alla ursprungliga länkar. Korsningar utan punkt är inga noder.':'Samtliga länkar efter omkoppling. Grupperade trianglar är turkosa.';
+  answer=['Alla noder har tre grannar. Ingen triangel finns från början.','Trianglar kan försvinna igen. Endast de som återstår vid slutet kan få roller.','Nya trianglar får behålla sina inre länkar. Deras yttre länkar kan kopplas om.','Här slocknade alla aktiva länkar. Bilden visar hela slutnätet med minne.'][view];
+ }
+ svg.innerHTML=ink;svg.setAttribute('aria-label',tip);$('#caption').textContent=tip;
+ $('#answer').innerHTML=answer;$('#times').textContent=times;
+}
+buttons.forEach((b,i)=>b.onclick=()=>{view=i;draw()});
+sel.onchange=draw;n.onchange=id.onchange=reset;$('#next').onclick=()=>{id.value=String((+id.value)%64+1);reset()};
+function example(){n.value='48';id.value='30';view=3;reset()}
+$('#example').onclick=example;example();
+</script></html>

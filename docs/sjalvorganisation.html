@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>25M · Från slump till rytm</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ee;color:#113735;font:16px/1.48 system-ui,sans-serif}
+main{width:min(980px,94%);margin:26px auto}small{font-size:.77rem;letter-spacing:.16em;font-weight:750;color:#006e60}
+h1{font:normal clamp(34px,5vw,50px)/1.08 Georgia,serif;letter-spacing:-.03em;margin:10px 0}
+p{margin:8px 0 16px;max-width:84ch}nav,aside{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+nav{margin:16px 0 12px}button,select{background:transparent;color:inherit;border:1px solid #90a5a0;border-radius:20px;padding:7px 13px;font:inherit;cursor:pointer;max-width:100%}
+button[aria-pressed=true]{background:#006e60;border-color:#006e60;color:white;font-weight:600}button:hover{border-color:#006e60}
+article{background:#102e33;border-radius:18px;color:#f5fbf7;padding:12px 17px}h2{font-size:1.13rem;margin:0}svg{width:100%;display:block}
+section{display:grid;grid-template-columns:1.15fr 1fr;gap:24px;align-items:center}article p{font-size:.92rem;color:#c6dedb;margin:4px 0 10px}
+strong{color:#006e60}aside{margin:14px 0}label{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+details{border-top:1px solid #bdcbc4;padding:12px 0}summary{cursor:pointer;font-weight:650}#answer{font-size:1.02rem;line-height:1.6}
+#times{color:#006e60;font-size:1.12rem;font-weight:650;word-spacing:3px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:right;border-bottom:1px solid #ccd6cf;padding:8px 1px}th:first-child,td:first-child{text-align:left}
+#seed{margin-left:auto;font-size:.88rem}#choose{margin:14px 0}
+@media(max-width:720px){section{grid-template-columns:1fr;gap:14px}article{padding:10px}main{margin-top:16px}nav,aside{gap:6px}button,select{padding:6px 9px}#seed{margin-left:0}}
+</style>
+<main><small>25M  /  VÅGOR OCH FLÖDEN</small>
+<h1>Från slump till rytm</h1>
+<p>Alla noder börjar likadant. Växla mellan två försök på samma startnät och se vilka ringar som får två pulser. Första exemplet är valt för att visa en träff.</p>
+<aside><label>Noder<select id="n"><option>48</option><option>96</option><option>192</option></select></label>
+<label>Nät<select id="id"></select></label><button id="next">Nästa nät →</button><button id="example">Visa träff</button><span id="seed"></span></aside>
+<nav aria-label="Välj vy"><button>Startnät</button><button>Utan minne</button><button>Med minne</button><button>Aktiv ring</button></nav>
+<section>
+<article><svg viewBox="0 0 440 440" role="img"></svg><p id="caption"></p></article>
+<div><h2>Samma start, två regler</h2>
+<table><thead><tr><th>Antal</th><th>Utan minne</th><th>Med minne</th></tr></thead><tbody></tbody></table>
+<label id="choose">Granska<select id="ring"></select></label>
+<div aria-live="polite"><div id="answer"></div><p id="times"></p></div>
+</div></section>
+<p id="note">Positionerna i bilden väljs efter körningen. De används aldrig för att välja väg.</p>
+<details><summary>Vad är inbyggt i försöket?</summary>
+<p>Startgrafen är trevalent, sammanhängande och fri från trianglar. Slumpmässiga länkbyten kan skapa trianglar. Minnet skyddar en ny triangel om dess tre yttre grannar är olika. I kontrollen grupperas trianglar först när bytena är klara.</p>
+<p>Slumpbitar på länkar mellan grupper justeras till jämnt antal aktiva länkar per grupp. Det ger noll eller två. Varje ringblock får sedan 1/8 chans att starta en puls, med slumpmässig riktning. Vid exakt två starter körs meddelanderegeln från 25L med tre leveransordningar.</p>
+<p>En träff kräver sex vändpar där avståndet mellan avslutade par fördubblas varje gång. Måttet är delningar av noder. En ring som saknar ett par testas inte för rytm.</p></details>
+</main><script>
+"use strict";
+function assert(x){if(!x)throw Error('Grafvillkor')}
+assert.equal=(a,b)=>assert(a===b);
+assert.deepEqual=(a,b)=>assert(a.size===b.size&&[...a].every(v=>b.has(v)));
+const bundle={"node:assert/strict":assert},require=k=>bundle[k];
+function rng(seed){
+ let x=seed>>>0;
+ return function(){
+  x=(x+0x6D2B79F5)>>>0;
+  let t=Math.imul(x^(x>>>15),1|x);
+  t^=t+Math.imul(t^(t>>>7),t|61);
+  return ((t^(t>>>14))>>>0)/4294967296;
+ };
+}
+
+bundle['../rewire/scale.cjs']={rng};
+bundle['../mail/bit.cjs']=(()=>{const module={};
+"use strict";
+// Exploratory one-bit implementation for the acknowledged protocol.
+// The packet payload is one bit. Names at send sites are trace labels
+// only. No name, pulse identity or emitter state reaches this handler.
+const bit=label=>+(label==="BACK"||label==="CLEAR");
+const OUT=0,SIDE=1,HUB=2;
+const FREE=0,TAKEN=1,IDLE=2,PENDING=3,RETURNING=4,GRANTED=5,RUNNING=6,
+      WAIT=7,OWN=8,PEER=9,HOME=10,START=11;
+const initial=(inner,taken)=>inner?(taken?TAKEN:FREE):IDLE;
+function one(s,p,b,send,split){
+ function forward(){
+  const emit=split(p,SIDE,false);
+  emit(SIDE,OUT,"RUN");
+ }
+ function turn(){
+  const emit=split(SIDE,SIDE,true);
+  emit(SIDE,OUT,"BACK");
+ }
+ switch(s.code){
+ case FREE:
+  s.code=TAKEN;send(p,"YES");return;
+ case TAKEN:
+  return;
+ case IDLE:
+  if(p===HUB)return forward();
+  if(p===SIDE){s.code=RUNNING;send(OUT,"OPEN");return}
+  s.code=b?RETURNING:PENDING;send(HUB,"ASK");return;
+ case PENDING:
+  if(p===SIDE){send(OUT,"OPEN");return turn()}
+  if(p===HUB){s.code=GRANTED;send(OUT,"CLEAR");return}
+  break;
+ case RETURNING:
+  if(p===HUB){s.code=GRANTED;send(OUT,"HOME");return}
+  break;
+ case GRANTED:
+  if(p===OUT)return forward();
+  break;
+ case RUNNING:
+  if(p!==OUT)break;
+  if(!b)return turn();
+  split(SIDE,OUT,false)(OUT,OUT,"GO");return;
+ case HOME:
+  if(p===OUT){s.code=START;send(SIDE,"READY");return}
+  break;
+ case START:
+  if(p===SIDE){s.code=IDLE;send(OUT,"GO");return}
+  break;
+ case WAIT:
+  if(p===SIDE){s.code=OWN;send(OUT,"DONE");return}
+  if(p===OUT){s.code=PEER;return}
+  break;
+ case PEER:
+  if(p===SIDE){s.code=IDLE;send(OUT,"DONE");send(SIDE,"START");return}
+  break;
+ case OWN:
+  if(p===OUT){s.code=IDLE;send(SIDE,"START");return}
+  break;
+ }
+ throw Error("unexpected state/port "+s.code+"/"+p);
+}
+module.exports={bit,initial,one,WAIT,HOME};
+
+return module.exports})();
+bundle['./graph.cjs']=(()=>{const module={};
+"use strict";
+const assert=require("node:assert/strict");
+const {rng}=require("../rewire/scale.cjs");
+const pick=(a,r)=>a[Math.floor(r()*a.length)];
+function shuffle(a,r){
+ for(let i=a.length-1;i>0;i--){
+  const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];
+ }
+ return a;
+}
+function seeds(n,seed){
+ const random=rng(seed);
+ for(let pass=1;pass<=100000;pass++){
+  const stubs=shuffle(Array.from({length:3*n},(_,i)=>Math.floor(i/3)),random);
+  const links=Array.from({length:n},()=>new Set()),edges=[];
+  for(let i=0;i<stubs.length;i+=2){
+   const u=stubs[i],v=stubs[i+1];
+   if(u===v||links[u].has(v)||[...links[u]].some(w=>links[v].has(w)))break;
+   links[u].add(v);links[v].add(u);edges.push([u,v]);
+  }
+  if(edges.length!==1.5*n)continue;
+  const seen=new Set([0]);for(const v of seen)for(const w of links[v])seen.add(w);
+  if(seen.size===n)return {edges,pass};
+ }
+ throw Error("sampling exhausted");
+}
+// The map at a unit maps each external neighbor to the physical vertex
+// providing that port. Only the three internal links of a locked unit
+// are suppressed in this representation.
+function mix(n,edges,seed,memory,relabel=false){
+ const r=rng(seed+100000),ids=Array.from({length:n},(_,i)=>relabel?n-1-i:i);
+ const all=ids.slice(),pos=new Map(all.map((v,i)=>[v,i]));
+ const adj=new Map(ids.map(i=>[i,new Map()])),blocks=new Map(),history=[];
+ let changed=0,born=0,first=0;
+ for(const [a,b] of edges){
+  const u=ids[a],v=ids[b];adj.get(u).set(v,u);adj.get(v).set(u,v);
+ }
+ function remove(u){
+  const i=pos.get(u),tail=all.pop();
+  if(i<all.length){all[i]=tail;pos.set(tail,i)}
+  pos.delete(u);adj.delete(u);
+ }
+ function lock(tri){
+  if(!tri.every(u=>adj.has(u)&&!blocks.has(u)))return;
+  const outside=tri.map(u=>[...adj.get(u).keys()].find(w=>!tri.includes(w)));
+  if(new Set(outside).size!==3)return;
+  const z=n+blocks.size,ext=new Map();
+  tri.forEach((v,i)=>{
+   const w=outside[i],back=adj.get(w);
+   ext.set(w,v);back.set(z,back.get(v));back.delete(v);remove(v);
+  });
+  pos.set(z,all.length);all.push(z);adj.set(z,ext);blocks.set(z,tri);
+ }
+ function fresh(u,v,out){
+  if(blocks.has(u)||blocks.has(v))return;
+  for(const w of adj.get(u).keys())if(!blocks.has(w)&&adj.get(v).has(w))out.push([u,v,w]);
+ }
+ function exchange(t){
+  const u=pick(all,r),v=pick([...adj.get(u).keys()],r);
+  const U=adj.get(u),V=adj.get(v);
+  const x=pick([...U.keys()].filter(w=>w!==v),r),y=pick([...V.keys()].filter(w=>w!==u),r);
+  if(x===y||U.has(y)||V.has(x))return;
+  const X=adj.get(x),Y=adj.get(y);
+  U.set(y,U.get(x));V.set(x,V.get(y));X.set(v,X.get(u));Y.set(u,Y.get(v));
+  U.delete(x);V.delete(y);X.delete(u);Y.delete(v);changed++;
+  const newTri=[];fresh(u,y,newTri);fresh(v,x,newTri);
+  if(newTri.length){
+   born+=newTri.length;if(!first)first=t;
+   if(memory)for(const tri of shuffle(newTri,r))lock(tri);
+  }
+ }
+ for(let t=1;t<=128*n;t++){
+  exchange(t);
+  if(t%n===0)history.push(blocks.size);
+ }
+ // Collect exactly once per triangle, in traversal order, not name order.
+ const remaining=[],seen=new Set();
+ for(const u of all)for(const v of adj.get(u).keys()){
+  const arr=[];fresh(u,v,arr);
+  for(const tri of arr){
+   const key=tri.map(x=>pos.get(x)).sort((a,b)=>a-b).join("/");
+   if(!seen.has(key)){seen.add(key);remaining.push(tri)}
+  }
+ }
+ if(!memory)for(const tri of shuffle(remaining,r))lock(tri);
+ const out={blocks,adj,changed,born,first,remaining:remaining.length,history};
+ verify(out,n);
+ return out;
+}
+function verify({adj,blocks},n){
+ const g=new Map(Array.from({length:n},(_,i)=>[i,new Set()]));
+ function join(u,v){
+  assert(u!==v&&!g.get(u).has(v));g.get(u).add(v);g.get(v).add(u);
+ }
+ for(const [id,tri] of blocks){
+  assert.deepEqual(new Set(adj.get(id).values()),new Set(tri));
+  tri.forEach((u,i)=>join(u,tri[(i+1)%3]));
+ }
+ const done=new Set();
+ for(const [u,ports] of adj){
+  assert.equal(ports.size,3);
+  for(const [v,x] of ports){
+   assert(v!==u&&adj.get(v).has(u));if(!blocks.has(u))assert.equal(x,u);
+   if(!done.has(v))join(x,adj.get(v).get(u));
+  }
+  done.add(u);
+ }
+ const seen=new Set([0]);for(const u of seen){
+  assert.equal(g.get(u).size,3);
+  for(const v of g.get(u))seen.add(v);
+ }
+ assert.equal(seen.size,n);assert.equal(adj.size+2*blocks.size,n);
+ return g;
+}
+module.exports={pick,shuffle,seeds,mix,verify};
+
+return module.exports})();
+bundle['./loops.cjs']=(()=>{const module={};
+"use strict";
+const assert=require("node:assert/strict");
+const {rng}=require("../rewire/scale.cjs");
+const {pick}=require("./graph.cjs");
+// Only physical links between two intact blocks are eligible.
+function field({adj,blocks},n,seed,dark=false){
+ const r=rng(seed+200000),units=[...blocks.keys()],links=new Map(units.map(v=>[v,[]]));
+ const edges=[],done=new Set();
+ for(const a of units){
+  for(const b of adj.get(a).keys())if(blocks.has(b)&&!done.has(b)){
+   const e={a,b,on:!dark&&r()<.5};
+   edges.push(e);links.get(a).push(e);links.get(b).push(e);
+  }
+  done.add(a);
+ }
+ const other=(e,v)=>e.a===v?e.b:e.a;
+ let components=0;
+ const visited=new Set();
+ for(const v of units)if(!visited.has(v)){
+  components++;
+  const q=new Set([v]);
+  for(const u of q){
+   visited.add(u);for(const e of links.get(u))q.add(other(e,u));
+  }
+ }
+ const rank=edges.length-units.length+components;
+ const odd=new Set();
+ function toggle(v){if(odd.has(v))odd.delete(v);else odd.add(v)}
+ for(const e of edges)if(e.on){toggle(e.a);toggle(e.b)}
+ const initialOdd=odd.size;
+ let flips=0;
+ while(odd.size&&flips<50*n*n){
+  const u=pick([...odd],r),e=pick(links.get(u),r);
+  e.on=!e.on;toggle(e.a);toggle(e.b);flips++;
+ }
+ const rings=[],active=new Map();
+ if(!odd.size){
+  for(const v of units){
+   const on=links.get(v).filter(e=>e.on).map(e=>other(e,v));
+   assert(on.length===0||on.length===2);
+   if(on.length)active.set(v,on);
+  }
+  const found=new Set();
+  for(const start of active.keys())if(!found.has(start)){
+   let v=start,prev=null;const ring=[];
+   do{
+    assert(!found.has(v));found.add(v);ring.push(v);
+    const w=active.get(v).find(x=>x!==prev);prev=v;v=w;
+   }while(v!==start);
+   assert(ring.length>=3);rings.push(ring);
+  }
+  assert.equal(found.size,active.size);
+  assert.equal(edges.filter(e=>e.on).length,active.size);
+ }
+ return {rings,active,rank,initialOdd,flips,unfinished:odd.size,eligible:edges.length};
+}
+// Passive transport test. Cross each physical wire and use the unique
+// other active port inside the next triangle. No direction table is needed.
+function traverse(net,f,g,ring){
+ const {adj}=net;
+ for(const direction of [1,-1]){
+  let u=ring[0],v=ring[direction===1?1:ring.length-1],visits=0;
+  const first=v,seen=new Set();
+  do{
+   const x=adj.get(u).get(v),y=adj.get(v).get(u);
+   assert(g.get(x).has(y));
+   const w=f.active.get(v).find(z=>z!==u);
+   assert(g.get(y).has(adj.get(v).get(w)));
+   assert(!seen.has(v));seen.add(v);
+   u=v;v=w;visits++;
+  }while(v!==first);
+  assert.equal(visits,ring.length);assert.equal(u,ring[0]);
+ }
+}
+// Draw before reading out any cycles. The preferred port is selected
+// locally, without reference to a global orientation.
+function excite(f,seed){
+ const r=rng(seed+300000),out=new Map();
+ for(const [u,on] of f.active)if(r()<1/8)out.set(u,pick(on,r));
+ return out;
+}
+module.exports={field,traverse,excite};
+
+return module.exports})();
+bundle['./pulse.cjs']=(()=>{const module={};
+"use strict";
+// Unchanged receiver from 25L. A cycle is embedded in the physical
+// network. Its unused hub links cannot carry packets (asserted below).
+const {bit,initial,one,WAIT,HOME}=require("../mail/bit.cjs");
+const {rng}=require("../rewire/scale.cjs");
+const assert=require("node:assert/strict");
+function predictions(ring,starts){
+ const m=ring.length,at=ring.filter(v=>starts.has(v));
+ const plus=at.filter(v=>ring[(ring.indexOf(v)+1)%m]===starts.get(v));
+ if(plus.length!==1)return {kind:"same",k:0,expected:[]};
+ const i=ring.indexOf(plus[0]),j=ring.indexOf(at.find(v=>v!==plus[0]));
+ const k=(j-i+m)%m+1;
+ return {kind:"opposite",k,expected:Array.from({length:6},(_,t)=>2*k+2*(m+k-2)*(2**t-1))};
+}
+function pair(net,f,ring,starts,schedule,seed){
+ const random=rng(seed),ready=[],nodes=new Map(),sample=[],visits=[0,0];
+ let D=0,S=0,hold=null,fail="";
+ function vertex(inner=false,busy=false){return {s:{code:initial(inner,busy)},p:[],token:null}}
+ function attach(v,i,p){p.node=v;p.index=i;v.p[i]=p}
+ function link(a,i,b,j){
+  assert(!a.p[i]&&!b.p[j]);const p={q:[]},z={q:[]};p.other=z;z.other=p;
+  attach(a,i,p);attach(b,j,z);
+ }
+ function send(p,label,token){
+  assert(p.other,"message escaped along a hub support");
+  const dest=p.other;
+  if(!dest.q.length)ready.push(dest);
+  dest.q.push({b:bit(label),token});
+ }
+ const corner=(u,v)=>net.adj.get(u).get(v);
+ // Role depends only on the two active ports. Generation order is
+ // independent of the order in which the observer walked the ring.
+ const members=new Set(ring),units=[...f.active.keys()].filter(v=>members.has(v));
+ let tokens=0;
+ for(const u of units){
+  const [a,b]=f.active.get(u),x=corner(u,a),y=corner(u,b);
+  const z=net.blocks.get(u).find(v=>v!==x&&v!==y);
+  const v=vertex(),w=vertex(),h=vertex(true,starts.has(u));
+  nodes.set(x,v);nodes.set(y,w);nodes.set(z,h);
+  link(v,1,w,1);link(v,2,h,1);link(w,2,h,2);
+  // Inert external port. Its physical endpoint is outside the traffic layer.
+  attach(h,0,{q:[],other:null});
+  if(starts.has(u))send(h.p[starts.get(u)===b?1:2],"GO",tokens++);
+ }
+ assert.equal(tokens,2);
+ for(const u of units)for(const v of f.active.get(u)){
+  const a=nodes.get(corner(u,v)),b=nodes.get(corner(v,u));
+  if(!a.p[0])link(a,0,b,0);
+ }
+ function deliver(){
+  const k=schedule==="old"?0:schedule==="new"?ready.length-1:Math.floor(random()*ready.length);
+  const port=ready.splice(k,1)[0],v=port.node,msg=port.q.shift();
+  if(port.q.length)ready.push(port);
+  D++;
+  if(msg.token!==null){
+   if(v.token!==null){fail="overlap";return}
+   v.token=msg.token;
+  }
+  let owner=v,division=null;
+  function post(source,i,label){
+   let token=null;
+   if(["GO","RUN","START"].includes(label)){
+    token=owner.token;if(token===null){fail="missingToken";return}
+    owner.token=null;
+   }
+   send(source.p[i],label,token);
+  }
+  function split(input,output,wait){
+   assert(!division&&v.token!==null);
+   division={back:input===output,who:v.token};
+   const kids=[vertex(),vertex(),vertex(true)];
+   for(let j=0;j<3;j++)attach(kids[j],0,v.p[j]);
+   link(kids[0],1,kids[1],1);link(kids[0],2,kids[2],1);link(kids[1],2,kids[2],2);
+   owner=kids[0];owner.token=v.token;v.token=null;
+   if(wait){owner.s.code=WAIT;kids[1].s.code=HOME}
+   return (i,j,label)=>post(kids[i],j,label);
+  }
+  try{one(v.s,port.index,msg.b,(i,label)=>post(v,i,label),split)}
+  catch(e){if(!e.message.startsWith("unexpected state/port"))throw e;fail="invalid";return}
+  if(!division||fail)return;
+  S++;visits[division.who]++;
+  if(hold!==null){
+   if(!division.back||hold===division.who){fail="brokenPair";return}
+   sample.push(S);hold=null;
+   const n=sample.length;
+   if(n>=3&&sample[n-1]-sample[n-2]!==2*(sample[n-2]-sample[n-3]))fail="gap";
+  }else if(division.back)hold=division.who;
+ }
+ while(!fail&&sample.length<6&&ready.length&&D<30000)deliver();
+ if(!fail&&sample.length<6)fail=ready.length?"limit":"stuck";
+ if(!fail)assert.equal(visits[0]+visits[1],S);
+ return {result:fail||"pass",ends:sample.join("/"),D,S,A:visits[0],B:visits[1]};
+}
+module.exports={pair,predictions};
+
+return module.exports})();
+const {mix,seeds,verify}=require("./graph.cjs");
+const {field,excite,traverse}=require("./loops.cjs");
+const {pair,predictions}=require("./pulse.cjs");
+
+function trial(n,seed,memory,relabel=false,source=seeds(n,seed)){
+ const net=mix(n,source.edges,seed,memory,relabel);
+ const g=verify(net,n);
+ const f=field(net,n,seed),dark=field(net,n,seed,true);
+ assert.equal(dark.rings.length+dark.flips+dark.unfinished,0);
+ const start=excite(f,seed),arm=memory?"memory":"control",cycles=[],tests=[];
+ for(const [index,ring] of f.rings.entries()){
+  traverse(net,f,g,ring);
+  const a=ring.filter(v=>start.has(v));
+  const row={n,seed,arm,index,m:ring.length,starts:a.length,kind:"",k:"",pass:0,ends:""};
+  if(a.length===2){
+   const pred=predictions(ring,start);
+   row.kind=pred.kind;row.k=pred.k;
+   const runs=["old","new","random"].map(schedule=>{
+    const t=pair(net,f,ring,start,schedule,seed+400000+100*index);
+    tests.push({n,seed,arm,index,m:ring.length,kind:row.kind,k:row.k,schedule,...t});
+    return t;
+   });
+   if(runs.every(t=>t.result==="pass"&&t.ends===runs[0].ends)){
+    row.pass=1;row.ends=runs[0].ends;
+   }
+  }
+  cycles.push(row);
+ }
+ const row={n,seed,arm,tries:source.pass,changes:net.changed,births:net.born,first:net.first,
+  left:net.remaining,blocks:net.blocks.size,eligible:f.eligible,rank:f.rank,initialOdd:f.initialOdd,
+  flips:f.flips,unfinished:f.unfinished,rings:f.rings.length,active:f.active.size,
+  maxRing:Math.max(0,...f.rings.map(a=>a.length)),starts:start.size,
+  pairs:cycles.filter(c=>c.starts===2).length,hits:cycles.filter(c=>c.pass).length};
+ return {row,cycles,tests,net,g,f,start,source};
+}
+
+const $=q=>document.querySelector(q),n=$('#n'),id=$('#id'),sel=$('#ring'),buttons=[...document.querySelectorAll('nav button')];
+for(let i=1;i<=64;i++)id.add(new Option(i,i));
+let view=3,arms;
+function reset(){
+ const size=+n.value,seed=2518000+1000*n.selectedIndex+(+id.value);
+ const source=seeds(size,seed);arms=[false,true].map(m=>trial(size,seed,m,false,source));
+ $('#seed').textContent='Frö '+seed;
+ $('tbody').innerHTML=[['Trianglar bildade','births'],['Grupper vid slutet','blocks'],['Aktiva ringar','rings'],['Pulsstarter','starts'],['Träffar','hits']].map(([label,key])=>'<tr><td>'+label+'</td>'+arms.map(x=>'<td>'+x.row[key]+'</td>').join('')+'</tr>').join('');
+ sel.replaceChildren(...arms[1].cycles.map(c=>new Option('Ring '+(c.index+1)+' · '+c.m+' block',c.index)));
+ sel.value=String(Math.max(0,arms[1].cycles.findIndex(c=>c.pass)));
+ draw();
+}
+function draw(){
+ const main=arms[1],size=main.row.n,svg=$('svg');
+ const net=arms[view===1?0:1],index=+sel.value,c=main.cycles[index];
+ buttons.forEach((b,i)=>b.setAttribute("aria-pressed",i===view));
+ $('#choose').style.display=view===3&&c?'flex':'none';
+ let ink='',tip='',answer='',times='';
+ function pt(a,r){return [220+r*Math.sin(a),220-r*Math.cos(a)]}
+ function line(a,b,col,w){ink+='<path d="M'+a+'L'+b+'" fill="none" stroke="'+col+'" stroke-width="'+w+'"/>'}
+ function dot(a,r,col){ink+='<circle cx="'+a[0]+'" cy="'+a[1]+'" r="'+r+'" fill="'+col+'"/>'}
+ function triangle(a,b,h,col){ink+='<path d="M'+a+'L'+b+'L'+h+'Z" fill="#164b49" stroke="'+col+'" stroke-width="1.8"/>'}
+ if(view===3&&c){
+  const ring=main.f.rings[index],m=ring.length,d=2*Math.PI/m,r=Math.min(5,115/m);
+  const pts=ring.map((v,i)=>[pt((i-.31)*d,190),pt((i+.31)*d,190),pt(i*d,190-Math.min(69,650/m))]);
+  ring.forEach((u,i)=>{
+   const [a,b,h]=pts[i],j=(i+1)%m;
+   line(b,pts[j][0],'#64f5ce',2.8);
+   triangle(a,b,h,'#58c9b0');for(const v of [a,b,h])dot(v,r,'#c7eee6');
+   if(main.start.has(u)){
+    const enter=main.start.get(u)===ring[j]?a:b;
+    line(h,enter,'#ffcb56',4);dot(enter,r+2,'#ffcb56');
+    const angle=Math.atan2(enter[1]-h[1],enter[0]-h[0])*180/Math.PI;
+    ink+='<path d="M7 0L-4 -5V5Z" fill="#ffcb56" transform="translate('+[(h[0]+enter[0])/2,(h[1]+enter[1])/2]+')rotate('+angle+')"/>';
+   }
+  });
+  ink+='<text x="220" y="215" text-anchor="middle" fill="#fff" font-size="31">'+m+' block</text><text x="220" y="242" text-anchor="middle" fill="#ffcb56" font-size="18">'+c.starts+' starter</text>';
+  tip='En aktiv ring före första delningen. Gult visar startlänkarna. Oanvända yttre länkar är dolda.';
+  if(c.pass){
+   answer='<strong>Sex vändpar i alla tre körningarna.</strong> Pulserna går åt motsatta håll. De avslutar sina vändpar vid följande antal delningar.';
+   times=c.ends.split('/').join(' · ');
+  }else if(c.starts===2)answer='Pulserna går åt samma håll. Ringen klarade inte rytmtestet. Leveransgränsen eller en kollision kan avbryta ett försök.';
+  else answer='Den här ringen bär trafik men fick '+c.starts+' starter. Rytmtestet kräver exakt två.';
+ }else{
+  const xy=new Map(),groups=[],highlight=new Set();
+  if(view===0){
+   for(let i=0;i<size;i++)xy.set(i,pt(2*Math.PI*i/size,193));
+  }else{
+   const units=[...net.net.adj.keys()],d=2*Math.PI/units.length;
+   units.forEach((u,i)=>{
+    const tri=net.net.blocks.get(u);
+    if(!tri){xy.set(u,pt(i*d,193));return}
+    const p=[pt((i-.3)*d,193),pt((i+.3)*d,193),pt(i*d,193-Math.min(55,610/units.length))];
+    groups.push(p);tri.forEach((v,j)=>{xy.set(v,p[j]);highlight.add(v)});
+   });
+  }
+  const edges=view===0?net.source.edges:[...net.g].flatMap(([a,ns])=>[...ns].filter(b=>a<b).map(b=>[a,b]));
+  for(const [a,b] of edges)line(xy.get(a),xy.get(b),'#52777b',size===192?.7:1.1);
+  for(const group of groups)triangle(...group,'#64f5ce');
+  for(const [v,p] of xy)dot(p,Math.min(4,330/size),highlight.has(v)?'#64f5ce':'#c6dedb');
+  tip=view===0?'Alla ursprungliga länkar. Korsningar utan punkt är inga noder.':'Samtliga länkar efter omkoppling. Grupperade trianglar är turkosa.';
+  answer=['Alla noder har tre grannar. Ingen triangel finns från början.','Trianglar kan försvinna igen. Endast de som återstår vid slutet kan få roller.','Nya trianglar får behålla sina inre länkar. Deras yttre länkar kan kopplas om.','Här slocknade alla aktiva länkar. Bilden visar hela slutnätet med minne.'][view];
+ }
+ svg.innerHTML=ink;svg.setAttribute('aria-label',tip);$('#caption').textContent=tip;
+ $('#answer').innerHTML=answer;$('#times').textContent=times;
+}
+buttons.forEach((b,i)=>b.onclick=()=>{view=i;draw()});
+sel.onchange=draw;n.onchange=id.onchange=reset;$('#next').onclick=()=>{id.value=String((+id.value)%64+1);reset()};
+function example(){n.value='48';id.value='30';view=3;reset()}
+$('#example').onclick=example;example();
+</script></html>

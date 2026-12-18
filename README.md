@@ -304,6 +304,7 @@ Start with the Swedish research notes. They separate model assumptions, numerica
 - [Resultat 25J – kan två pulser hitta takten igen?](docs/phase.md)
 - [Resultat 25K – en rytm utan gemensam klocka](docs/clock.md)
 - [Resultat 25L – en länk i taget](docs/mail.md)
+- [Resultat 25M – från slumpmässiga länkar till gemensam rytm](docs/self.md)
 
 Run `node experiments/audit/check.cjs` to cross-check the cubic-moment witness, the hub counterexample, the seven-query decision bound and the linear prediction for 24A without the simulation data.
 
@@ -406,3 +407,6 @@ Each study includes its commands and measurements. Open the interactive HTML fil
 - **25L** [One link at a time](docs/mail.md) · [Interactive experiment](docs/grannpost.html).
   Separate single-node decisions preserve paired reversal marks on the prism ring with local acknowledgements. A finite-state variant uses one payload bit per message.
   See the [protocol](docs/25l-protocol.md), [argument](docs/25l-math.md) and [reproduction steps](docs/mail.md#reproduktion).
+- **25M** [From random links to shared reversal times](docs/self.md) · [Interactive experiment](docs/sjalvorganisation.html).
+  Local parity produces transport loops even on the triangle-free starts. With triangle retention and independent pulse starts, 24 of 192 graphs support at least one tested pair.
+  See the [protocol](docs/25m-protocol.md), [derivations](docs/25m-math.md) and [reproduction steps](docs/self.md#reproduktion).
