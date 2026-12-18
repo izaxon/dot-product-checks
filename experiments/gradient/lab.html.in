@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>25Q · Ett möte utan gemensam signal</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#153538;background:#f7f6ef;font:16px/1.48 system-ui,sans-serif}
+main{width:min(1020px,94%);margin:26px auto}h1{font:normal clamp(34px,5vw,53px)/1.07 Georgia,serif;letter-spacing:-.04em;margin:8px 0}
+small{font-size:.77rem;letter-spacing:.15em;font-weight:750;color:#006e60}p{margin:8px 0 16px;max-width:83ch}
+nav,aside{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:15px 0}
+button,select{color:inherit;border:1px solid #93a6a2;border-radius:20px;padding:7px 13px;font:inherit;cursor:pointer;background:transparent;max-width:100%}
+button.primary{background:#006c5f;color:white;border-color:#006c5f}button:hover,select:hover{border-color:#006c5f}button:disabled{opacity:.48;cursor:default}
+section{display:grid;grid-template-columns:1.28fr 1fr;gap:24px;align-items:start}article{background:#102e33;border-radius:18px;color:#f5fbf7;padding:15px}
+h2{font-size:1.15rem;line-height:1.3;margin:0}svg{width:100%;display:block}
+input{accent-color:#008e7b;width:17px;height:17px}label{display:flex;gap:5px;align-items:center}
+#note{min-height:72px}footer{margin-top:20px;border-top:1px solid #bdcbc4;padding-top:10px;font-size:.92rem}
+#stats{display:flex;justify-content:space-around;text-align:center;padding:5px 0 10px;color:#b1d1cb;font-size:.85rem}#stats b{font-size:1.35rem;display:block;color:white}
+#options{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}#options button{border-radius:8px;font-size:.92rem}
+article p{font-size:.89rem;color:#c0d8d5;margin:6px 6px 0}strong{color:#006c5f}
+@media(max-width:730px){main{margin-top:14px}article{padding:9px}section{grid-template-columns:1fr;gap:16px}nav,aside{gap:6px;margin:10px 0}button,select{font-size:.92rem;padding:6px 10px}#note{min-height:0}article p{font-size:.82rem}}
+</style>
+<main><small>25Q &nbsp; / &nbsp; VÅGOR OCH FLÖDEN</small>
+<h1>Ett möte utan gemensam signal</h1>
+<p>Två pulser har nått varandra. Den korta grenen visar färdriktningen. Kan du få båda att peka utåt genom att ändra en länk i taget?</p>
+<nav><label>Regel <select id="rule"><option value="bit">En bit i taget</option><option value="tip">Flytta en grenspets</option><option value="swap">Byt två grenar</option></select></label>
+<label><input id="mutual" type="checkbox" checked>Kräv ömsesidig entydighet</label></nav>
+<section><div><article><div id="stats"></div><svg viewBox="0 0 520 293" role="img"></svg>
+<p>Varje gren sitter på en numrerad nod på ringen. De två mittersta noderna har fler förgreningar som grannar. Släckta länkar och den övriga ringen är dolda.</p></article>
+<aside><button id="restart">Börja om</button><button id="back">Ångra</button><button id="random">Slumpa steg</button></aside></div>
+<div><h2 id="title"></h2><p id="note" aria-live="polite"></p><div id="options"></div>
+<button id="guide" class="primary">Visa ett steg mot målet</button><p id="last"></p></div></section>
+<footer><p><strong>Prova skillnaden.</strong> Välj ”Byt två grenar” och gör ett byte. Stäng sedan av ömsesidig entydighet. Då kan en puls ge sig av innan den andra hunnit vända. Kravet betyder att även den långa grenen ska ha en entydig kort partner för att få gå.</p>
+<p>Sidan visar första mötet i graf 52003864 från 25P. Alla val kommer från den lokala regeln. Chansen gäller detta enda möte om alla tillåtna händelser är lika sannolika. Om en annan händelse avbryter förloppet fryser bilden precis före den händelsen. Den gröna knappen använder kunskap om möjliga framtider och ingår inte i modellen.</p></footer>
+</main><script>
+const data=CONTACT_DATA,$=q=>document.querySelector(q),rule=$('#rule'),mutual=$('#mutual');
+let historySteps=[];
+const table=()=>data[rule.value+Number(mutual.checked)];
+function jump(k){historySteps.push(k);draw()}
+function draw(){
+ const nodes=table();let node=nodes[0],last='',lost=0;
+ for(const k of historySteps){
+  const [label,j]=node.actions[k];last=label;
+  if(j<0){lost=j;break}node=nodes[j];
+ }
+ const lengths=node.arms.map(a=>a.length),key=lengths.join(''),won=key==='1221'&&!lost,done=lost||!node.actions.length;
+ let html='';const xs=[89,203,317,431],gold='#ffd074',mint='#63efcf',fog='#9cbbb8';
+ function line(x,y,a,b,c,w){html+='<path d="M'+x+' '+y+' L'+a+' '+b+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>'}
+ function label(x,y,t,c,s){html+='<text x="'+x+'" y="'+(y+.34*s)+'" text-anchor="middle" fill="'+c+'" font-size="'+s+'" font-weight="650">'+t+'</text>'}
+ function dot(x,y,c,v){html+='<circle cx="'+x+'" cy="'+y+'" r="20" fill="'+c+'"/>';label(x,y,v,'#102e33',19)}
+ line(10,208,510,208,fog,4);
+ node.arms.forEach((a,i)=>{
+  const x=xs[i],c=a.length===2?gold:mint;
+  line(x,208,x,208-69*a.length,c,5);dot(x,208,fog,data.sites[i]);
+  a.forEach((v,j)=>dot(x,139-69*j,c,v));
+  label(x,260,'Längd '+a.length,c,17);
+ });
+ if(key==='2112'||key==='1221')for(const [x,d] of [[146,won?-1:1],[374,won?1:-1]]){
+  line(x-d*29,21,x+d*29,21,'#fff',3);for(const h of [-1,1])line(x+d*19,21+h*9,x+d*29,21,'#fff',3);
+ }
+ $('svg').innerHTML=html;$('svg').setAttribute('aria-label','Grenlängder '+lengths.join(', '));
+ const p=lost?0:node.p;
+ $('#stats').innerHTML=[[historySteps.length,'Valda steg'],[done?0:node.actions.length,'Möjliga val'],[p.toLocaleString('sv-SE',{style:'percent',maximumFractionDigits:2}),'Chans att lyckas']].map(([v,s])=>'<div><b>'+v+'</b>'+s+'</div>').join('');
+ $('#title').textContent=won?'Båda pekar utåt':lost?'Förloppet avbröts':done?'Inga fler val':'Välj nästa lokala ändring';
+ $('#note').textContent=won?'Mönstret är nu kort, lång, lång, kort. Det är ett lyckat möte. Nästa möte prövas separat.':
+ lost===-1?'En puls lämnade mötet för tidigt. Ångra för att pröva den andra möjligheten.':
+ lost?'En annan regel hann ändra nätet innan båda vände. Ångra för att prova en annan ordning.':
+ done?'Mönstret fastnade. Prova en annan ordning.':
+ rule.value==='bit'?'Försök korta de två yttre grenarna och förlänga de två inre. Varje val gäller en enda länk.':
+ rule.value==='tip'?'Den yttersta noden flyttas till en kortare gren. En släckt kontakt flyttas åt andra hållet.':
+ 'Två grenar får byta plats när den längre sitter glesare. Varje val ändrar bara ena sidan.';
+ $('#options').replaceChildren();if(!done)node.actions.forEach(([s],i)=>{
+  const button=document.createElement('button');button.textContent=s;button.onclick=()=>jump(i);$('#options').append(button);
+ });
+ $('#last').textContent=last?'Senaste val · '+last:'';
+ $('#back').disabled=!historySteps.length;$('#random').disabled=!!done;
+ $('#random').onclick=()=>jump(Math.floor(Math.random()*node.actions.length));
+ $('#guide').disabled=!!done||!p;$('#guide').onclick=()=>jump(node.actions.findIndex(([,j])=>j>=0&&nodes[j].p>0));
+}
+function reset(){historySteps=[];draw()}
+$('#restart').onclick=rule.onchange=reset;$('#back').onclick=()=>{historySteps.pop();draw()};
+mutual.onchange=()=>{if(rule.value!=='swap'||historySteps.length!==1)historySteps=[];draw()};draw();
+</script></html>
