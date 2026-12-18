@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>25J · När vänder pulserna?</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ee;color:#113735;font:16px/1.48 system-ui,sans-serif}
+main{width:min(990px,94%);margin:28px auto}small{font-size:.77rem;letter-spacing:.16em;font-weight:750;color:#006e60}
+h1{font:normal clamp(32px,5vw,50px)/1.08 Georgia,serif;letter-spacing:-.03em;margin:10px 0}
+p{margin:8px 0 16px;max-width:84ch}nav,aside{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+nav{margin:18px 0 12px}button,select{background:transparent;color:inherit;border:1px solid #90a5a0;border-radius:20px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+button[aria-pressed=true]{color:white;background:#006e60;border-color:#006e60}button:hover{border-color:#006e60}
+article{background:#102e33;border-radius:18px;color:#f5fbf7;padding:20px 24px}h2{font-size:1.16rem;margin:0}svg{width:100%;display:block;min-width:685px}
+#plot{overflow-x:auto}#plot:focus{outline-color:#aef7cf}footer{border-top:1px solid #426064;padding-top:12px;color:#c6dedb;font-size:.95rem}
+aside{font-size:.93rem;gap:10px 18px;margin:12px 0 16px}select{font-weight:500;max-width:100%;padding:5px 10px;margin-left:4px}details{border-top:1px solid #bdcbc4;padding:12px 0}summary{cursor:pointer;font-weight:650}summary:hover{text-decoration:underline}
+#numbers{overflow-wrap:anywhere;line-height:1.8;font-variant-numeric:tabular-nums}strong{color:#006e60}
+@media(max-width:730px){article{padding:14px}main{margin-top:16px}button{padding:6px 12px}aside{gap:7px}}
+</style>
+<main><small>25J  /  VÅGOR OCH FLÖDEN</small>
+<h1>Kan pulserna hitta takten igen?</h1>
+<p>Varje punkt är en vändning. Jämför pulserna i samma nät med hur de skulle ha vänt var för sig från exakt samma startläge.</p>
+<nav aria-label="Exempel">
+<button data-key="split-0-3">En extra triangel</button><button data-key="pause-0-4">Fyra stegs försprång</button><button data-key="pause-2-8">Paus efter steg 2</button><button data-key="base-0-0">Ostört</button>
+</nav>
+<article><h2 aria-live="polite"></h2>
+<div id="plot" tabindex="0" aria-label="Vändtider. På liten skärm kan du rulla i sidled."><svg viewBox="0 0 920 256" role="img"></svg></div>
+<footer>Steg efter återstart på logaritmisk skala. Lika avstånd mellan skalstrecken betyder en fördubbling. Täta vändningar flyter ihop till en linje.</footer></article>
+<p id="info"></p>
+<aside><b>Alla 829 fall</b>
+<label>Ingrepp<select id="kind"><option value="split">Extra triangel</option><option value="pause">Pausa B</option><option value="base">Ostört</option></select></label>
+<label>Efter steg<select id="s"></select></label><label id="pl"><span></span><select id="p"></select></label></aside>
+<details><summary>Exakta vändtider och hur testet fungerar</summary>
+<div id="numbers"></div><p>Tankstreck anger alla steg i ett intervall. En paus låter A gå medan B stannar på samma ärvda länk. En extra triangel ersätter den valda noden. Nodnummer är lokala för respektive startgraf.</p>
+<p>För återhämtning krävs först olika beslut, sedan minst fem gemensamma vändningar med exakt fördubblade mellanrum utan avbrott till mätningens slut. Vi kontrollerar även att pulserna förblir åtskilda och jämför med ensamkörningarna. Efterprovet med växlande mellanrum redovisas separat.</p></details>
+</main><script>
+const data=MEASURED,$=q=>document.querySelector(q),kind=$('#kind'),s=$('#s'),p=$('#p'),names=['A i paret','B i paret','A ensam','B ensam'];
+const buttons=[...document.querySelectorAll('button')],keys=Object.keys(data).map(k=>k.split('-'));
+const title={intact:'Samma vändningar som i ostört nät',shift:'Gemensam rytm med förskjuten start',recover:'Efter ett olikt beslut vänder båda i takt',different:'Olika vändserier utan exakt återhämtning',otherEqual:'Samma vändningar utan exakt fördubbling',silent:'Ingen av pulserna vänder',constant:'Båda vänder i varje steg'};
+function populate(el,list,pick){
+ const values=[...new Set(list)].sort((a,b)=>a-b);
+ el.replaceChildren(...values.map(v=>new Option(v,v)));
+ if(values.includes(pick))el.value=pick;
+}
+function choose(k){
+ const [a,b,c]=k.split('-');kind.value=a;
+ const options=keys.filter(r=>r[0]===a);
+ populate(s,options.map(r=>r[1]),b);
+ populate(p,options.filter(r=>r[1]===s.value).map(r=>r[2]),c);
+ $('#pl').hidden=a==='base';$('#pl span').textContent=a==='pause'?'Pauslängd':'Delad nod';
+ show();
+}
+function show(){
+ const key=[kind.value,s.value,p.value].join('-'),row=data[key],[,,,,out,contact,proof]=row;
+ const mixed=proof.includes('cap');
+ buttons.forEach(b=>b.setAttribute('aria-pressed',b.dataset.key===key));
+ $('h2').textContent=mixed?'Efterprov · Samma vändningar med växlande mellanrum':title[out];
+ const X=t=>118+Math.log2(t)*69.5,Y=i=>36+i*49;
+ let svg='',numbers='';
+ for(let i=0;i<=11;i++){
+  const x=X(2**i);
+  svg+='<path d="M'+x+' 14v196" stroke="#416268"/><text x="'+x+'" y="237" text-anchor="middle" fill="#c6dedb" font-size="15">'+2**i+'</text>';
+ }
+ names.forEach((name,i)=>{
+  const y=Y(i),color=i%2?'#ffcd61':'#64f5ce',txt=row[i];
+  svg+='<text x="0" y="'+(y+5)+'" font-size="16" fill="'+color+'">'+name+'</text><path d="M118 '+y+'h765" stroke="#678485"/>';
+  if(txt)for(const span of txt.split('/')){
+    const [a,b]=span.split('-');
+    svg+=b?'<path d="M'+X(a)+' '+y+'H'+X(b)+'" stroke="'+color+'" stroke-width="9" stroke-linecap="round"/>':'<circle cx="'+X(a)+'" cy="'+y+'" r="6.5" fill="'+color+'"/>';
+  }else svg+='<text x="130" y="'+(y-7)+'" fill="#c6dedb" font-size="14">Ingen vändning</text>';
+  numbers+='<b>'+name+'</b> &nbsp; '+(txt?txt.replaceAll('-','–').replaceAll('/',', '):'Ingen')+'<br>';
+ });
+ $('svg').innerHTML=svg;$('#numbers').innerHTML=numbers;
+ $('svg').setAttribute('aria-label',$('h2').textContent+'. Exakta värden nedan.');
+ let note=key==='split-0-3'||key==='split-0-6'?'I steg 2 vänder bara en puls. Från steg 5 vänder båda vid 5, 11, 23, 47, 95 … Ensamma vänder de varje steg.':
+ mixed?'Mellanrummen växer växelvis till det dubbla och till det dubbla minus ett, med startordning beroende på ändtyp. Detta ligger utanför det ursprungliga kravet.':
+ proof?'Två lika långa kedjor bildas med förbindelser i båda ändar. Mellanrummen fördubblas.':'Inget slut med fem exakt fördubblade gemensamma vändningar uppmättes.';
+ if(key==='pause-0-4')note='B vänder ensam i första steget. Sedan vänder båda vid 4, 9, 19, 38, 76 … Mellanrummen blir 5, 10, 19, 38, 75 … Varannan gång vänder de vid var sin återvändsgränd.';
+ $('#info').innerHTML='<strong>'+(contact===''?'Inga delade ändnoder.':'Första gemensamma ändnod vid steg '+contact+'.')+'</strong> '+note;
+}
+buttons.forEach(b=>b.onclick=()=>choose(b.dataset.key));
+kind.onchange=()=>choose(kind.value);s.onchange=()=>choose(kind.value+'-'+s.value);p.onchange=show;choose('split-0-3');
+</script></html>

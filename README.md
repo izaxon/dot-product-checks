@@ -301,6 +301,7 @@ Start with the Swedish research notes. They separate model assumptions, numerica
 - [Resultat 25G – en puls, två rum](docs/single.md)
 - [Resultat 25H – kan en andra puls läsa den förstas spår?](docs/reader.md)
 - [Resultat 25I – två pulser i samma växande nät](docs/twin.md)
+- [Resultat 25J – kan två pulser hitta takten igen?](docs/phase.md)
 
 Run `node experiments/audit/check.cjs` to cross-check the cubic-moment witness, the hub counterexample, the seven-query decision bound and the linear prediction for 24A without the simulation data.
 
@@ -394,3 +395,6 @@ Each study includes its commands and measurements. Open the interactive HTML fil
 - **25I** [Two pulses on a growing graph](docs/twin.md) · [Snapshot](docs/tva-pulser.png) · [Interactive experiment](docs/tva-pulser.html).
   Pulses can change each other's routing while visiting disjoint regions. A mirrored pair reverses exactly at steps 2, 4, 8, 16, … . The update is injective for any number of pulses.
   See the [protocol](docs/25i-protocol.md), [proofs](docs/25i-math.md) and [reproduction steps](docs/twin.md#reproduktion).
+- **25J** [Shared reversal times after perturbations](docs/phase.md) · [Snapshot](docs/rytm.png) · [Interactive experiment](docs/rytm.html).
+  Two mirror-related starts recover exact doubling after unequal turns. Chain endpoints explain both exact doubling and an alternating one-step correction.
+  See the [protocol](docs/25j-protocol.md), [proofs](docs/25j-math.md) and [reproduction steps](docs/phase.md#reproduktion).
