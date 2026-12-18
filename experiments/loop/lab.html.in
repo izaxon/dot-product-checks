@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>25P · Från en länk till en ring</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#153538;background:#f7f6ef;font:16px/1.49 system-ui,sans-serif}
+main{width:min(1020px,94%);margin:26px auto}h1{font:normal clamp(35px,5vw,53px)/1.07 Georgia,serif;letter-spacing:-.04em;margin:8px 0}
+small{font-size:.77rem;letter-spacing:.15em;font-weight:750;color:#006e60}p{margin:8px 0 16px;max-width:85ch}
+nav,aside{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:15px 0}
+button{color:inherit;border:1px solid #93a6a2;border-radius:20px;padding:7px 13px;font:inherit;cursor:pointer;background:transparent}
+button.primary,button[aria-current="true"]{background:#006c5f;color:white;border-color:#006c5f}
+button:hover{border-color:#006c5f}button:disabled{opacity:.5;cursor:default}
+section{display:grid;grid-template-columns:1.28fr 1fr;gap:26px;align-items:center}article{background:#102e33;border-radius:18px;color:#f5fbf7;padding:12px}
+h2{font-size:1.33rem;line-height:1.25;margin:0}svg{width:100%;display:block}
+article label{display:flex;justify-content:center;align-items:center;gap:8px;color:#dfede8;font-size:.88rem;margin:5px 0}
+input{accent-color:#008e7b}input[type=range]{width:100%;margin:12px 0}output,table{font-variant-numeric:tabular-nums}output{color:#006c5f;font-weight:700}
+#note{min-height:77px}footer{margin-top:18px;border-top:1px solid #bdcbc4;padding-top:10px;font-size:.92rem}
+table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{text-align:right;border-bottom:1px solid #ccd6cf;padding:4px}th:first-child,td:first-child{text-align:left}
+#stats{display:flex;justify-content:space-around;text-align:center;padding:5px 0 10px;color:#b1d1cb;font-size:.83rem}#stats b{font-size:1.35rem;display:block;color:white}
+@media(max-width:740px){main{margin-top:14px}article{padding:6px}section{grid-template-columns:1fr;gap:17px}nav,aside{gap:5px}button{font-size:.9rem;padding:6px 10px}#note{min-height:0}svg{max-height:49vh;margin:auto}}
+</style>
+<main><small>25P &nbsp; / &nbsp; VÅGOR OCH FLÖDEN</small><h1>Från en länk till en ring</h1>
+<p>Följ ett sällsynt förlopp ur försöket. Vid steg 4 saknar vägens ändar en direkt förbindelse. Gå ett steg framåt och se var två nya noder bildar en bro.</p>
+<nav aria-label="Hoppa till"><button data-i="0">Start</button><button data-i="4">Öppen väg</button><button data-i="5">Ny bro</button><button data-i="8">Första pulsen</button><button data-i="11">Pulspar</button><button data-i="15">Första mötet</button></nav>
+<section>
+<article><div id="stats"></div><svg viewBox="0 0 520 470" role="img"></svg>
+<label><input id="cold" type="checkbox" checked><span id="coldText">Visa släckta länkar</span></label></article>
+<div>
+<h2 id="title"></h2><p id="note"></p>
+<output></output><input type="range" min="0" max="462" value="0" aria-label="Regelsteg">
+<aside><button id="back">Bakåt</button><button class="primary" id="one">Ett steg</button><button id="next">Nästa möte</button></aside>
+<table><thead><tr><th>Möte</th><th>Framsteg</th><th>Intervall</th></tr></thead><tbody></tbody></table>
+</div></section>
+<footer><p>Graf 52003864, första körningen. Siffrorna vid noderna är observatörens namn. Den gemensamma grannen 10 markeras i rosa vid slutningen. I steg 12 ritas vägen om som en cirkel. Endast tända länkar visas från det steget. Placeringen styr inga beslut.</p>
+<p>Detta är en uppspelning av uppmätta tillstånd. Vid varje framsteg växer hela nätet med två noder varav en på ringen. En vändning räknas som ett eget regelsteg. Intervallen i tabellen räknar bara framsteg.</p></footer>
+</main><script>
+const {frames,marks}=TRACE_DATA;
+const $=q=>document.querySelector(q),pos=$('input[type=range]'),cold=$('#cold'),svg=$('svg');
+const xy=[[41,404],[449,58],[44,64],[214,42],[310,352],[153,195],[295,438],[212,352],[153,293],[166,94],[260,230],[75,313],[349,94],[369,195],[44,139],[136,411],[72,213],[369,293],[324,46],[418,413],[212,136],[310,136]];
+const teal='#63efcf',gold='#ffd074',pink='#ffa8bc',fog='#9cbbb8';
+function draw(){
+ const i=+pos.value,{S,n,m,turn,edges,pulses,choices}=frames[i];
+ let html='';
+ function dot([x,y],r,c,stroke=c){html+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" stroke="'+stroke+'" stroke-width="2"/>'}
+ function txt([x,y],s,size,c){html+='<text x="'+x+'" y="'+(y+size*.34)+'" text-anchor="middle" fill="'+c+'" font-size="'+size+'" font-weight="650">'+s+'</text>'}
+ function line(a,b,c,width,dash=''){html+='<path d="M'+a+'L'+b+'" fill="none" stroke="'+c+'" stroke-width="'+width+'" stroke-linecap="round" stroke-dasharray="'+dash+'"/>'}
+ const active=new Set();
+ if(edges){
+  for(const [a,b,t] of edges)if(!t&&cold.checked){
+   const bend=a===1&&b===2?'Q275 -38 ':a===14&&b===18?'Q190 38 ':null;
+   if(bend)html+='<path d="M'+xy[a]+bend+xy[b]+'" fill="none" stroke="#59767b" stroke-width="1.8" stroke-dasharray="5 6"/>';
+   else line(xy[a],xy[b],'#49676c',1.8,'5 6');
+  }
+  if(i===4||i===5)for(const u of [5,13])line(xy[u],xy[10],pink,2.4,'4 7');
+  for(const [a,b,t] of edges)if(t){
+   active.add(a);active.add(b);
+   line(xy[a],xy[b],a>=20||b>=20||[3,9,12].some(x=>x===a||x===b)?gold:teal,5);
+  }
+  for(let u=0;u<n;u++){
+   const lit=active.has(u),w=u===10&&(i===4||i===5);
+   if(!cold.checked&&!lit&&!w)continue;
+   const c=w?pink:lit?([3,9,12,20,21].includes(u)?gold:teal):'#38565a';
+   dot(xy[u],lit||w?16:12,w?'#102e33':c,c);
+   txt(xy[u],u,lit||w?17:14,w?pink:lit?'#102e33':'#d2dedd');
+  }
+ }else{
+  const da=2*Math.PI/m,p=(j,r)=>[260-Math.cos(j*da-Math.PI/8)*r,235+Math.sin(j*da-Math.PI/8)*r];
+  for(let j=0;j<m;j++){line(p(j,154),p(j+1,154),fog,2);dot(p(j,154),Math.min(6,230/m),fog)}
+  for(const [t,h,b] of pulses){
+   const c=b===12?gold:teal;
+   line(p(t,154),p(h,154),c,5);
+   for(const [j,l] of [[t,2],[h,1]]){
+    line(p(j,154),p(j,154+l*31),c,4);
+    for(let k=0;k<=l;k++)dot(p(j,154+31*k),6,c);
+   }
+   const a=112.5-h*360/m+((t+1)%m===h?0:180);
+   html+='<path transform="translate('+p(h,118)+') rotate('+a+')" d="M-15 0H11 M3 -8L11 0L3 8" stroke="white" fill="none" stroke-width="4"/>';
+  }
+  txt([260,218],m,46,'#fff');txt([260,261],'ringnoder',19,'#bad5d0');
+ }
+ const message=i===0?['En enda tänd länk','Noderna 4 och 17 är förbundna. Alla andra länkar är släckta. Ännu finns varken ring eller puls.']:
+ i<4?['Vägen växer','En ny nod ansluts i taget. Hittills har alla val förlängt vägen i någon av ändarna.']:
+ i===4?['Två ändar nära varandra','Ändarna 5 och 13 har en gemensam mörk granne, nod 10. En bro är ett av sju möjliga val.']:
+ i===5?['Bron sluter vägen','Noderna 20 och 21 har tillkommit. Tre nya tända länkar sluter ringen. Inga sidogrenar finns ännu.']:
+ i<8?['En sidogren växer','Första grenen växer från nod 20 på den nya bron. Det behövs även en kort gren intill för att få en riktning.']:
+ i<11?['Första pulsen','Den långa grenen vid 20 och den korta vid 21 bildar en riktad puls. Andra val kan fortfarande ändra nätet.']:
+ i===11?['Två motriktade pulser','Även 8 och 7 bär nu ett grenpar. Bara framsteg är möjliga. Den här ringen kommer att fortsätta växa.']:
+ marks.some(([t])=>t===i)?['Möte '+turn,'Pulserna vänder tillsammans. Vändningen lägger inte till någon nod. För varje ny runda har de dubbelt så långt att gå.']:
+ ['Ringen växer','Pilen visar riktningen. För varje framsteg läggs en ny ringnod bakom pulsen. Den vägen måste passeras efter nästa möte.'];
+ svg.innerHTML=html;svg.setAttribute('aria-label',message.join('. '));
+ $('#title').textContent=message[0];$('#note').textContent=message[1];
+ $('#stats').innerHTML=[[n,'Noder totalt'],[m,'Ringnoder'],[S,'Framsteg']].map(([v,s])=>'<div><b>'+v+'</b>'+s+'</div>').join('');
+ $('output').textContent='Regelsteg '+i+' av 462'+(i<462?' · '+choices+(choices===1?' möjligt val':' möjliga val'):'');
+ cold.disabled=i>11;$('#coldText').textContent=i>11?'Endast den aktiva vägen visas':'Visa släckta länkar';
+ cold.hidden=i>11;
+ $('tbody').innerHTML=marks.map(([t,s],j)=>'<tr><td>'+(j+1)+'</td><td>'+(i>=t?s:'–')+'</td><td>'+(i>=t&&j?s-marks[j-1][1]:'–')+'</td></tr>').join('');
+ $('#back').disabled=!i;$('#one').disabled=$('#next').disabled=i===462;
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',+b.dataset.i===i));
+}
+function go(i){pos.value=i;draw()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.i));
+$('#one').onclick=()=>go(+pos.value+1);$('#back').onclick=()=>go(+pos.value-1);
+$('#next').onclick=()=>go(marks.find(([t])=>t>+pos.value)[0]);cold.onchange=pos.oninput=draw;draw();
+</script></html>

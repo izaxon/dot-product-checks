@@ -307,6 +307,7 @@ Start with the Swedish research notes. They separate model assumptions, numerica
 - [Resultat 25M – från slumpmässiga länkar till gemensam rytm](docs/self.md)
 - [Resultat 25N – en bit per länk](docs/edge.md)
 - [Resultat 25O – när pulser föds](docs/sprout.md)
+- [Resultat 25P – från en länk till en ring](docs/loop.md)
 
 Run `node experiments/audit/check.cjs` to cross-check the cubic-moment witness, the hub counterexample, the seven-query decision bound and the linear prediction for 24A without the simulation data.
 
@@ -418,3 +419,6 @@ Each study includes its commands and measurements. Open the interactive HTML fil
 - **25O** [Pulse formation on a bare cycle](docs/sprout.md) · [Interactive comparison](docs/pulsstart.html).
   Single-edge changes can grow a moving pair from a cycle without branches. A sufficient condition guarantees continued encounters. The cycle rank is invariant.
   See the [protocol](docs/25o-protocol.md), [follow-up](docs/25o-followup.md), [proofs](docs/25o-math.md) and [reproduction steps](docs/sprout.md#reproduktion).
+- **25P** [From one lit edge to a growing cycle](docs/loop.md) · [Interactive replay](docs/sluten-vag.html).
+  Local closure enables a moving pair on a newly formed cycle. One trace builds a branch-free cycle before either pulse appears.
+  See the [protocol](docs/25p-protocol.md), [proofs](docs/25p-math.md) and [reproduction steps](docs/loop.md#reproduktion).
