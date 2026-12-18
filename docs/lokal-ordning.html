@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>25R · Vem väljer nästa steg?</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#153538;background:#f7f6ef;font:16px/1.49 system-ui,sans-serif}
+main{width:min(1040px,94%);margin:26px auto}h1{font:normal clamp(35px,5vw,53px)/1.07 Georgia,serif;letter-spacing:-.04em;margin:8px 0}
+small{font-size:.77rem;letter-spacing:.15em;font-weight:750;color:#006e60}p{margin:8px 0 16px;max-width:85ch}
+nav,aside{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:15px 0}
+button,select{color:inherit;border:1px solid #93a6a2;border-radius:20px;padding:7px 13px;font:inherit;cursor:pointer;background:transparent;max-width:100%}
+button.primary{background:#006c5f;color:white;border-color:#006c5f}button:hover,select:hover{border-color:#006c5f}button:disabled{opacity:.48;cursor:default}
+section{display:grid;grid-template-columns:1.28fr 1fr;gap:24px;align-items:start}article{background:#102e33;border-radius:18px;color:#f5fbf7;padding:15px}
+h2{font-size:1.14rem;line-height:1.3;margin:0}svg{width:100%;display:block}
+input{accent-color:#008e7b;width:17px;height:17px}label{display:flex;gap:5px;align-items:center}
+footer{margin-top:20px;border-top:1px solid #bdcbc4;padding-top:10px;font-size:.92rem}
+#stats{display:flex;justify-content:space-around;text-align:center;padding:5px 0 10px;color:#b1d1cb;font-size:.85rem}#stats b{font-size:1.35rem;display:block;color:white}
+#options{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}#options button{border-radius:8px;font-size:.92rem}
+article p{font-size:.89rem;color:#c0d8d5;margin:6px 6px 0}strong{color:#006c5f}
+#trail{font-size:.93rem;min-height:28px}#rules{display:grid;gap:8px;margin:10px 0 20px}
+#blocked{font-size:.91rem;color:#526c68}#explain{min-height:48px}#rules select{padding:3px 8px;font-size:.94rem}
+@media(max-width:730px){main{margin-top:14px}article{padding:9px}section{grid-template-columns:1fr;gap:14px}nav,aside{gap:6px;margin:10px 0}button,select{font-size:.9rem;padding:6px 10px}article p{font-size:.82rem}#rules{gap:4px;margin:8px 0 12px}}
+</style>
+<main><small>25R &nbsp; / &nbsp; VÅGOR OCH FLÖDEN</small>
+<h1>Vem väljer nästa steg?</h1>
+<p>Två pulser möts på en ring. Kan grenarna byta riktning en bit i taget? Låt slumpen välja mellan alla tillåtna steg eller välj själv. Målet är två korta grenar ytterst och två långa i mitten.</p>
+<nav><label>Försök <select id="example"><option value="0">Mötet från 25P</option><option value="1">Två grenar delar en nod</option></select></label><button id="q">Som i 25Q</button><button id="r">Alla villkor</button></nav>
+<section><div><article><div id="stats"></div><svg viewBox="0 0 520 293" role="img"></svg>
+<p id="caption"></p></article>
+<aside><button id="random" class="primary">Slumpa ett steg</button><button id="roll">Kör till slut</button><button id="undo">Ångra</button><button id="reset">Börja om</button></aside>
+<div id="trail"></div></div>
+<div>
+<h2>Lokala villkor</h2><div id="rules"><label><input id="free" type="checkbox" checked>Vanlig tillväxt kräver en fri ände</label>
+<label><input id="reserve" type="checkbox" checked>Lämna grannens sista lediga nod</label>
+<label>Vänta på ändringar <select id="wait"><option value="2">inom två steg</option><option value="1">inom ett steg</option><option value="0">aldrig</option></select></label>
+</div>
+<h2 id="title"></h2><div id="options"></div><p id="explain" aria-live="polite"></p><div id="blocked"></div></div></section>
+<footer><p><strong>Prova en konflikt.</strong> Välj ”Två grenar delar en nod”. Stäng av skyddet för grannens sista lediga nod och välj ”Tänd 10–12”. Då saknar gren 11 en egen ledig nod. Återställ försöket och se vilket val som försvinner med skyddet på.</p>
+<p>Sannolikheten räknas från det visade läget för ett enda möte. Varje tillåten händelse har samma chans i sitt steg. Om ett annat slags händelse avbryter omfördelningen fryser vi bilden precis före den. När du ändrar ett villkor börjar försöket om.</p>
+<p>Första exemplet är graf 52003864. Det andra är ett konstruerat nät med 14 noder. Endast en del av ringen visas. Siffrorna namnger noderna för oss. Regeln använder varken deras namn eller information om möjliga framtider.</p></footer>
+</main><script>
+const data=[{"sites":[21,13,17,4],"nodes":[{"arms":[[9,3],[12],[15],[11,16]],"actions":[["Släck 11–16",1,""],["Tänd 12–1",19,""],["Tänd 12–25",25,""],["Tänd 15–0",31,""],["Tänd 15–19",33,""],["Släck 9–3",35,""]]},{"arms":[[9,3],[12],[15],[11]],"actions":[["Anslut 3–18",-2,"F"],["Anslut 11–16",-2,"F"],["Tänd 15–0",2,""],["Tänd 12–1",8,""],["Tänd 12–25",12,""],["Tänd 15–19",16,""],["Släck 9–3",18,""]]},{"arms":[[9,3],[12],[15,0],[11]],"actions":[["Bygg bro 0–3 via 2",-2,"F"],["Tänd 12–1",3,""],["Tänd 12–25",5,""],["Släck 9–3",7,""]]},{"arms":[[9,3],[12,1],[15,0],[11]],"actions":[["Gå från 4",-1,"2"],["Bygg bro 1–0 via 2",-2,"F"],["Bygg bro 1–3 via 2",-2,"F"],["Bygg bro 0–3 via 2",-2,"F"],["Bygg bro 1–3 via 18",-2,"F"],["Släck 9–3",4,""]]},{"arms":[[9],[12,1],[15,0],[11]],"actions":[],"won":true},{"arms":[[9,3],[12,25],[15,0],[11]],"actions":[["Gå från 4",-1,"2"],["Bygg bro 0–3 via 2",-2,"F"],["Släck 9–3",6,""]]},{"arms":[[9],[12,25],[15,0],[11]],"actions":[],"won":true},{"arms":[[9],[12],[15,0],[11]],"actions":[["Anslut 0–14",-2,"F"],["Tänd 12–1",4,""],["Anslut 9–3",-2,"F"],["Bygg bro 9–12 via 25",-2,"F"],["Tänd 12–25",6,""]]},{"arms":[[9,3],[12,1],[15],[11]],"actions":[["Anslut 1–18",-2,"F"],["Anslut 3–18",-2,"F"],["Anslut 11–16",-2,"F"],["Tänd 15–0",3,""],["Bygg bro 1–3 via 2",-2,"F"],["Bygg bro 1–3 via 18",-2,"F"],["Tänd 15–19",9,""],["Släck 9–3",11,""]]},{"arms":[[9,3],[12,1],[15,19],[11]],"actions":[["Anslut 1–18",-2,"F"],["Anslut 3–18",-2,"F"],["Anslut 11–16",-2,"F"],["Anslut 15–0",-2,"F"],["Gå från 4",-1,"2"],["Bygg bro 1–3 via 2",-2,"F"],["Bygg bro 1–3 via 18",-2,"F"],["Släck 9–3",10,""]]},{"arms":[[9],[12,1],[15,19],[11]],"actions":[],"won":true},{"arms":[[9],[12,1],[15],[11]],"actions":[["Anslut 1–18",-2,"F"],["Anslut 11–16",-2,"F"],["Tänd 15–0",4,""],["Tänd 15–19",10,""]]},{"arms":[[9,3],[12,25],[15],[11]],"actions":[["Anslut 3–18",-2,"F"],["Anslut 11–16",-2,"F"],["Tänd 15–0",5,""],["Tänd 15–19",13,""],["Släck 9–3",15,""]]},{"arms":[[9,3],[12,25],[15,19],[11]],"actions":[["Anslut 3–18",-2,"F"],["Anslut 11–16",-2,"F"],["Anslut 15–0",-2,"F"],["Gå från 4",-1,"2"],["Släck 9–3",14,""]]},{"arms":[[9],[12,25],[15,19],[11]],"actions":[],"won":true},{"arms":[[9],[12,25],[15],[11]],"actions":[["Anslut 12–1",-2,"F"],["Tänd 15–0",6,""],["Anslut 9–3",-2,"F"],["Anslut 11–16",-2,"F"],["Tänd 15–19",14,""]]},{"arms":[[9,3],[12],[15,19],[11]],"actions":[["Anslut 3–18",-2,"F"],["Anslut 11–16",-2,"F"],["Anslut 15–0",-2,"F"],["Tänd 12–1",9,""],["Tänd 12–25",13,""],["Släck 9–3",17,""]]},{"arms":[[9],[12],[15,19],[11]],"actions":[["Tänd 12–1",10,""],["Anslut 15–0",-2,"F"],["Anslut 9–3",-2,"F"],["Anslut 11–16",-2,"F"],["Bygg bro 9–12 via 25",-2,"F"],["Tänd 12–25",14,""]]},{"arms":[[9],[12],[15],[11]],"actions":[["Tänd 12–1",11,""],["Tänd 15–0",7,""],["Anslut 9–3",-2,"F"],["Anslut 11–16",-2,"F"],["Bygg bro 9–12 via 25",-2,"F"],["Tänd 12–25",15,""],["Tänd 15–19",17,""]]},{"arms":[[9,3],[12,1],[15],[11,16]],"actions":[["Bygg bro 1–3 via 2",-2,"F"],["Bygg bro 1–3 via 18",-2,"F"],["Släck 11–16",8,""],["Tänd 15–0",20,""],["Tänd 15–19",22,""],["Släck 9–3",24,""]]},{"arms":[[9,3],[12,1],[15,0],[11,16]],"actions":[["Bygg bro 1–0 via 2",-2,"F"],["Bygg bro 1–3 via 2",-2,"F"],["Bygg bro 0–3 via 2",-2,"F"],["Bygg bro 16–0 via 14",-2,"F"],["Bygg bro 1–3 via 18",-2,"F"],["Släck 11–16",3,""],["Släck 9–3",21,""]]},{"arms":[[9],[12,1],[15,0],[11,16]],"actions":[["Gå från 21",-1,"2"],["Bygg bro 1–0 via 2",-2,"F"],["Bygg bro 16–0 via 14",-2,"F"],["Släck 11–16",4,""]]},{"arms":[[9,3],[12,1],[15,19],[11,16]],"actions":[["Bygg bro 1–3 via 2",-2,"F"],["Bygg bro 1–3 via 18",-2,"F"],["Släck 11–16",9,""],["Släck 9–3",23,""]]},{"arms":[[9],[12,1],[15,19],[11,16]],"actions":[["Gå från 21",-1,"2"],["Släck 11–16",10,""]]},{"arms":[[9],[12,1],[15],[11,16]],"actions":[["Släck 11–16",11,""],["Tänd 15–0",21,""],["Tänd 15–19",23,""]]},{"arms":[[9,3],[12,25],[15],[11,16]],"actions":[["Släck 11–16",12,""],["Tänd 15–0",26,""],["Tänd 15–19",28,""],["Släck 9–3",30,""]]},{"arms":[[9,3],[12,25],[15,0],[11,16]],"actions":[["Bygg bro 0–3 via 2",-2,"F"],["Bygg bro 16–0 via 14",-2,"F"],["Släck 11–16",5,""],["Släck 9–3",27,""]]},{"arms":[[9],[12,25],[15,0],[11,16]],"actions":[["Anslut 16–14",-2,"F"],["Anslut 0–14",-2,"F"],["Anslut 12–1",-2,"F"],["Anslut 9–3",-2,"F"],["Gå från 21",-1,"2"],["Bygg bro 16–0 via 14",-2,"F"],["Släck 11–16",6,""]]},{"arms":[[9,3],[12,25],[15,19],[11,16]],"actions":[["Släck 11–16",13,""],["Släck 9–3",29,""]]},{"arms":[[9],[12,25],[15,19],[11,16]],"actions":[["Anslut 12–1",-2,"F"],["Anslut 15–0",-2,"F"],["Anslut 9–3",-2,"F"],["Anslut 16–14",-2,"F"],["Gå från 21",-1,"2"],["Släck 11–16",14,""]]},{"arms":[[9],[12,25],[15],[11,16]],"actions":[["Anslut 12–1",-2,"F"],["Tänd 15–0",27,""],["Anslut 9–3",-2,"F"],["Anslut 16–14",-2,"F"],["Släck 11–16",15,""],["Tänd 15–19",29,""]]},{"arms":[[9,3],[12],[15,0],[11,16]],"actions":[["Bygg bro 0–3 via 2",-2,"F"],["Bygg bro 16–0 via 14",-2,"F"],["Släck 11–16",2,""],["Tänd 12–1",20,""],["Tänd 12–25",26,""],["Släck 9–3",32,""]]},{"arms":[[9],[12],[15,0],[11,16]],"actions":[["Anslut 16–14",-2,"F"],["Anslut 0–14",-2,"F"],["Tänd 12–1",21,""],["Anslut 9–3",-2,"F"],["Bygg bro 16–0 via 14",-2,"F"],["Bygg bro 9–12 via 25",-2,"F"],["Släck 11–16",7,""],["Tänd 12–25",27,""]]},{"arms":[[9,3],[12],[15,19],[11,16]],"actions":[["Släck 11–16",16,""],["Tänd 12–1",22,""],["Tänd 12–25",28,""],["Släck 9–3",34,""]]},{"arms":[[9],[12],[15,19],[11,16]],"actions":[["Tänd 12–1",23,""],["Anslut 15–0",-2,"F"],["Anslut 9–3",-2,"F"],["Anslut 16–14",-2,"F"],["Bygg bro 9–12 via 25",-2,"F"],["Släck 11–16",17,""],["Tänd 12–25",29,""]]},{"arms":[[9],[12],[15],[11,16]],"actions":[["Tänd 12–1",24,""],["Tänd 15–0",32,""],["Anslut 9–3",-2,"F"],["Anslut 16–14",-2,"F"],["Bygg bro 9–12 via 25",-2,"F"],["Släck 11–16",18,""],["Tänd 12–25",30,""],["Tänd 15–19",34,""]]}]},{"sites":[0,1,2,3],"nodes":[{"arms":[[6,7],[10],[11],[8,9]],"actions":[["Släck 6–7",1,""],["Tänd 10–12",11,"R"],["Tänd 10–13",13,""],["Tänd 11–12",17,""],["Släck 8–9",19,""]]},{"arms":[[6],[10],[11],[8,9]],"actions":[["Slut väg 6–9",-2,"F"],["Tänd 10–12",2,"R"],["Tänd 10–13",4,""],["Tänd 11–12",8,""],["Släck 8–9",10,""]]},{"arms":[[6],[10,12],[11],[8,9]],"actions":[["Slut väg 6–9",-2,"F"],["Slut väg 11–12",-2,"F"],["Släck 8–9",3,""]]},{"arms":[[6],[10,12],[11],[8]],"actions":[["Slut väg 11–12",-2,"F"]]},{"arms":[[6],[10,13],[11],[8,9]],"actions":[["Slut väg 6–9",-2,"F"],["Slut väg 9–13",-2,"F"],["Tänd 11–12",5,""],["Släck 8–9",7,""]]},{"arms":[[6],[10,13],[11,12],[8,9]],"actions":[["Gå från 0",-1,"2"],["Slut väg 6–9",-2,"F"],["Slut väg 9–13",-2,"F"],["Släck 8–9",6,""]]},{"arms":[[6],[10,13],[11,12],[8]],"actions":[],"won":true},{"arms":[[6],[10,13],[11],[8]],"actions":[["Tänd 11–12",6,""]]},{"arms":[[6],[10],[11,12],[8,9]],"actions":[["Slut väg 6–9",-2,"F"],["Slut väg 10–12",-2,"F"],["Tänd 10–13",5,""],["Släck 8–9",9,""]]},{"arms":[[6],[10],[11,12],[8]],"actions":[["Slut väg 10–12",-2,"F"],["Tänd 10–13",6,""]]},{"arms":[[6],[10],[11],[8]],"actions":[["Tänd 10–12",3,"R"],["Tänd 10–13",7,""],["Tänd 11–12",9,""]]},{"arms":[[6,7],[10,12],[11],[8,9]],"actions":[["Slut väg 11–12",-2,"F"],["Släck 6–7",2,""],["Släck 8–9",12,""]]},{"arms":[[6,7],[10,12],[11],[8]],"actions":[["Slut väg 7–8",-2,"F"],["Slut väg 11–12",-2,"F"],["Släck 6–7",3,""]]},{"arms":[[6,7],[10,13],[11],[8,9]],"actions":[["Slut väg 7–13",-2,"F"],["Slut väg 9–13",-2,"F"],["Släck 6–7",4,""],["Tänd 11–12",14,""],["Släck 8–9",16,""]]},{"arms":[[6,7],[10,13],[11,12],[8,9]],"actions":[["Slut väg 7–13",-2,"F"],["Slut väg 9–13",-2,"F"],["Släck 6–7",5,""],["Släck 8–9",15,""]]},{"arms":[[6,7],[10,13],[11,12],[8]],"actions":[["Gå från 3",-1,"2"],["Slut väg 7–13",-2,"F"],["Slut väg 7–8",-2,"F"],["Släck 6–7",6,""]]},{"arms":[[6,7],[10,13],[11],[8]],"actions":[["Slut väg 7–13",-2,"F"],["Slut väg 7–8",-2,"F"],["Släck 6–7",7,""],["Tänd 11–12",15,""]]},{"arms":[[6,7],[10],[11,12],[8,9]],"actions":[["Slut väg 10–12",-2,"F"],["Släck 6–7",8,""],["Tänd 10–13",14,""],["Släck 8–9",18,""]]},{"arms":[[6,7],[10],[11,12],[8]],"actions":[["Slut väg 7–8",-2,"F"],["Slut väg 10–12",-2,"F"],["Släck 6–7",9,""],["Tänd 10–13",15,""]]},{"arms":[[6,7],[10],[11],[8]],"actions":[["Slut väg 7–8",-2,"F"],["Släck 6–7",10,""],["Tänd 10–12",12,"R"],["Tänd 10–13",16,""],["Tänd 11–12",18,""]]}]}],$=q=>document.querySelector(q);
+const example=$('#example'),f=$('#free'),r=$('#reserve'),v=$('#wait');
+let path=[],nodes,choices,done;
+function blocked(filter){
+ return filter==='F'?f.checked:filter==='R'?r.checked:filter==='V'?+v.value>0:filter==='2'?+v.value===2:false;
+}
+function score(i,memo=new Map()){
+ if(i<0)return [0,0];if(memo.has(i))return memo.get(i);
+ const node=nodes[i],a=node.actions.filter(x=>!blocked(x[2]));
+ let p=node.won?1:0,n=node.won?1:0;
+ for(const [,j] of a){const [s,t]=score(j,memo);p+=s/a.length;n+=t}
+ const result=[p,n];memo.set(i,result);return result;
+}
+function jump(x){path.push(x);draw()}
+function draw(){
+ const {sites}=data[+example.value];nodes=data[+example.value].nodes;
+ let i=0,lost=0;for(const [,j] of path){if(j<0){lost=j;break}i=j}
+ const node=nodes[i],lengths=node.arms.map(a=>a.length),key=lengths.join('');
+ choices=lost?[]:node.actions.filter(x=>!blocked(x[2]));
+ const hidden=node.actions.filter(x=>blocked(x[2]));
+ done=!choices.length;
+ let html='';const xs=[84,202,318,436],gold='#ffd074',mint='#63efcf',fog='#9cbbb8';
+ function line(x,y,a,b,c,w,dash=''){html+='<path d="M'+x+' '+y+' L'+a+' '+b+'" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+dash+'" stroke-linecap="round"/>'}
+ function label(x,y,t,c,s){html+='<text x="'+x+'" y="'+(y+.34*s)+'" text-anchor="middle" fill="'+c+'" font-size="'+s+'" font-weight="650">'+t+'</text>'}
+ function dot(x,y,c,s,dark=false){html+='<circle cx="'+x+'" cy="'+y+'" r="20" stroke="'+c+'" fill="'+(dark?'#102e33':c)+'" stroke-width="2"/>';label(x,y,s,dark?c:'#102e33',19)}
+ line(10,208,510,208,fog,4);
+ const conflict=+example.value===1;
+ if(conflict){
+  for(const [a,b] of [[202,170],[202,270],[318,270]])line(a,139,b,70,fog,2,'4 7');
+  dot(170,70,fog,13,true);dot(270,70,fog,12,true);
+ }
+ node.arms.forEach((a,j)=>{
+  const x=xs[j],c=a.length===2?gold:mint;
+  const tip=conflict&&a[1]===12?270:conflict&&a[1]===13?170:x;
+  line(x,208,x,139,c,5);if(a.length===2){line(x,139,tip,70,c,5);dot(tip,70,c,a[1])}
+  dot(x,208,fog,sites[j]);dot(x,139,c,a[0]);label(x,260,'Längd '+a.length,c,17);
+ });
+ if(key==='2112'||key==='1221')for(const [x,d] of [[143,node.won?-1:1],[377,node.won?1:-1]]){
+  line(x-d*29,21,x+d*29,21,'#fff',3);
+  for(const h of [-1,1])line(x+d*19,21+h*9,x+d*29,21,'#fff',3);
+ }
+ $('svg').innerHTML=html;$('svg').setAttribute('aria-label','Grenlängder '+lengths.join(', '));
+ const [p,count]=score(lost||i);
+ $('#stats').innerHTML=[[path.length,'Valda steg'],[choices.length,'Tillåtna val'],[p.toLocaleString('sv-SE',{style:'percent',maximumFractionDigits:2}),'Chans att lyckas']].map(([x,s])=>'<div><b>'+x+'</b>'+s+'</div>').join('');
+ $('#caption').textContent=conflict?'Nod 12 kan nås av både 10 och 11. Bara 10 kan nå nod 13. Streckade länkar är släckta.':'Gult visar en lång gren och grönt en kort. Släckta länkar och resten av nätet är dolda.';
+ $('#title').textContent=node.won?'Båda pekar utåt':lost?'Mötet avbröts':done?'Alla val är blockerade':'Tillåtna nästa steg';
+ $('#options').replaceChildren();for(const x of choices){
+  const button=document.createElement('button');button.textContent=x[0];button.onclick=()=>jump(x);$('#options').append(button);
+ }
+ $('#explain').textContent=node.won?'Fyra bitar har ändrats. Pulserna kan gå vidare.':lost===-1?'En puls gick innan den andra hunnit vända.':lost?'En annan regel hann ändra nätet.':!count?'Inga lyckade fortsättningar finns kvar. Ångra för att pröva en annan ordning.':
+ 'Antal olika följder som fortfarande kan lyckas är '+count+'.';
+ $('#blocked').textContent=done||!hidden.length?'':'Blockerade val · '+hidden.map(x=>x[0]).join(', ');
+ $('#trail').textContent=path.map(x=>x[0]).join(' → ');
+ $('#undo').disabled=!path.length;$('#random').disabled=$('#roll').disabled=done;
+}
+function reset(){path=[];draw()}
+function random(){if(!done)jump(choices[Math.floor(Math.random()*choices.length)])}
+$('#undo').onclick=()=>{path.pop();draw()};$('#reset').onclick=reset;
+$('#q').onclick=()=>{f.checked=r.checked=false;v.value='0';reset()};
+$('#r').onclick=()=>{f.checked=r.checked=true;v.value='2';reset()};
+$('#random').onclick=random;$('#roll').onclick=()=>{while(!done)random()};
+example.onchange=f.onchange=r.onchange=v.onchange=reset;draw();
+</script></html>
