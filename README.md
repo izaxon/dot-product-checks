@@ -265,6 +265,19 @@ plus plane and the minus plane.
 
 That is roughly ten times fewer walkers than the four-plane version for the same contrast.
 
+A [follow-up test](experiments/results/manybody-chessboard.md) shows that this saving is not a property
+of the chessboard. For the same state and with the degree term left out, two counts per cell need as many
+walkers as one, because the other half stays exactly empty. Measured by screen error the gap is about
+five: up to two because the chessboard run starts from half of the packet's components, the rest because
+the four-plane rule breeds the degree term as walkers. The same holds for 2 to 8 hard-core bosons hopping
+on a 4 × 4 torus, whose configuration graph is also two-colourable: the two-count run is bit-identical to
+the chessboard run, the walkers needed for fidelity 0.9 are about 90 to 175 per configuration, and an
+interaction between the particles moves the state off the chessboard half.
+
+```sh
+python experiments/manybody-chessboard.py
+```
+
 Conditions and caveats:
 
 - The grid must be two-colourable (a square grid is, a triangular one is not).
