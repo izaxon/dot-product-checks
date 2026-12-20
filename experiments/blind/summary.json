@@ -1,0 +1,38 @@
+{
+  "rules": 124,
+  "possible": 27,
+  "certain": 0,
+  "best": "2/9",
+  "mean": "20081/1785600",
+  "complete": 48,
+  "completeWithStop": 46,
+  "completeWithCycle": 47,
+  "completeWithClosedCycle": 43,
+  "reachedContact": 124,
+  "reachedOutgoing": 84,
+  "capped": 76,
+  "runs": 7936,
+  "counts": {
+    "stopped": 3539,
+    "near": 4161,
+    "weakHits": 393,
+    "arrive": 620,
+    "exit": 60,
+    "zero": 244
+  },
+  "pathsSingle": 99,
+  "pathsEmpty": 15,
+  "pathsEither": 101,
+  "control25T": {
+    "n": 16,
+    "starts": 13,
+    "states": 159,
+    "edges": 270,
+    "stops": 0,
+    "cycle": false,
+    "passed": true,
+    "interval": 52,
+    "paths": "9663676416",
+    "used": 38
+  }
+}

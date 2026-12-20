@@ -312,6 +312,7 @@ Start with the Swedish research notes. They separate model assumptions, numerica
 - [Resultat 25R – lokal ordning](docs/priority.md)
 - [Resultat 25S – rörelse en bit i taget](docs/relay.md)
 - [Resultat 25T – samma rytm, olika mötesplatser](docs/25t-result.md)
+- [Resultat 25U – möten utan träning på par](docs/25u-result.md) · [Lägesbild mot grundhypotesen](docs/25u-status.md)
 
 Run `node experiments/audit/check.cjs` to cross-check the cubic-moment witness, the hub counterexample, the seven-query decision bound and the linear prediction for 24A without the simulation data.
 
@@ -438,3 +439,6 @@ Each study includes its commands and measurements. Open the interactive HTML fil
 - **25T** [One local rule for motion and repeated encounters](docs/25t-result.md) · [Interactive experiment](docs/samma-rytm.html).
   Different schedules change where two pulses meet while preserving the number of bit flips between encounters on a fixed ring.
   See the [protocol](docs/25t-protocol.md), [proof](docs/25t-math.md) and [reproduction steps](docs/25t-result.md#reproduktion).
+- **25U** [Interaction after learning only free motion](docs/25u-result.md) · [Interactive experiment](docs/fyra-utfall.html).
+  Of 124 frozen rules, 27 admit a four-flip reversal and none guarantees it. A conservation test rules out nonconstant additive energies on three consecutive sites.
+  See the [protocol](docs/25u-protocol.md), [proofs](docs/25u-math.md), [project status](docs/25u-status.md) and [reproduction steps](docs/25u-result.md#reproduktion).
