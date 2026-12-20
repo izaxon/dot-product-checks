@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vågen väljer grannar · Försök 27</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#0b141f;--card:#111f2e;--edge:#283c50;--text:#f4f6f7;--muted:#b0c2d3;--green:#73e8cd;--gold:#ffcc7b;--red:#ff8878;--blue:#8ebeff}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.53 system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1090px,94%);margin:0 auto;padding:32px 0 54px}
+header{display:flex;align-items:center;gap:14px;color:var(--green);font:600 12px/1.3 ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:1.55px}
+header::after{content:"";height:1px;background:var(--edge);flex:1}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(34px,5vw,58px);letter-spacing:-.05em;line-height:1.06;font-weight:650;margin:15px 0 12px}
+h2{font-size:clamp(22px,3vw,30px);letter-spacing:-.03em;line-height:1.15}
+h3{font-size:17px;font-weight:600;line-height:1.36}
+p{color:var(--muted)}
+strong{color:var(--text)}
+.lead{max-width:870px;font-size:clamp(16px,1.8vw,19px);margin-bottom:24px}
+.box{border-radius:20px;border:1px solid var(--edge);background:var(--card);overflow:hidden}
+.grid{display:grid;grid-template-columns:1.08fr 1fr}
+#left{padding:18px;background:#0d1926;border-right:1px solid var(--edge);display:flex;flex-direction:column;justify-content:space-between}
+article{padding:24px 28px;display:flex;flex-direction:column;gap:16px;justify-content:space-between}
+.tabrow,.row,.key{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tabrow{justify-content:center}
+button{color:var(--muted);background:#14263a;cursor:pointer;font:inherit;font-weight:550;font-size:14px;padding:8px 14px;border:1px solid #354c62;border-radius:10px;transition:background .12s}
+button:hover{background:#203951;color:white}
+button[aria-pressed=true]{color:var(--green);background:#153737;border-color:#427369}
+button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+#scene{display:block;width:min(100%,454px);aspect-ratio:1;margin:10px auto}
+#tip{min-height:44px;text-align:center;padding:0 6px}
+.key{justify-content:center;font-size:13px;color:var(--muted);margin:0 0 8px;gap:18px}
+.key i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px}
+.green{color:var(--green)}
+.gold{color:var(--gold)}
+.fine,#tip,small{font-size:14px;color:var(--muted)}
+.kicker{color:var(--muted);font:600 12px/1.5 ui-monospace,Consolas,monospace;letter-spacing:1.3px;text-transform:uppercase}
+.between{justify-content:space-between}
+#pct{font-size:clamp(50px,5vw,68px);font-weight:620;letter-spacing:-.055em;line-height:1;margin:5px 0;color:var(--green)}
+#score{font-weight:500;color:var(--text)}
+#curve{width:100%;height:100px;display:block;margin:6px 0 8px}
+input[type=range]{accent-color:var(--green);width:100%;margin:0;cursor:ew-resize;height:30px}
+#clock{font-size:19px;color:var(--gold);font-weight:600;white-space:nowrap}
+#play{width:86px;padding-inline:0;color:var(--text)}
+#presets{display:flex;gap:7px;flex-wrap:wrap;margin-top:6px}
+#presets button{flex:1;white-space:nowrap;padding-inline:8px}
+label{cursor:pointer;display:flex;align-items:center;gap:7px;font-size:14px;color:var(--muted)}
+input[type=checkbox]{accent-color:var(--green);width:17px;height:17px;margin:0}
+#note{padding:14px 16px;background:#0c1825;border-left:3px solid var(--gold);font-size:15px;border-radius:4px 10px 10px 4px;min-height:94px}
+#switch{gap:16px}
+#switch label:has(input:disabled){opacity:.5;cursor:default}
+.guide{margin:12px 4px 32px}
+.twins{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.tile{padding:24px}
+.tile h2{margin:9px 0 12px}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:15px;margin:14px 0 17px}
+th,td{padding:10px 4px;border-bottom:1px solid var(--edge)}
+th{font-size:13px;font-weight:500;color:var(--muted)}
+td:first-child,th:first-child{text-align:left}
+td:nth-child(2){color:var(--green)}
+td:last-child{color:var(--gold)}
+details{border-top:1px solid var(--edge);padding:16px 2px;margin-top:24px}
+summary{font-size:18px;font-weight:550;cursor:pointer}
+details p{max-width:880px;margin:12px 0}
+a{color:var(--green);text-underline-offset:4px}
+footer{display:flex;gap:16px;align-items:center;flex-wrap:wrap;font-size:14px}
+@media(max-width:850px){.grid,.twins{grid-template-columns:1fr}#left{border:0;border-bottom:1px solid var(--edge)}#scene{max-width:400px}main{max-width:640px}article{gap:14px}.lead{margin-bottom:16px}}
+@media(max-width:520px){main{padding-top:18px}#left{padding:12px 8px}article,.tile{padding:16px}.box{border-radius:14px}#scene{margin:7px auto}button{font-size:13px;padding:8px 10px}#tip,.fine{font-size:13px}header{font-size:10px}#switch{gap:10px}#presets button{padding:8px 5px}#play{width:69px}.key{gap:10px}table{font-size:14px}th{font-size:12px}#note{min-height:0}}
+</style>
+</head>
+<body>
+<main>
+<header>Försök 27 &nbsp;·&nbsp; Vågor och flöden</header>
+<h1>Vågen väljer grannar</h1>
+<p class="lead">128 noder börjar med slumpade grannar och faser. Två bilder av vågen räcker för att dela in noderna i två grupper. Hur många av nätets länkar går mellan dem?</p>
+<div class="box grid">
+<section id="left">
+<div class="tabrow" aria-label="Välj vy">
+<button id="matrix" aria-pressed="true">Länkkarta</button><button id="circle" aria-pressed="false">Nätverk</button><button id="field" aria-pressed="false">Vågskillnad</button>
+</div>
+<canvas id="scene" role="img" aria-label="Länkar sorterade efter grupperna i vågen"></canvas>
+<div><div id="legend" class="key"></div><p id="tip"></p></div>
+</section>
+<article>
+<div>
+<div class="row between"><span class="kicker">Mellan grupperna</span><span id="clock"></span></div>
+<div id="pct"></div>
+<p id="score"></p>
+</div>
+<div>
+<canvas id="curve" role="img" aria-label="Andel länkar mellan grupperna över tid"></canvas>
+<input id="time" type="range" min="0" value="0" step="1" aria-label="Sparad mätpunkt">
+<div id="presets">
+<button id="play">Spela</button><button id="start">Start</button><button id="read">Avläsning</button><button id="end">Framtid</button>
+</div>
+</div>
+<div id="switch" class="row">
+<label><input id="shuffle" type="checkbox">Blanda grupperna</label>
+<label><input id="fresh" type="checkbox">Visa bara nya länkar</label>
+</div>
+<p id="note"></p>
+<p class="fine" id="counter"></p>
+</article>
+</div>
+<p class="guide fine">Visar första provet i 27L med 128 noder, frö 276001. Grupperna bestäms en gång vid tid 96 och 96,5. De används även bakåt i tiden. Placeringen på skärmen är en illustration. Ingen nod får koordinater i modellen.</p>
+<div class="twins">
+<section class="box tile"><div class="kicker">27L &nbsp;·&nbsp; Nya startfält</div>
+<h2>Nu är lättare än sedan</h2>
+<p>Hur många av 16 nät har minst 95 % av länkarna mellan grupperna? Vi behåller samma indelning till tid 192.</p>
+<table><thead><tr><th>Noder</th><th>Vid 96,5</th><th>Vid 192</th><th>Nya länkar¹</th></tr></thead><tbody id="panel"></tbody></table>
+<p class="fine">¹ Andel av de nytillkomna länkarna som går mellan grupperna, summerat över 16 nät. Befintliga länkar är borttagna ur den sista kolumnen.</p></section>
+<section class="box tile"><div class="kicker">27P &nbsp;·&nbsp; Olika antal grannar</div>
+<h2>Behöver alla samma antal?</h2>
+<p>Hälften har två grannar, resten fyra. Även amplituderna slumpas. Här syns medianandelen mellan grupperna vid 96,5 i tolv par av försök.</p>
+<table><thead><tr><th>Noder</th><th>Normaliserad</th><th>Vanlig D+</th></tr></thead><tbody id="paired"></tbody></table>
+<p class="fine">Normaliseringen tar hänsyn till antalet grannar i vågregeln. Den som läser av vågen får fortfarande bara se två vågbilder.</p></section>
+</div>
+<details><summary>Så fungerar försöket</summary>
+<p><strong>Ett lokalt byte.</strong> På vägen a–b–c–d kan länkarna ab och cd bli ac och bd om de senare saknas. Varje nod behåller sitt antal grannar. Bytet får ske när den sammanlagda länkenergin är densamma före och efter, vid en passage genom likhet.</p>
+<p><strong>Valet i D+.</strong> Av dessa möjligheter behåller vi bara byten som ökar summan av de fyra berörda nodernas kvadrerade förändringstakt. Det gynnar likhet mellan grannar till samma nod. Det är ett inbyggt val. Ingen av grupperna är känd under simuleringen.</p>
+<p><strong>Avläsning.</strong> Skillnaden mellan två komplexa vågbilder bildar ett punktmoln. Vi vrider det så att riktningen med störst kvadrerad projektion genom origo ligger vågrätt. Vänster och höger ger två grupper. En länk räknas som träff när den går från den ena gruppen till den andra. Måttet talar inte om exakt vilka par som är grannar.</p>
+<p><strong>Kontrollen.</strong> Blanda grupperna flyttar samma antal färger mellan noderna med en fast slumpning. Den ändrar ingenting i den sparade simuleringen. Bara nya länkar jämför med grafen vid 96,5. Bildspelet går en sparad bild i taget med tätare avläsningar runt starten och vid 96,5.</p>
+</details>
+<footer><span>Fristående data från D+</span><a href="https://github.com/izaxon/dot-product-checks/blob/research/wave-flow/docs/27-result.md">Rapport</a><a href="https://github.com/izaxon/dot-product-checks/blob/research/wave-flow/docs/27-math.md">Härledning</a><a href="https://github.com/izaxon/dot-product-checks/tree/research/wave-flow/experiments/elastic">Kod och mätvärden</a></footer>
+</main>
+<script>
+'use strict';
+const data=@DATA@;
+const $=id=>document.getElementById(id);
+const fmt=x=>Number(x).toLocaleString('sv-SE',{maximumFractionDigits:1});
+const pct=x=>(100*x).toLocaleString('sv-SE',{maximumFractionDigits:1,minimumFractionDigits:1})+' %';
+const amber='#ffcc7b',teal='#73e8cd',red='#ff8878',light='#b0c2d3',dark='#0d1926';
+const frames=data.frames.map(([t,count,packed,ref])=>{
+ const raw=atob(packed),edges=[];
+ for(let i=0;i<raw.length;i+=2)edges.push([raw.charCodeAt(i),raw.charCodeAt(i+1)]);
+ return {t,count,edges,ref};
+});
+const keys=new Set(frames[data.read].edges.map(([a,b])=>128*a+b));
+const nodes=Array.from({length:128},(_,i)=>i);
+const last=frames.length-1,slider=$('time');
+slider.max=last;slider.value=data.read;
+let timer=0,mode='matrix';
+function startCanvas(id,unit){
+ const c=$(id),dpi=Math.min(3,window.devicePixelRatio||1);
+ const w=c.clientWidth,h=c.clientHeight;
+ c.width=Math.round(w*dpi);c.height=Math.round(h*dpi);
+ const ctx=c.getContext('2d');
+ ctx.scale(c.width/(unit||w),c.height/(unit||h));
+ ctx.font='500 15px system-ui';ctx.textBaseline='middle';
+ return [ctx,w,h];
+}
+function label(g,x,y,text,c,align='center'){
+ g.textAlign=align;g.fillStyle=c;g.fillText(text,x,y);
+}
+function dot(g,x,y,r,color){
+ g.fillStyle=color;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();
+}
+function line(g,x,y,u,v,color,w=1){
+ g.strokeStyle=color;g.lineWidth=w;g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.stroke();
+}
+function key(c,s){return '<span><i style="background:'+c+'"></i>'+s+'</span>'}
+function drawScene(sign,edges){
+ const [g]=startCanvas('scene',480);
+ const order=nodes.slice().sort((i,j)=>sign[i]-sign[j]||i-j);
+ const positions=nodes.map(i=>order.indexOf(i));
+ const n=sign.filter(x=>x===0).length;
+ $('legend').innerHTML=key(teal,'A · '+n+' noder')+key(amber,'B · '+(128-n)+' noder')+
+ (mode==='field'?'':key(red,'Inom en grupp'));
+ if(mode==='matrix'){
+  const left=34,top=34,size=435,step=size/128,split=n*step;
+  const blocks=[[0,split,teal,'A'],[split,size-split,amber,'B']];
+  for(const [a,w,c,txt] of blocks){
+   g.fillStyle=c+'0a';g.fillRect(left+a,top+a,w,w);
+   g.fillStyle=c;g.fillRect(left+a,top-5,w,2);g.fillRect(left-5,top+a,2,w);
+   label(g,left+a+w/2,13,txt,c);label(g,13,top+a+w/2,txt,c);
+  }
+  g.lineWidth=1;g.strokeStyle='#395064';g.strokeRect(left,top,size,size);
+  line(g,left+split,top,left+split,top+size,'#395064');
+  line(g,left,top+split,left+size,top+split,'#395064');
+  line(g,left,top,left+size,top+size,'#263847');
+  for(const [i,j] of edges){
+   for(const [a,b] of [[i,j],[j,i]]){
+    const same=sign[a]===sign[b],r=same?5.3:3.75;
+    g.fillStyle=same?red:sign[a]?amber:teal;
+    g.fillRect(left+(positions[b]+.5)*step-r/2,top+(positions[a]+.5)*step-r/2,r,r);
+   }
+  }
+  $('tip').textContent='Varje rad och kolumn är en nod. Varje länk syns två gånger. Länkar mellan A och B fyller de två motsatta hörnen.';
+ }else if(mode==='circle'){
+  const xy=positions.map((p,i)=>{
+   const a=sign[i]?p-n:p,amount=sign[i]?128-n:n;
+   const angle=(a+.5)*Math.PI/amount+(sign[i]?-.5:.5)*Math.PI;
+   return [240+214*Math.cos(angle),240+214*Math.sin(angle)];
+  });
+  for(const same of [false,true])for(const [i,j] of edges)if((sign[i]===sign[j])===same){
+   const [x,y]=xy[i],[u,v]=xy[j];
+   line(g,x,y,u,v,same?red+'bd':edges.length<50?'#9ddce8dc':'#89c2df4c',same?1.8:1.15);
+  }
+  for(const i of order)dot(g,...xy[i],3.7,sign[i]?amber:teal);
+  $('tip').textContent='Alla noder ligger kvar på samma plats i bilden. A till vänster och B till höger. Endast kopplingarna ändras.';
+ }else{
+  const a=Math.max(...data.delta.flat().map(Math.abs)),scale=202/a;
+  g.fillStyle='#73e8cd09';g.fillRect(12,40,228,417);
+  g.fillStyle='#ffcc7b09';g.fillRect(240,40,228,417);
+  line(g,12,240,468,240,'#3b5365');line(g,240,40,240,457,light);
+  for(const [i,[x,y]] of data.delta.entries())dot(g,240+x*scale,240-y*scale,4.7,sign[i]?amber+'dd':teal+'dd');
+  label(g,121,22,'Vänster',teal);label(g,356,22,'Höger',amber);
+  $('tip').textContent='Fast bild av förändringen från 96 till 96,5. Varje punkt är en nod. Avläsaren ser bara dessa skillnader och drar gränsen vid noll.';
+ }
+ $('scene').setAttribute('aria-label',$('tip').textContent);
+}
+function drawCurve(sign,idx){
+ const [g,w,h]=startCanvas('curve');
+ const xx=t=>35+(w-45)*t/192,yy=x=>10+(h-26)*(1-x)/.65;
+ const scores=frames.map(f=>f.edges.filter(([i,j])=>sign[i]!==sign[j]).length/192);
+ g.font='12px system-ui';
+ for(const value of [1,.75,.5]){
+  line(g,xx(0),yy(value),xx(192),yy(value),'#385068');
+  label(g,0,yy(value),100*value+'',light,'left');
+ }
+ const marker=xx(96.5);
+ g.setLineDash([3,5]);line(g,marker,3,marker,h-17,amber);g.setLineDash([]);
+ for(const t of [0,96.5,192])label(g,xx(t),h-7,fmt(t),t===96.5?amber:light);
+ g.beginPath();frames.forEach((f,i)=>g.lineTo(xx(f.t),yy(scores[i])));
+ g.strokeStyle=teal;g.lineWidth=2;g.stroke();
+ const x=xx(frames[idx].t),y=yy(scores[idx]);
+ line(g,x,5,x,h-18,light);dot(g,x,y,6,dark);dot(g,x,y,4,amber);
+}
+function paint(){
+ const idx=+slider.value,f=frames[idx],mixed=$('shuffle').checked,s=mixed?data.mix:data.signs;
+ const future=idx>data.read,only=$('fresh');
+ only.disabled=!future||mode==='field';
+ if(only.disabled)only.checked=false;
+ const newEdges=f.edges.filter(([a,b])=>!keys.has(128*a+b)),shown=only.checked?newEdges:f.edges;
+ const cross=es=>es.filter(([a,b])=>s[a]!==s[b]).length;
+ const good=cross(shown);
+ $('pct').textContent=shown.length?pct(good/shown.length):'–';
+ $('score').textContent=good+' av '+shown.length+(only.checked?' nya länkar':' länkar')+' går mellan A och B.';
+ $('clock').textContent='t = '+fmt(f.t);
+ slider.setAttribute('aria-valuetext','Tid '+fmt(f.t));
+ $('counter').textContent=fmt(f.count)+' byten sedan start. Kurvan visar procent för samtliga länkar.';
+ for(const [id,i] of [['start',0],['read',data.read],['end',last]])$(id).setAttribute('aria-pressed',String(idx===i));
+ let note;
+ if(mixed)note='Samma nät och samma gruppstorlekar. Färgerna har fördelats om en gång med slumpen. Vid slumpmässig indelning väntas ungefär hälften mellan grupperna.';
+ else if(idx===0)note='Vid starten går 95 av 192 länkar mellan de grupper vi läser av senare. Fasvinklarna är oberoende och alla noder har lika intensitet.';
+ else if(idx<data.read)note='Här tittar vi bakåt med de två grupperna från en senare mätning. Bytena styrs av vågen. Grupperna bestämmer aldrig vilka som blir grannar.';
+ else if(idx===data.read)note='Avläsaren har bara sett vågen. Ändå går alla utom tre länkar mellan grupperna. Välj Framtid för att pröva samma indelning senare.';
+ else note='Sedan avläsningen har '+newEdges.length+' av 192 länkar tillkommit. '+cross(newEdges)+' av dem går mellan grupperna. '+(newEdges.length?'Välj ”Visa bara nya länkar” för att isolera dem i länkkartan.':'');
+ $('note').textContent=note;
+ drawScene(s,shown);drawCurve(s,idx);
+}
+function pause(){
+ clearInterval(timer);timer=0;$('play').textContent='Spela';
+}
+function move(i){pause();slider.value=i;paint()}
+for(const [id,i] of [['start',0],['read',data.read],['end',last]])$(id).onclick=()=>move(i);
+$('play').onclick=()=>{
+ if(timer){pause();return}
+ if(+slider.value>=last)slider.value=0;
+ $('play').textContent='Pausa';paint();
+ timer=setInterval(()=>{slider.value=+slider.value+1;paint();if(+slider.value===last)pause()},155);
+};
+slider.oninput=()=>move(slider.value);
+for(const id of ['shuffle','fresh'])$(id).onchange=paint;
+const views=['matrix','circle','field'];
+for(const id of views)$(id).onclick=()=>{
+ mode=id;for(const k of views)$(k).setAttribute('aria-pressed',String(k===id));
+ paint();
+};
+function row(id,fields){
+ const r=$(id).insertRow();for(const f of fields)r.insertCell().textContent=f;
+}
+for(const [n,a,b,c,d] of data.panel)row('panel',[fmt(n),a+'/16',b+'/16',pct(c/d)]);
+for(const [n,a,b] of data.paired)row('paired',[fmt(n),pct(b[0]),pct(a[0])]);
+window.addEventListener('resize',paint);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+paint();
+</script>
+</body>
+</html>
