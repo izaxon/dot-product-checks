@@ -1,0 +1,11 @@
+{
+  "contacts": 1926,
+  "starts": 3852,
+  "states": 356911,
+  "writes": 384083,
+  "possible": 1411,
+  "safe": 1099,
+  "possibleEither": 756,
+  "safeEither": 570,
+  "safeBoth": 529
+}

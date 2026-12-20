@@ -310,6 +310,7 @@ Start with the Swedish research notes. They separate model assumptions, numerica
 - [Resultat 25P – från en länk till en ring](docs/loop.md)
 - [Resultat 25Q – lokala ändringar vid möten](docs/gradient.md)
 - [Resultat 25R – lokal ordning](docs/priority.md)
+- [Resultat 25S – rörelse en bit i taget](docs/relay.md)
 
 Run `node experiments/audit/check.cjs` to cross-check the cubic-moment witness, the hub counterexample, the seven-query decision bound and the linear prediction for 24A without the simulation data.
 
@@ -430,3 +431,6 @@ Each study includes its commands and measurements. Open the interactive HTML fil
 - **25R** [Local ordering of single-bit edits](docs/priority.md) · [Interactive experiment](docs/lokal-ordning.html).
   Local constraints preserve the pulse rhythm while allowing different edit orders and different microscopic outcomes.
   See the [protocol](docs/25r-protocol.md), [proof](docs/25r-math.md) and [reproduction steps](docs/priority.md#reproduktion).
+- **25S** [Motion one bit at a time](docs/relay.md) · [Interactive experiment](docs/en-bit-i-taget.html).
+  A temporary branch preserves direction through a symmetric intermediate shape. The single-pulse rules stall in the two-pulse test.
+  See the [protocol](docs/25s-protocol.md), [proof](docs/25s-math.md) and [reproduction steps](docs/relay.md#reproduktion).

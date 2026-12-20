@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>25S · En bit i taget</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f3eb;color:#113138;font:16px/1.5 system-ui,sans-serif}
+main{width:min(1024px,94%);margin:3vh auto}header,footer,.tag,.counter{font:600 12px/1.6 ui-monospace,monospace;text-transform:uppercase;letter-spacing:1.6px}
+header{display:flex;justify-content:space-between;border-bottom:1px solid #bbcdc4;padding:12px 0;color:#056b64}
+h1,h2{font:normal clamp(38px,6vw,66px)/1.04 Georgia,serif;margin:20px 0 12px;letter-spacing:-.04em}h2{font-size:30px}
+p{margin:8px 0 18px}.grid{display:grid;grid-template-columns:1.18fr 1fr;gap:26px;align-items:center;margin:22px 0}
+.board{background:#102e36;border-radius:20px;padding:12px;color:#e8f4eb}
+svg{display:block;width:100%;margin:auto;max-height:58vh}svg text{text-anchor:middle;fill:#bdd0cd;font:13px ui-monospace,monospace}
+svg .big{font:48px Georgia,serif;fill:#fff}svg .num{fill:#fff;font-size:12px}.legend{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;font-size:13px;margin:6px 0}
+i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+button,select{font:inherit;color:inherit;background:transparent;border:1px solid #94aba6;border-radius:10px;padding:10px;cursor:pointer}
+select{display:block;width:100%;margin:4px 0 12px;background:#fffdf6}button{border-radius:24px;padding:9px 16px}
+button:disabled{opacity:.42;cursor:default}button:hover:enabled{border-color:#033}
+#step{background:#006c63;color:white;border-color:#006c63}label,.tag{font-weight:600;font-size:14px}
+.controls{display:flex;gap:6px;flex-wrap:wrap;margin:15px 0}.box{border-top:1px solid #bed1c6;padding-top:14px;margin-top:18px}
+#status{font-weight:600;color:#065f59}#note{min-height:4.5em;font-size:15px}
+footer{padding:14px 0;border-top:1px solid #b5c8c0;color:#496461}code{word-wrap:anywhere}
+@media(max-width:740px){main{margin:0 auto;width:93%}.grid{display:block}.board{margin-bottom:18px;padding:6px}svg{max-height:44vh}button{padding:9px 12px}h1{font-size:42px}.legend{font-size:12px}header{font-size:10px}}
+</style>
+<main>
+<header><span>Vågor och flöden</span><span>Försök 25S</span></header>
+<h1>En bit i taget</h1>
+<p>Ringen ligger still. Varje klick tänder eller släcker en enda sidolänk. Följ hur en lång och en kort gren återbildas en plats längre fram.</p>
+<div class="grid">
+<div class="board"><svg viewBox="-220 -220 440 440" role="img" aria-label="Ring med 16 platser och två sidolänkar per plats" id="board"></svg>
+<div class="legend"><span><i style="background:#5ff4c9"></i>Tänd</span><span><i style="background:#66818a"></i>Släckt</span><span><i style="background:#ffc766"></i>Senast ändrad</span></div></div>
+<section>
+<label for="rule">Lokal regel</label>
+<select id="rule"><option>Sex bitbyten · sammanhängande</option><option>Fyra bitbyten · lös spets</option></select>
+<label for="start">Startläge</label>
+<select id="start"><option>En puls medurs</option><option>En puls moturs</option><option>Två pulser mot varandra</option><option>En enda tänd sidolänk</option></select>
+<div class="controls"><button id="step">Byt en bit</button><button id="play">Spela</button><button id="reset">Börja om</button></div>
+<div class="box"><div id="status" role="status"></div><p id="note"></p>
+<div class="tag">Grenar från plats 1</div><code id="word"></code></div>
+</section></div>
+<h2>Var finns riktningen?</h2>
+<p>Regeln behandlar varje grannskap och dess spegelbild lika. Välj moturs för att vända startformen. Riktningen följer med formen. Siffrorna visar hur många länkar som lyser från ringen och utåt. X betyder att bara ytterlänken är tänd.</p>
+<p>Med sex byten tänds först en kort gren bakom pulsen. Den bevarar skillnaden mellan fram och bak tills pulsen är hel igen. Prova två pulser. När deras omgivningar förändras tar de tillåtna stegen slut.</p>
+<footer>Fast försöksring · 16 platser · 32 ändringsbara bitar</footer>
+</main>
+<script>
+const rules=[{"r": 3, "table": {"0000002": 0, "0000110": 0, "0001000": 0, "0011100": 1, "0012001": 1, "0121001": 0}}, {"r": 2, "table": {"0001X": 0, "00210": 0, "00X21": 1, "011X0": 1}}], $=id=>document.getElementById(id), N=16;
+const names=['0','1','X','2'];
+let a,last,count,timer=null;
+function choices(){
+ const {r,table}=rules[$('rule').selectedIndex],out=[];
+ for(let i=0;i<N;i++){
+  let s='';
+  for(let d=-r;d<=r;d++)s+=names[a[(i+d+N)%N]];
+  const rev=[...s].reverse().join(''),b=table[s<rev?s:rev];
+  if(b!==undefined)out.push([i,b]);
+ }
+ return out;
+}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='Spela'}
+function init(){
+ stop();count=0;last=null;a=Array(N).fill(0);
+ const start=$('start').selectedIndex;
+ if(start===3)a[0]=1;
+ else if(start===1){a[0]=1;a[1]=3}
+ else{a[0]=3;a[1]=1;if(start===2){a[8]=1;a[9]=3}}
+ draw();
+}
+function tick(){
+ const opts=choices();if(!opts.length)return stop();
+ last=opts[Math.floor(Math.random()*opts.length)];
+ a[last[0]]^=1<<last[1];count++;draw();
+}
+function draw(){
+ const opts=choices(),p=(i,r)=>[r*Math.sin(i*Math.PI/8),-r*Math.cos(i*Math.PI/8)];
+ const line=(u,v,c,w)=>'<line x1="'+u[0]+'" y1="'+u[1]+'" x2="'+v[0]+'" y2="'+v[1]+'" stroke="'+c+'" stroke-linecap="round" stroke-width="'+w+'"/>';
+ const dot=(u,r,c)=>'<circle cx="'+u[0]+'" cy="'+u[1]+'" r="'+r+'" fill="'+c+'"/>';
+ const label=(u,t,c='')=>'<text class="'+c+'" x="'+u[0]+'" y="'+(u[1]+4)+'">'+t+'</text>';
+ let svg='';
+ for(let i=0;i<N;i++)svg+=line(p(i,111),p(i+1,111),'#89adae',3);
+ for(let i=0;i<N;i++){
+  for(let b=0;b<2;b++){
+   const lit=a[i]&(1<<b),u=p(i,111+b*33),v=p(i,144+b*33);
+   if(last&&last[0]===i&&last[1]===b)svg+=line(u,v,'#ffc766',13);
+   svg+=line(u,v,lit?'#5ff4c9':'#526f79',lit?7:4);
+   svg+=dot(v,lit?6:4,lit?'#5ff4c9':'#66818a');
+  }
+  svg+=dot(p(i,111),5,'#c1d9d4')+label(p(i,201),i+1,'num');
+ }
+ $('board').innerHTML=svg+label([0,-41],'BITBYTEN')+label([0,10],count,'big')+label([0,43],opts.length+' möjliga val');
+ $('word').textContent=a.map(x=>names[x]).join(' ');
+ if(!opts.length)stop();
+ $('play').disabled=$('step').disabled=!opts.length;
+ $('status').textContent=!opts.length?'Stopp · inga tillåtna ändringar':last?'Plats '+(last[0]+1)+' · '+(last[1]?'yttre':'inre')+' länken '+(a[last[0]]&(1<<last[1])?'tändes':'släcktes'):'Välj ett steg eller spela automatiskt';
+ $('note').textContent=!opts.length?($('start').selectedIndex===3?'En ensam sidobit räcker inte för att starta en puls.':'Pulserna har fastnat. Inget grannskap passar längre i den valda regeln.'):opts.length>1?'Flera val är tillåtna. Slumpen väljer ett av dem per steg.':a.includes(2)?'Den lösa ytterlänken bär fortfarande information om riktningen.':$('start').selectedIndex===3?'Den ensamma sidolänken kan bara släckas.':'Endast ett val är tillåtet. Regeln använder samma lokala tabell hela tiden.';
+}
+$('start').onchange=$('rule').onchange=$('reset').onclick=init;
+$('step').onclick=()=>{stop();tick()};
+$('play').onclick=()=>{if(timer)return stop();$('play').textContent='Pausa';timer=setInterval(tick,360)};
+init();
+</script></html>

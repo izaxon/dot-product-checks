@@ -1,0 +1,252 @@
+{
+  "summary": [
+    {
+      "r": 1,
+      "connected": true,
+      "orders": 12,
+      "passed": 0
+    },
+    {
+      "r": 1,
+      "connected": false,
+      "orders": 24,
+      "passed": 0
+    },
+    {
+      "r": 2,
+      "connected": true,
+      "orders": 12,
+      "passed": 0
+    },
+    {
+      "r": 2,
+      "connected": false,
+      "orders": 24,
+      "passed": 2
+    },
+    {
+      "r": 3,
+      "connected": true,
+      "orders": 12,
+      "passed": 0
+    },
+    {
+      "r": 3,
+      "connected": false,
+      "orders": 24,
+      "passed": 4
+    }
+  ],
+  "rules": [
+    {
+      "r": 2,
+      "table": {
+        "0001X": 0,
+        "00210": 0,
+        "00X21": 1,
+        "011X0": 1
+      },
+      "trace": [
+        "210",
+        "X10",
+        "X11",
+        "X21",
+        "021"
+      ],
+      "flips": 8000,
+      "seed": {
+        "1": 0,
+        "X": 0
+      },
+      "meeting": {
+        "states": 164,
+        "capped": false,
+        "cycle": false,
+        "targets": 0,
+        "stops": 5,
+        "examples": [
+          "0000X1001X000000",
+          "000X1001X0000000",
+          "00X1001X00000000",
+          "0X1001X000000000"
+        ],
+        "maxDistance": 18
+      }
+    },
+    {
+      "r": 2,
+      "table": {
+        "0002X": 0,
+        "001X0": 1,
+        "00210": 0,
+        "00X21": 1
+      },
+      "trace": [
+        "210",
+        "X10",
+        "X20",
+        "X21",
+        "021"
+      ],
+      "flips": 8000,
+      "seed": {
+        "1": 0,
+        "X": 0
+      },
+      "meeting": {
+        "states": 201,
+        "capped": false,
+        "cycle": false,
+        "targets": 0,
+        "stops": 5,
+        "examples": [
+          "0000X2002X000000",
+          "000X2002X0000000",
+          "00X2002X00000000",
+          "0X2002X000000000"
+        ],
+        "maxDistance": 20
+      }
+    },
+    {
+      "r": 3,
+      "table": {
+        "0000120": 0,
+        "0002110": 0,
+        "000X210": 1,
+        "0011X00": 1
+      },
+      "trace": [
+        "210",
+        "211",
+        "X11",
+        "X21",
+        "021"
+      ],
+      "flips": 8000,
+      "seed": {
+        "1": 0,
+        "X": 0
+      },
+      "meeting": {
+        "states": 73,
+        "capped": false,
+        "cycle": false,
+        "targets": 0,
+        "stops": 4,
+        "examples": [
+          "0002100012000000",
+          "0021000120000000",
+          "0210001200000000",
+          "2100012000000000"
+        ],
+        "maxDistance": 12
+      }
+    },
+    {
+      "r": 3,
+      "table": {
+        "0000120": 0,
+        "0002210": 0,
+        "000X210": 1,
+        "0011200": 1
+      },
+      "trace": [
+        "210",
+        "211",
+        "221",
+        "X21",
+        "021"
+      ],
+      "flips": 8000,
+      "seed": {
+        "1": 0,
+        "X": 0
+      },
+      "meeting": {
+        "states": 73,
+        "capped": false,
+        "cycle": false,
+        "targets": 0,
+        "stops": 4,
+        "examples": [
+          "0002100012000000",
+          "0021000120000000",
+          "0210001200000000",
+          "2100012000000000"
+        ],
+        "maxDistance": 12
+      }
+    },
+    {
+      "r": 3,
+      "table": {
+        "00001X0": 0,
+        "0002100": 0,
+        "000X210": 1,
+        "0011X00": 1
+      },
+      "trace": [
+        "210",
+        "X10",
+        "X11",
+        "X21",
+        "021"
+      ],
+      "flips": 8000,
+      "seed": {
+        "1": 0,
+        "X": 0
+      },
+      "meeting": {
+        "states": 100,
+        "capped": false,
+        "cycle": false,
+        "targets": 0,
+        "stops": 4,
+        "examples": [
+          "000X10001X000000",
+          "00X10001X0000000",
+          "0X10001X00000000",
+          "X10001X000000000"
+        ],
+        "maxDistance": 14
+      }
+    },
+    {
+      "r": 3,
+      "table": {
+        "00002X0": 0,
+        "0001X00": 1,
+        "0002100": 0,
+        "000X210": 1
+      },
+      "trace": [
+        "210",
+        "X10",
+        "X20",
+        "X21",
+        "021"
+      ],
+      "flips": 8000,
+      "seed": {
+        "1": 0,
+        "X": 0
+      },
+      "meeting": {
+        "states": 129,
+        "capped": false,
+        "cycle": false,
+        "targets": 0,
+        "stops": 4,
+        "examples": [
+          "000X20002X000000",
+          "00X20002X0000000",
+          "0X20002X00000000",
+          "X20002X000000000"
+        ],
+        "maxDistance": 16
+      }
+    }
+  ]
+}
