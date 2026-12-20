@@ -178,8 +178,9 @@ struct Stepper {
         auto [a,b,c,d]=p;
         return shift(a,b,c)+shift(b,a,d)+shift(c,d,a)+shift(d,c,b);
     }
+    // P is the positive rule with a numerical dead band for equal-speed exchanges.
     bool allowed(Path p,int direction)const{
-        if(rule=='-' || rule=='+')return true;
+        if(rule=='-' || rule=='+' || rule=='P')return true;
         if(rule=='S')return direction<0;
         if(rule=='U')return true;
         if(rule=='T')return G.gain(p)>=0;
@@ -201,9 +202,9 @@ struct Stepper {
                 if(fm*sign<0)l=mid;else r=mid;
             }
             double root=(l+r)*.5;
-            if(rule=='-' || rule=='+'){
+            if(rule=='-' || rule=='+' || rule=='P'){
                 double deltaK=kineticDelta(p,h,root);
-                if(rule=='-' ? deltaK>=0 : deltaK<=0)return;
+                if(rule=='-' ? deltaK>=0 : deltaK<=(rule=='P' ? 1e-10 : 0.))return;
             }
             if(abs(root-best.frac)*h<1e-11)nearTies++;
             if(root<best.frac)best={p,root,sign};
@@ -259,9 +260,9 @@ struct Stepper {
         }
         assert(dt>0 && dt<=h);
         // Check the speed comparison with the refined state too.
-        if(rule=='-' || rule=='+'){
+        if(rule=='-' || rule=='+' || rule=='P'){
             double dg=kineticDelta(p,dt,1);
-            if(rule=='-' ? dg>=0 : dg<=0){
+            if(rule=='-' ? dg>=0 : dg<=(rule=='P' ? 1e-10 : 0.)){
                 assert(h>1e-10);
                 return advance(h*.5,log,time);
             }
