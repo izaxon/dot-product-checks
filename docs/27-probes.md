@@ -1,0 +1,7 @@
+# 27C · Mätning av ändrat vågsvar
+
+[Huvudplan](27-protocol.md). De fria A–B-banorna har startats. Inga geometriska resultat har ännu sammanställts. Vi upprepar på n = 64 och 128 med samma 16 frön och alternativ fasström 3. Behåll U, S och R. Använd finare maxtidssteg 0,0025. A och B betecknar här två fasstarter på samma graf.
+
+1. Jämför andelen länkar som är olika i A och B vid tid 24. R ska ge noll. På U och S krävs mer än hälften olika i minst 13 av 16 fall per storlek för ett starkt utslag. En skillnad visar känslighet för startfältet. Den visar inte att man kan återskapa hela startfältet.
+2. Gör en kopia av grafen vid tid 24, släck bakgrundsfältet och lås länkarna. Från lika många noder som grafen har, en i taget, skicka en infinitesimal sond kring noll. Beräkna den exakta linjära gränsen med grafens Laplacian. Jämför mottagarfördelningarna vid tid 2 på startgrafen och på slutgrafen för A, samt på A och B. Avståndsmåttet är halva summan av de absoluta skillnaderna i intensitet för en normaliserad puls. Ta medelvärdet över sändare, sedan medianen över frön. Rapportera även hur ofta sonden återfinns vid sändaren och medelavstånd från sändaren i respektive grafs egen hoppmetrik. Ett nytt svar mellan namngivna noder kan samexistera med oförändrad spridningsskala.
+3. Kontrollera på ett litet exempel att en svag ändlig sond i fryst R närmar sig den linjära lösningen. Detta är en aktiv avläsning med återställning och frysning. Den är inte identisk med hur en andra våg beter sig när den själv får ändra nätet.
