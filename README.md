@@ -315,6 +315,7 @@ Start with the Swedish research notes. They separate model assumptions, numerica
 - [Resultat 25U – möten utan träning på par](docs/25u-result.md) · [Lägesbild mot grundhypotesen](docs/25u-status.md)
 - [Slutrapport 25V–Z – energi, möten och rum](docs/25z-result.md) · [Interaktiv jämförelse](docs/energi-och-rum.html)
 - [26A–G – Kan vågen själv skapa sina förutsättningar?](docs/26-result.md) · [Interaktiv jämförelse](docs/utan-motfas.html) · [Bevis](docs/26-math.md)
+- [27A–P och 28A – Vågen väljer grannar](docs/27-result.md) · [Interaktiv avläsning](docs/vagen-valjer-grannar.html) · [Härledning](docs/27-math.md)
 
 Run `node experiments/audit/check.cjs` to cross-check the cubic-moment witness, the hub counterexample, the seven-query decision bound and the linear prediction for 24A without the simulation data.
 
@@ -451,3 +452,5 @@ Each study includes its commands and measurements. Open the interactive HTML fil
 - **26A–G** [Removing the prepared graph and phase pattern](docs/26-result.md) · [Interactive comparison](docs/utan-motfas.html) · [Bounds](docs/26-math.md).
   The previous three positive controls recur. Independent phases give transient peaks and two-way responses, with no persistent packets in these runs. Matching initial energy and field sum alone does not recover the three cases.
   See [protocols](docs/26-protocol.md), [data](experiments/unpaired/) and [reproduction steps](docs/26-result.md#reproduktion-och-felkontroller).
+
+- **27A–P and 28A** [Energy-preserving local rewiring](docs/27-result.md) · [Single-exchange control](docs/28-result.md) · [Reproduction](docs/27-reproduce.md).
