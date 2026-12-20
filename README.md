@@ -313,6 +313,7 @@ Start with the Swedish research notes. They separate model assumptions, numerica
 - [Resultat 25S – rörelse en bit i taget](docs/relay.md)
 - [Resultat 25T – samma rytm, olika mötesplatser](docs/25t-result.md)
 - [Resultat 25U – möten utan träning på par](docs/25u-result.md) · [Lägesbild mot grundhypotesen](docs/25u-status.md)
+- [Slutrapport 25V–Z – energi, möten och rum](docs/25z-result.md) · [Interaktiv jämförelse](docs/energi-och-rum.html)
 
 Run `node experiments/audit/check.cjs` to cross-check the cubic-moment witness, the hub counterexample, the seven-query decision bound and the linear prediction for 24A without the simulation data.
 
@@ -442,3 +443,7 @@ Each study includes its commands and measurements. Open the interactive HTML fil
 - **25U** [Interaction after learning only free motion](docs/25u-result.md) · [Interactive experiment](docs/fyra-utfall.html).
   Of 124 frozen rules, 27 admit a four-flip reversal and none guarantees it. A conservation test rules out nonconstant additive energies on three consecutive sites.
   See the [protocol](docs/25u-protocol.md), [proofs](docs/25u-math.md), [project status](docs/25u-status.md) and [reproduction steps](docs/25u-result.md#reproduktion).
+- **25V–X** [Energy-conserving bit dynamics](docs/25v-result.md) · [Interactive experiment](docs/energi-och-rum.html).
+  A designed one-bit rule guarantees repeated turns on rings from 13 sites. On triangle-free graphs of minimum degree three, this energy prevents a single occupied edge from spreading to a third site.
+- **25Y–Z** [Wave response and limits on concentration](docs/25z-result.md) · [Proofs](docs/25z-math.md) · [Reproduction steps](docs/25z-result.md#reproduktion).
+  A probe recovers adjacency on 16 irregular graphs. On 16 prepared doubled graphs an energy barrier bounds the intensity on any seven node pairs below 31% for all time.

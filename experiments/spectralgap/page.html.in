@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vågor och flöden · 25V–Z</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#11343a;background:#f7f4ed;font:16px/1.5 system-ui,sans-serif}
+main{width:min(980px,94%);margin:2vh auto 48px}
+header,.tag,.counter{font:600 12px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:1.6px}
+header,.legend,.controls,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #b4c6bf;padding:12px 0;color:#086c60}
+h1,h2{font:normal clamp(31px,5vw,53px)/1.08 Georgia,serif;letter-spacing:-.04em;margin:19px 0 10px}
+h2{font-size:27px}p{margin:8px 0 14px}button,select{font:inherit;color:inherit;background:#fffdf9;border:1px solid #91ada8;border-radius:24px;padding:8px 14px;cursor:pointer}
+button:hover:enabled{border-color:#00564e}button:disabled{opacity:.42;cursor:default}
+#play,nav button[aria-pressed=true]{background:#036a61;color:white;border-color:#036a61}
+nav{justify-content:start;padding:14px 0 0;gap:8px}
+.panel{color:#eefaf5;background:#0d2b35;border-radius:20px;margin-top:12px;padding:14px 18px}
+.pair{display:grid;grid-template-columns:1fr 1fr}.side{text-align:center}.side+.side{border-left:1px solid #395259}
+svg{display:block;width:100%;margin:auto;max-height:39vh}svg text{text-anchor:middle;fill:#d7e6df;font:14px ui-monospace,monospace}
+svg .large{font:35px Georgia,serif;fill:#f4fffe}svg .num{fill:#fff;font-size:13px}
+.tag{color:#9ed7cc}.legend{justify-content:center;gap:18px;font-size:13px;color:#d4e4e6;padding:6px 0 0}
+i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.controls{margin:12px 0;justify-content:start;gap:7px}.counter{margin-left:auto;font-size:14px;color:#09675e}input{width:100%;accent-color:#026e62;cursor:pointer;margin:8px 0}
+.note{background:#e2eee7;border-radius:12px;padding:10px 15px;font-weight:550}
+#plot{max-height:50vh}.info{font-size:15px}
+@media(max-width:680px){main{margin:0 auto 20px}.panel{padding:10px 0}.legend{gap:7px;font-size:11px}.tag,header{font-size:10px}.counter{font-size:12px}button,select{padding:8px 11px;font-size:14px}.controls,nav{gap:5px}svg .num{font-size:19px}svg text{font-size:18px}svg .large{font-size:45px}p{font-size:15px}.note{padding:9px 11px}nav button{padding:8px}#plot text{font-size:21px}}
+</style>
+<main><header><span>Vågor och flöden</span><span>25V – 25Z</span></header>
+<nav><button aria-pressed="true">Bitar</button><button>Vågsond</button><button>Energigräns</button></nav>
+<section>
+<h1>Samma energi, olika möten</h1>
+<p>Varje steg ändrar en enda bit på varje ring. Till vänster styr en regel vald enbart för fri rörelse. Till höger har vi även krävt att två pulser ska vända och fortsätta.</p>
+<div class="panel"><div class="pair"><div class="side"><div class="tag">25V · Fri rörelse</div><svg id="a" viewBox="-216 -216 432 432" aria-label="Regel P25" role="img"></svg></div>
+<div class="side"><div class="tag">25W · Med vändning</div><svg id="b" viewBox="-216 -216 432 432" aria-label="Konstruerad vändning" role="img"></svg></div></div>
+<div class="legend"><span><i style="background:#55f4c9"></i>Tänd</span><span><i style="background:#66818a"></i>Släckt</span><span><i style="background:#ffbf62"></i>Senast ändrad</span></div></div>
+<div class="controls"><button id="play">Spela</button><button id="step">En bit</button><button id="reset">Börja om</button><span class="counter" id="count"></span></div>
+<input type="range" min="0" max="124" id="slider" value="0" aria-label="Antal bitbyten">
+<p class="note" id="status"></p><p class="info">Energin räknar skillnader i de två bitarna mellan grannar och lägger till ett för varje likadant grannpar som är tänt. Pulserna börjar med fyra enheter var. En lös ytterlänk är tillåten. Reglaget visar en möjlig valföljd.</p>
+</section>
+<section hidden>
+<h1>Vad kan en våg avslöja?</h1>
+<p>Här mäter vi ett komplext fält på ett oregelbundet nät. Samma start visas med och utan återkoppling till länkarna. Storleken på varje punkt visar intensiteten. Punktens position är en ritning i efterhand.</p>
+<div class="panel"><div class="pair"><div class="side"><div class="tag">R · Levande vikter</div><svg viewBox="0 0 420 400" id="R"></svg></div>
+<div class="side"><div class="tag">L · Fasta vikter</div><svg viewBox="0 0 420 400" id="L"></svg></div></div></div>
+<div class="controls"><label for="time">Välj mättillfälle</label><span class="counter" id="clock"></span></div>
+<input type="range" min="0" max="10" value="6" id="time">
+<p class="note" id="response"></p>
+<p>På alla 16 näten kunde vi läsa ut grannarna och alla kortaste hoppavstånd. Det krävde återställningar och mätning vid varje nod. En ny störning förutsades bäst genom att behålla hur varje länk reagerar i två olika fasriktningar.</p>
+</section>
+<section hidden>
+<h1>När kan vågen samlas?</h1>
+<p>Varje punkt motsvarar en körning med 32 nodpar. Vågrätt visas nätets spektralgap. Lodrätt visas den största uppmätta andelen av all intensitet på valfria sju par. Hälften är vår testgräns.</p>
+<div class="panel"><svg viewBox="0 0 720 380" id="plot" role="img" aria-label="Spektralgap mot toppandel i 32 simuleringar"></svg>
+<div class="legend"><span><i style="background:#ffbf62"></i>Linjärt instabil</span><span><i style="background:#55f4c9"></i>Bevisad gräns</span></div></div>
+<div class="controls"><label for="case">Markera start</label><select id="case"></select></div>
+<p class="note" id="reading"></p>
+<p>Vänster om den lodräta linjen kan små störningar växa. Till höger har vi för just de gröna starterna visat att inget urval av sju nodpar någonsin kan samla mer än 31 %. Det gäller en förberedd symmetri med motsatt fas på två kopior av samma nät.</p>
+</section></main>
+<script>
+const data=RESULT_DATA,$=id=>document.getElementById(id),alpha="01X2",pct=x=>(100*x).toFixed(1).replace('.',',')+' %';
+let timer=null,pos=0;
+function energy(s){
+ let H=0;
+ for(let i=0;i<16;i++){const a=s[i],b=s[(i+1)%16],x=a^b;H+=(x&1)+(x>>1)+(a===b&&a!==0?1:0)}
+ return H;
+}
+function options(s,v){
+ const out=new Set();
+ for(let i=0;i<16;i++){
+  if(v){
+   let word='';
+   for(let j=-5;j<=5;j++)word+=alpha[s[(i+j+16)%16]];
+   const rev=[...word].reverse().join(''),b=data.rule[word<rev?word:rev];
+   if(b!==undefined)out.add(2*i+b);
+  }else for(const d of [1,-1]){
+   let val=0;
+   for(let j=0;j<9;j++)val|=s[(i+d*(j-4)+16)%16]<<(2*j);
+   for(const [m,w,b] of data.terms)if((val&m)===w)out.add(2*i+b);
+  }
+ }
+ return [...out].sort((a,b)=>a-b).filter(f=>{
+  const z=s.slice();z[f>>1]^=1<<(f&1);return energy(z)===energy(s)
+ });
+}
+function simulate(v){
+ const s=[..."2100000012000000"].map(x=>alpha.indexOf(x)),frames=[];
+ let last=-1,seed=19;
+ for(let t=0;t<=124;t++){
+  const a=options(s,v);
+  if(!a.length||energy(s)!==8)throw Error('Fel i banan');
+  frames.push({s:s.slice(),last});
+  seed=(seed*16807)%2147483647;
+  last=a[Math.floor(a.length*seed/2147483647)];s[last>>1]^=1<<(last&1);
+ }
+ return frames;
+}
+const runs=[simulate(0),simulate(1)];
+const line=(u,v,c,w)=>'<line x1="'+u[0]+'" y1="'+u[1]+'" x2="'+v[0]+'" y2="'+v[1]+'" stroke="'+c+'" stroke-linecap="round" stroke-width="'+w+'"/>';
+const dot=(u,r,c)=>'<circle cx="'+u[0]+'" cy="'+u[1]+'" r="'+r+'" fill="'+c+'"/>';
+const label=(u,t,c='')=>'<text class="'+c+'" x="'+u[0]+'" y="'+(u[1]+4)+'">'+t+'</text>';
+function draw(id,{s,last}){
+ const p=(i,r)=>[r*Math.sin(i*Math.PI/8),-r*Math.cos(i*Math.PI/8)];
+ let svg='';
+ for(let i=0;i<16;i++)svg+=line(p(i,111),p(i+1,111),'#89adae',3);
+ for(let i=0;i<16;i++){
+  for(let b=0;b<2;b++){
+   const lit=s[i]&(1<<b),u=p(i,111+b*33),v=p(i,144+b*33);
+   if(last===2*i+b)svg+=line(u,v,'#ffbf62',14);
+   svg+=line(u,v,lit?'#55f4c9':'#526f79',lit?8:4);
+   svg+=dot(v,lit?6:4,lit?'#55f4c9':'#66818a');
+  }
+  svg+=dot(p(i,111),5,'#c1d9d4')+label(p(i,199),i+1,'num');
+ }
+ $(id).innerHTML=svg+label([0,-14],'H = '+energy(s),'large')+label([0,24],s.reduce((a,b)=>a+(b&1)+(b>>1),0)+' tända bitar');
+}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='Spela'}
+function render(){
+ draw('a',runs[0][pos]);draw('b',runs[1][pos]);
+ $('count').textContent=pos+' / 124';$('slider').value=pos;
+ $('step').disabled=pos>=124;
+ if(pos>=124){stop();$('play').textContent='Spela igen'}
+ $('status').textContent=pos<20?'Följ det första mötet vid steg 20 och den första färdiga vändningen på högra ringen vid steg 28.':pos<28?'Till höger hålls en plats ledig medan pulserna byter riktning.':'Till vänster pendlar bitar på samma plats. Till höger blir vändningarna klara vid steg 28, 76 och 124. Intervallet är alltid 48.';
+}
+$('reset').onclick=()=>{stop();pos=0;render()};
+$('step').onclick=()=>{stop();pos++;render()};
+$('slider').oninput=e=>{stop();pos=+e.target.value;render()};
+$('play').onclick=()=>{if(timer)return stop();if(pos>=124)pos=0;render();$('play').textContent='Pausa';timer=setInterval(()=>{pos++;render()},120)};
+function network(){
+ const k=+$('time').value;
+ const t=[0,.5,1,2,5,10,20,40,60,80,100][k];
+ $('clock').textContent='t = '+String(t).replace('.',',');
+ const peaks=[];
+ for(const [b,id] of ['R','L'].entries()){
+  const a=data.frames[k][b],xy=data.xy;
+  let svg=data.edges.map(([i,j])=>line(xy[i],xy[j],'#55767f',1.8)).join('');
+  a.forEach((v,i)=>{svg+=dot(xy[i],2+34*Math.sqrt(v),b?'#ffbf62':'#55f4c9')});
+  $(id).innerHTML=svg;peaks.push(pct(Math.max(...a)));
+ }
+ $('response').textContent='Starkaste enskilda nod i detta ögonblick bär '+peaks[0]+' av intensiteten i R och '+peaks[1]+' i L. Nätet har 64 noder och 104 länkar.';
+}
+function plot(){
+ const id=+$('case').value,pt=(x,y)=>[78+238*x,320-280*y];
+ let svg='';
+ for(const j of [0,.25,.5,.75,1])svg+=line(pt(0,j),pt(2.55,j),j===.5?'#b8d5cb':'#45606b',1.4)+label([38,pt(0,j)[1]],100*j+'%');
+ for(const j of [0,.5,1,1.5,2,2.5])svg+=label([pt(j,0)[0],347],String(j).replace('.',','));
+ svg+=line(pt(data.crit,0),pt(data.crit,1),'#ffbf62',1.6);
+ data.points.forEach(([d,seed,x,y,c],i)=>{if(i===id)svg+=dot(pt(x,y),12,'#fff');svg+=dot(pt(x,y),6,c?'#55f4c9':'#ffbf62')});
+ $('plot').innerHTML=svg;
+ const [d,seed,x,y,c]=data.points[id];
+ $('reading').textContent='Grad '+d+' i basgrafen. Spektralgap '+x.toFixed(4).replace('.',',')+'. Högsta andel '+pct(y)+'. '+(c?'Energigränsen gäller för all tid.':'En liten störning kan växa. Det garanterar ingen långlivad koncentration.');
+}
+data.points.forEach(([d,seed],i)=>$('case').add(new Option('Grad '+d+' · frö '+seed,i)));
+$('case').onchange=plot;$('time').oninput=network;
+document.querySelectorAll('nav button').forEach((el,i)=>el.onclick=()=>{
+ stop();document.querySelectorAll('section').forEach((s,j)=>s.hidden=j!==i);
+ document.querySelectorAll('nav button').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+});
+render();network();plot();
+</script></html>

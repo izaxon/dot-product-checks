@@ -1,0 +1,103 @@
+{
+  "D": {
+    "raw": 124,
+    "distinct": 109,
+    "dead": 100,
+    "cap": 3,
+    "recurring": 0,
+    "traps": {
+      "25": {
+        "states": 88,
+        "edges": 176,
+        "avoid": true
+      },
+      "26": {
+        "states": 88,
+        "edges": 176,
+        "avoid": true
+      },
+      "27": {
+        "states": 88,
+        "edges": 176,
+        "avoid": true
+      },
+      "28": {
+        "states": 88,
+        "edges": 176,
+        "avoid": true
+      },
+      "29": {
+        "states": 88,
+        "edges": 176,
+        "avoid": true
+      },
+      "30": {
+        "states": 88,
+        "edges": 176,
+        "avoid": true
+      },
+      "31": {
+        "states": 88,
+        "edges": 176,
+        "avoid": true
+      },
+      "32": {
+        "states": 88,
+        "edges": 176,
+        "avoid": true
+      },
+      "33": {
+        "states": 88,
+        "edges": 176,
+        "avoid": true
+      }
+    }
+  },
+  "P": {
+    "raw": 12,
+    "distinct": 6,
+    "dead": 0,
+    "cap": 0,
+    "recurring": 0,
+    "traps": {
+      "25": {
+        "states": 88,
+        "edges": 176,
+        "avoid": true
+      },
+      "26": {
+        "states": 88,
+        "edges": 176,
+        "avoid": true
+      },
+      "27": {
+        "states": 88,
+        "edges": 176,
+        "avoid": true
+      },
+      "28": {
+        "states": 88,
+        "edges": 176,
+        "avoid": true
+      },
+      "29": {
+        "states": 88,
+        "edges": 176,
+        "avoid": true
+      },
+      "30": {
+        "states": 88,
+        "edges": 176,
+        "avoid": true
+      }
+    }
+  },
+  "B": {
+    "raw": 18,
+    "distinct": 10,
+    "dead": 10,
+    "cap": 0,
+    "recurring": 0,
+    "traps": {}
+  }
+}

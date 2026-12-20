@@ -1,0 +1,142 @@
+[
+  {
+    "n": 9,
+    "rows": 68,
+    "errors": 38,
+    "example": [
+      [
+        "210012000",
+        "travel"
+      ]
+    ]
+  },
+  {
+    "n": 10,
+    "rows": 84,
+    "errors": 24,
+    "example": [
+      [
+        "2100120000",
+        "travel"
+      ]
+    ]
+  },
+  {
+    "n": 11,
+    "rows": 100,
+    "errors": 21,
+    "example": [
+      [
+        "21000120000",
+        "travel"
+      ]
+    ]
+  },
+  {
+    "n": 12,
+    "rows": 116,
+    "errors": 7,
+    "example": [
+      [
+        "2100012X0000",
+        "travel"
+      ]
+    ]
+  },
+  {
+    "n": 13,
+    "rows": 132,
+    "errors": 0,
+    "example": []
+  },
+  {
+    "n": 14,
+    "rows": 148,
+    "errors": 0,
+    "example": []
+  },
+  {
+    "n": 15,
+    "rows": 164,
+    "errors": 0,
+    "example": []
+  },
+  {
+    "n": 16,
+    "rows": 180,
+    "errors": 0,
+    "example": []
+  },
+  {
+    "n": 17,
+    "rows": 196,
+    "errors": 0,
+    "example": []
+  },
+  {
+    "n": 18,
+    "rows": 212,
+    "errors": 0,
+    "example": []
+  },
+  {
+    "n": 19,
+    "rows": 228,
+    "errors": 0,
+    "example": []
+  },
+  {
+    "n": 20,
+    "rows": 244,
+    "errors": 0,
+    "example": []
+  },
+  {
+    "n": 21,
+    "rows": 260,
+    "errors": 0,
+    "example": []
+  },
+  {
+    "n": 22,
+    "rows": 276,
+    "errors": 0,
+    "example": []
+  },
+  {
+    "n": 23,
+    "rows": 292,
+    "errors": 0,
+    "example": []
+  },
+  {
+    "n": 24,
+    "rows": 308,
+    "errors": 0,
+    "example": []
+  },
+  {
+    "n": 25,
+    "rows": 324,
+    "errors": 0,
+    "example": []
+  },
+  {
+    "n": 26,
+    "rows": 340,
+    "errors": 0,
+    "example": []
+  },
+  {
+    "n": 27,
+    "rows": 356,
+    "errors": 0,
+    "example": []
+  },
+  {
+    "n": 28,
+    "rows": 372,
+    "errors": 0,
+    "example": []
+  }
+]
