@@ -1,0 +1,10 @@
+# 27D · En medveten preferens för gemensamma grannar
+
+[Grundplan](27-protocol.md). I de fria körningarna har vi sett många byten och mycket täta perioder i S. Vi har ännu inte sammanställt de geometriska huvudmåtten. Här prövas ett extra villkor för lokal ordning. Det eftersträvar uttryckligen fler korta slutna vägar. Det får inte kallas spontan triangulering utan inbyggd preferens.
+
+1. Använd U med ett lokalt veto. T tillåter ett energineutralt byte i båda riktningarna genom noll om antalet trianglar i nätet inte minskar. Antalet ändrade trianglar kan räknas vid de fyra berörda noderna. Ingen total räknare används under utvecklingen. Jämför också I där ökningen måste vara strikt positiv.
+2. Använd samma 64 startgrafer, lika startintensiteter, faser, tider, geometrimått och huvudkrav som i 27B. Pröva maxsteg 0,005 och 0,0025. Jämför nytta av neutrala steg och redovisa om tidig lokal ordning blir en längre avståndsskala.
+3. Isolera geometripreferensen. Skapa en kontroll per graf som gör samma antal T-byten mellan varje par av mättider som i den finare körningen. Välj varje gång ett tillåtet lokalt byte likformigt utan hänsyn till våg eller energi. På motsvarande sätt prövas I. Om kontrollen fastnar, håll den stilla och rapportera avvikelsen. Här simuleras endast grafen. Ingen energibevarande våg tillskrivs denna kontroll. Kravet för en extra geometrisk effekt av vågen är minst 10 procent längre medelavstånd än den kontroll som gör lika många byten i minst 13 av 16 nät vid både 128 och 256 noder. Detta kontrollmått gäller T. Vid I kan antalet möjliga byten bli noll.
+4. Redovisa överlappande trianglar separat. På en sammanhängande enkel kubisk graf med fler än fyra noder kan trianglar vara fristående eller bilda par med gemensam länk. Om nästan alla noder binds i sådana par finns en alternativ förklaring till långa avstånd. Undersök den innan någon dimension påstås.
+
+En variant med extra lokal ordning måste också bedömas mot förlust av reversibilitet. Energi och informationsinnehåll är skilda frågor.
