@@ -314,6 +314,7 @@ Start with the Swedish research notes. They separate model assumptions, numerica
 - [Resultat 25T – samma rytm, olika mötesplatser](docs/25t-result.md)
 - [Resultat 25U – möten utan träning på par](docs/25u-result.md) · [Lägesbild mot grundhypotesen](docs/25u-status.md)
 - [Slutrapport 25V–Z – energi, möten och rum](docs/25z-result.md) · [Interaktiv jämförelse](docs/energi-och-rum.html)
+- [26A–G – Kan vågen själv skapa sina förutsättningar?](docs/26-result.md) · [Interaktiv jämförelse](docs/utan-motfas.html) · [Bevis](docs/26-math.md)
 
 Run `node experiments/audit/check.cjs` to cross-check the cubic-moment witness, the hub counterexample, the seven-query decision bound and the linear prediction for 24A without the simulation data.
 
@@ -447,3 +448,6 @@ Each study includes its commands and measurements. Open the interactive HTML fil
   A designed one-bit rule guarantees repeated turns on rings from 13 sites. On triangle-free graphs of minimum degree three, this energy prevents a single occupied edge from spreading to a third site.
 - **25Y–Z** [Wave response and limits on concentration](docs/25z-result.md) · [Proofs](docs/25z-math.md) · [Reproduction steps](docs/25z-result.md#reproduktion).
   A probe recovers adjacency on 16 irregular graphs. On 16 prepared doubled graphs an energy barrier bounds the intensity on any seven node pairs below 31% for all time.
+- **26A–G** [Removing the prepared graph and phase pattern](docs/26-result.md) · [Interactive comparison](docs/utan-motfas.html) · [Bounds](docs/26-math.md).
+  The previous three positive controls recur. Independent phases give transient peaks and two-way responses, with no persistent packets in these runs. Matching initial energy and field sum alone does not recover the three cases.
+  See [protocols](docs/26-protocol.md), [data](experiments/unpaired/) and [reproduction steps](docs/26-result.md#reproduktion-och-felkontroller).
