@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>25T · Samma rytm, olika mötesplatser</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#11343a;background:#f7f4ed;font:16px/1.5 system-ui,sans-serif}
+main{width:min(980px,94%);margin:2vh auto 40px}
+header,.tag,.counter{font:600 12px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:1.6px}
+header,.bar,.legend,.controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #b4c6bf;padding:12px 0;color:#086c60}
+h1,h2{font:normal clamp(31px,5.3vw,56px)/1.08 Georgia,serif;letter-spacing:-.04em;margin:19px 0 10px}
+h2{font-size:27px}p{margin:8px 0 14px}select,button{font:inherit;color:inherit;background:#fffdf9;border:1px solid #91ada8;border-radius:10px;padding:8px 11px;cursor:pointer}
+button{border-radius:24px;padding:9px 16px}button:hover:enabled{border-color:#00564e}button:disabled{opacity:.42;cursor:default}
+#play{background:#036a61;color:white;border-color:#036a61}label{font-weight:550;font-size:15px}
+.panel{color:#eefaf5;background:#0d2b35;border-radius:20px;margin-top:12px;padding:14px 18px}
+.pair{display:grid;grid-template-columns:1fr 1fr}.side{text-align:center}.side+.side{border-left:1px solid #395259}
+svg{display:block;width:100%;margin:auto;max-height:40vh}svg text{text-anchor:middle;fill:#d7e6df;font:14px ui-monospace,monospace}
+svg .large{font:38px Georgia,serif;fill:#f4fffe}svg .num{fill:#fff;font-size:13px}
+.tag{color:#9ed7cc}.legend{justify-content:center;gap:18px;font-size:13px;color:#d4e4e6;padding:6px 0 0}
+i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.controls{margin:12px 0;justify-content:start;gap:7px}.counter{margin-left:auto;font-size:14px;color:#09675e}input{width:100%;accent-color:#026e62;cursor:pointer;margin:8px 0}
+#status{background:#e2eee7;border-radius:12px;padding:10px 15px;font-weight:550}#detail{font-size:15px}
+@media(max-width:680px){main{margin:0 auto 20px}.panel{padding:10px 0}.legend{gap:7px;font-size:11px}.tag,header{font-size:10px}.counter{font-size:12px}button{padding:8px 11px;font-size:14px}.controls{gap:5px}.bar{gap:5px}label,select{width:100%}svg .num{font-size:19px}svg text{font-size:18px}svg .large{font-size:50px}p{font-size:15px}#status{padding:9px 11px}}
+</style>
+<main><header><span>Vågor och flöden</span><span>Försök 25T</span></header>
+<h1>Samma rytm, olika mötesplatser</h1>
+<p>Två identiska ringar börjar med pulser som just har vänt. När flera länkar får ändras väljer A och B i motsatt ordning. Varje steg ändrar en enda bit per ring.</p>
+<div class="bar"><label for="rule">Välj lokal regel</label><select id="rule">
+<option>25T · en gemensam tabell</option><option>25T · tre delade villkor</option><option>25S · enbart rörelse</option></select></div>
+<div class="panel"><div class="pair"><div class="side"><div class="tag">Ring A</div><svg id="a" viewBox="-216 -216 432 432" aria-label="Ring A" role="img"></svg></div>
+<div class="side"><div class="tag">Ring B</div><svg id="b" viewBox="-216 -216 432 432" aria-label="Ring B" role="img"></svg></div></div>
+<div class="legend"><span><i style="background:#55f4c9"></i>Tänd</span><span><i style="background:#66818a"></i>Släckt</span><span><i style="background:#ffbf62"></i>Senast ändrad</span></div></div>
+<div class="controls"><button id="play">Spela</button><button id="step">En bit</button><button id="reset">Börja om</button><span class="counter" id="count"></span></div>
+<input type="range" min="0" max="52" id="slider" value="0" aria-label="Antal bitbyten">
+<p id="status" role="status"></p><p id="detail"></p>
+<h2>Vad avgör nästa steg?</h2>
+<p>Varje plats på 25T-ringen läser fyra platser åt vardera håll och sina egna två bitar. Samma beslut gäller om man spegelvänder det som syns. Inget i regeln anger medurs eller moturs. En tänd ytterlänk kan tillfälligt ligga lös och bevara information om riktningen.</p>
+<p>Platsnumren styr bara hur demonstrationen väljer bland tillåtna steg. Reglaget visar stegen i efterhand. Det finns ingen gemensam klocka i regeln. Det ritade avståndet mellan noderna används aldrig.</p>
+</main>
+<script>
+const rules=RULE_DATA,N=16,alphabet='01X2',$=id=>document.getElementById(id);
+let runs,pos=0,timer=null;
+function options(s,rule){
+ const {r,table,masks}=rule,out=[];
+ for(let i=0;i<N;i++){
+  let w='';
+  for(let d=-r;d<=r;d++)w+=s[(i+d+N)%N];
+  const rev=[...w].reverse().join(''),key=w<rev?w:rev;
+  let b=table[key];
+  if(masks){
+   const views=[w,rev].map(x=>[...x].map(c=>alphabet.indexOf(c).toString(2).padStart(2,'0')).join(''));
+   if(masks.some(m=>views.some(v=>[...m].every((c,j)=>c==='-'||c===v[j]))))b=1;
+  }
+  if(b!==undefined)out.push({i,b});
+ }
+ return out;
+}
+function simulate(rule,dir){
+ let s='1221'+'0'.repeat(12),last=null;
+ const frames=[];
+ for(let j=0;j<=52;j++){
+  const choices=options(s,rule);
+  frames.push({s,last,choices:choices.length});
+  if(!choices.length)break;
+  choices.sort((x,y)=>dir*(((x.i+14)%N)-((y.i+14)%N)));
+  last=choices[0];
+  const {i,b}=last;
+  s=s.slice(0,i)+alphabet[alphabet.indexOf(s[i])^(1<<b)]+s.slice(i+1);
+ }
+ return frames;
+}
+function place(s,word){
+ if(s.replaceAll('0','').length!==4)return -1;
+ return (s+s.slice(0,3)).indexOf(word);
+}
+function range(i){return (i+1)+'–'+((i+3)%16+1)}
+function draw(id,{s,last,choices}){
+ const p=(i,r)=>[r*Math.sin(i*Math.PI/8),-r*Math.cos(i*Math.PI/8)];
+ const line=(u,v,c,w)=>'<line x1="'+u[0]+'" y1="'+u[1]+'" x2="'+v[0]+'" y2="'+v[1]+'" stroke="'+c+'" stroke-linecap="round" stroke-width="'+w+'"/>';
+ const dot=(u,r,c)=>'<circle cx="'+u[0]+'" cy="'+u[1]+'" r="'+r+'" fill="'+c+'"/>';
+ const label=(u,t,c='')=>'<text class="'+c+'" x="'+u[0]+'" y="'+(u[1]+4)+'">'+t+'</text>';
+ let svg='';
+ for(let i=0;i<N;i++)svg+=line(p(i,111),p(i+1,111),'#89adae',3);
+ for(let i=0;i<N;i++){
+  for(let b=0;b<2;b++){
+   const lit=alphabet.indexOf(s[i])&(1<<b),u=p(i,111+b*33),v=p(i,144+b*33);
+   if(last&&last.i===i&&last.b===b)svg+=line(u,v,'#ffbf62',14);
+   svg+=line(u,v,lit?'#55f4c9':'#526f79',lit?8:4);
+   svg+=dot(v,lit?6:4,lit?'#55f4c9':'#66818a');
+  }
+  svg+=dot(p(i,111),5,'#c1d9d4')+label(p(i,199),i+1,'num');
+ }
+ const i=place(s,'1221'),j=place(s,'2112');
+ let title=!choices?'Stopp':i>=0?(pos?'Vänt':'Start'):j>=0?'Möte':pos>48?'Vänder':'Rörelse';
+ $(id).innerHTML=svg+label([0,-14],title,'large')+label([0,24],i>=0||j>=0?'Plats '+range(Math.max(i,j)):choices+' möjliga val');
+}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='Spela'}
+function render(){
+ const max=Math.max(...runs.map(r=>r.length))-1;
+ const [a,b]=runs.map(r=>r[Math.min(r.length-1,pos)]);
+ draw('a',a);draw('b',b);
+ $('count').textContent=pos+' / '+max;$('slider').max=max;$('slider').value=pos;
+ $('step').disabled=pos>=max;$('play').disabled=!max;$('slider').disabled=!max;
+ if(pos>=max){stop();if(max)$('play').textContent='Spela igen'}
+ $('status').textContent=!max?'25S stannar direkt i det här utåtriktade startläget.':pos===52?'Efter 52 bitbyten har båda paren vänt. A är på plats '+range(place(a.s,'1221'))+' och B på '+range(place(b.s,'1221'))+'.':pos===48?'Båda pulsparen möts efter 48 bitbyten. Fyra ändringar återstår till färdig vändning.':pos>48?'Nu ändras grenarnas längd, en ytterlänk åt gången.':'Följ de två pulserna på varje ring. Dra reglaget till steg 48 för att se var de möts.';
+ $('detail').textContent=['Tabellen har 53 aktiva grannskap. I huvudprovet användes fyra av dem enbart vid vändning.','I efterprovet sköter tre villkor alla fyra ändringar vid mötet. De används också av en ensam puls. Ytterligare 28 tabellrader styr andra lägen.','Jämförelseregeln kan flytta en ensam puls. Den saknar ett tillåtet val för två pulser i det här läget.'][$('rule').selectedIndex];
+}
+function reset(){stop();pos=0;runs=[-1,1].map(d=>simulate(rules[$('rule').selectedIndex],d));render()}
+$('rule').onchange=$('reset').onclick=reset;
+$('step').onclick=()=>{stop();pos++;render()};
+$('slider').oninput=e=>{stop();pos=+e.target.value;render()};
+$('play').onclick=()=>{if(timer)return stop();if(pos>=+$('slider').max)pos=0;render();$('play').textContent='Pausa';timer=setInterval(()=>{pos++;render()},185)};
+reset();
+</script></html>

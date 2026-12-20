@@ -311,6 +311,7 @@ Start with the Swedish research notes. They separate model assumptions, numerica
 - [Resultat 25Q – lokala ändringar vid möten](docs/gradient.md)
 - [Resultat 25R – lokal ordning](docs/priority.md)
 - [Resultat 25S – rörelse en bit i taget](docs/relay.md)
+- [Resultat 25T – samma rytm, olika mötesplatser](docs/25t-result.md)
 
 Run `node experiments/audit/check.cjs` to cross-check the cubic-moment witness, the hub counterexample, the seven-query decision bound and the linear prediction for 24A without the simulation data.
 
@@ -434,3 +435,6 @@ Each study includes its commands and measurements. Open the interactive HTML fil
 - **25S** [Motion one bit at a time](docs/relay.md) · [Interactive experiment](docs/en-bit-i-taget.html).
   A temporary branch preserves direction through a symmetric intermediate shape. The single-pulse rules stall in the two-pulse test.
   See the [protocol](docs/25s-protocol.md), [proof](docs/25s-math.md) and [reproduction steps](docs/relay.md#reproduktion).
+- **25T** [One local rule for motion and repeated encounters](docs/25t-result.md) · [Interactive experiment](docs/samma-rytm.html).
+  Different schedules change where two pulses meet while preserving the number of bit flips between encounters on a fixed ring.
+  See the [protocol](docs/25t-protocol.md), [proof](docs/25t-math.md) and [reproduction steps](docs/25t-result.md#reproduktion).
