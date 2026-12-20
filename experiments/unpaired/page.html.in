@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vad håller vågen samlad? · Försök 26</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f5ee;color:#192f34;font:16px/1.53 system-ui,sans-serif}
+main{width:min(920px,94%);margin:24px auto 60px}header,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #9faeaa;padding-bottom:12px;font-size:12px;text-transform:uppercase;letter-spacing:1.6px}
+h1,h2{font:normal clamp(35px,5vw,58px)/1.08 Georgia,serif;letter-spacing:-.03em;margin:28px 0 12px}
+h2{font-size:clamp(25px,4vw,35px)}p{max-width:76ch;margin:12px 0 20px}
+section{padding:clamp(13px,3vw,26px);background:#102e36;color:#f6faf8;border-radius:16px}
+select{max-width:100%;font:inherit;background:#f7f5ee;color:#102e36;padding:8px;border:0;border-radius:6px}
+.a{color:#7de3ca}.b{color:#ffbf70}canvas{width:100%;height:265px;display:block;margin:10px 0}
+input{width:100%;accent-color:#e5a056}small{font-size:14px}section p{color:#bed0ce;margin:10px 0 0;font-size:14px}
+table{width:100%;border-spacing:3px;table-layout:fixed;font-size:15px;text-align:center;font-variant-numeric:tabular-nums}
+th:first-child{width:27%;text-align:left;font-weight:500}td{background:#e2e8e3;border-radius:4px;padding:7px 0}td.pass{background:#006b5c;color:white;font-weight:bold}
+tr:nth-child(5) td,tr:nth-child(5) th{border-top:5px solid #f7f5ee}
+strong{font-variant-numeric:tabular-nums}aside{background:#e2e8e3;padding:18px;border-radius:12px;margin:26px 0}aside h2{margin-top:0}aside p{margin-bottom:3px}
+@media(max-width:600px){table{font-size:11px;border-spacing:1px}th:first-child{width:30%}body{font-size:15px}header{font-size:10px}canvas{height:216px}.line{gap:6px}section{font-size:14px}select{width:100%}}
+</style>
+<main><header><span>Vågor och flöden</span><span>26 A–G &nbsp; / &nbsp; Modell R</span></header>
+<h1>Vad håller vågen samlad?</h1>
+<p>Vi startade med lika mycket intensitet på varje nod. I tre av åtta förberedda fall samlades minst hälften på 14 av 64 noder under lång tid. Här kan du se vad som händer när vi ändrar nätet eller startfaserna.</p>
+<section>
+<div class="line"><strong>Frö 250903 · en av träffarna</strong><select id="compare" aria-label="Jämförelse"></select></div>
+<canvas id="chart" role="img" aria-label="Andel av intensiteten på de 14 starkaste noderna över tid"></canvas>
+<label for="time">Tid <strong id="clock"></strong></label>
+<input id="time" type="range" min="0" max="800" value="400" step="1">
+<div class="line"><span class="a">Förberedd start · <strong id="a"></strong></span><span class="b">Jämförelse · <strong id="b"></strong></span></div>
+<p id="note"></p>
+</section>
+<h2>Hur länge håller koncentrationen?</h2>
+<p>Varje ruta visar den längsta följden av avläsningar över eller på 50 %. Grönt markerar minst 161 mätningar i rad, alltså 80 tidsenheter. Kolumnrubriken är de två sista siffrorna i fröet.</p>
+<table id="grid" aria-label="Längsta följd per nät, fasstart och frö"></table>
+<p><b>Dubbelt</b> har två identiska nät med länkar mellan motsvarande noder. <b>Slump</b> har samma nodantal och fyra grannar per nod. Där läggs de ordnade faserna på samma nodnummer utan särskilda parlänkar. Blandade faser har bytt plats. Matchade starter har samma energi och totala fält som den förberedda starten inom mätprecisionen.</p>
+<aside><h2>En gräns som gäller på alla nät</h2>
+<label for="spread">Alla startfaser inom ±<strong id="angle"></strong> från samma riktning</label>
+<input type="range" id="spread" min="0" max="90" value="15">
+<p id="limit"></p>
+<p>Den här gränsen följer av bevarad norm och fältsumma vid lika startintensitet. Den gäller även om vi får välja om de 14 noderna varje ögonblick. Reglaget visar ett matematiskt tak för en annan klass av starter.</p></aside>
+<small>26E och 26G · Tidssteg 0,0025. Kurvorna bygger på 801 avläsningar per körning, avrundade för visning. Tabellen beräknades före avrundning. De starkaste noderna kan ligga utspridda.</small>
+</main>
+<script>
+const data=RESULTS,el=id=>document.getElementById(id);
+const labels=['ordnade','blandade','oberoende','matchade'];
+const names=data.map((d,i)=>(i<4?'Dubbelt':'Slump')+' · '+labels[i%4]);
+names.forEach((s,i)=>{if(i)el('compare').add(new Option(s,i))});
+el('compare').value='6';
+el('grid').innerHTML='<thead><tr><th>Nät · faser</th>'+data.map((d,i)=>'<th>0'+(i+1)+'</th>').join('')+'</tr></thead><tbody>'+data.map((d,i)=>'<tr><th scope="row">'+names[i]+'</th>'+d.values.map(v=>'<td class="'+(v>=161?'pass':'')+'">'+v+'</td>').join('')+'</tr>').join('')+'</tbody>';
+const fmt=x=>x.toLocaleString('sv-SE',{maximumFractionDigits:2});
+function draw(){
+ const t=+el('time').value,j=+el('compare').value,c=el('chart'),w=c.clientWidth,h=c.clientHeight,r=devicePixelRatio;
+ c.width=w*r;c.height=h*r;const ctx=c.getContext('2d');ctx.scale(r,r);
+ const X=i=>39+(w-56)*i/800,Y=v=>h-26-(h-40)*v/10000;
+ ctx.font='12px system-ui';ctx.fillStyle='#cee0df';
+ for(const v of [0,2500,5000,7500,10000]){
+ ctx.fillText(v/100+'%',0,Y(v)+4);ctx.strokeStyle=v===5000?'#ccdfdb':'#32525a';ctx.beginPath();ctx.moveTo(39,Y(v));ctx.lineTo(w-17,Y(v));ctx.stroke()}
+ for(const k of [0,200,400,600,800])ctx.fillText(k/2,X(k)-6,h-4);
+ for(const [i,col] of [[j,'#ffbf70'],[0,'#7de3ca']]){
+  ctx.beginPath();ctx.strokeStyle=col;ctx.lineWidth=1.3;
+  data[i].p.forEach((v,k)=>ctx.lineTo(X(k),Y(v)));ctx.stroke();
+  ctx.fillStyle=col;ctx.beginPath();ctx.arc(X(t),Y(data[i].p[t]),4,0,Math.PI*2);ctx.fill();
+ }
+ ctx.strokeStyle='#ffffffaa';ctx.beginPath();ctx.moveTo(X(t),14);ctx.lineTo(X(t),h-26);ctx.stroke();
+ el('clock').textContent=fmt(t/2);el('a').textContent=fmt(data[0].p[t]/100)+' %';el('b').textContent=fmt(data[j].p[t]/100)+' %';
+ el('note').textContent='Längsta följden över eller på gränsen är '+data[0].values[2]+' mätningar för den förberedda starten och '+data[j].values[2]+' för jämförelsen.';
+}
+function limit(){
+ const angle=+el('spread').value,rho=14/64,u=Math.cos(angle*Math.PI/180);
+ const bound=u<=Math.sqrt(rho)?1:(Math.sqrt(rho)*u+Math.sqrt((1-rho)*(1-u*u)))**2;
+ el('angle').textContent=angle+'°';el('limit').textContent='Högst '+fmt(Math.ceil(bound*10000)/100)+' % på 14 noder, avrundat uppåt. '+(bound<.5?'Halva intensiteten är omöjlig här.':'Gränsen ensam avgör inte om hälften kan samlas.');
+}
+el('spread').oninput=limit;el('compare').onchange=draw;el('time').oninput=draw;window.onresize=draw;draw();limit();
+</script></html>

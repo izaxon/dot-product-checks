@@ -1,0 +1,7 @@
+__pycache__/
+*.bin
+*.obj
+*.exe
+*jobs.txt
+/wave
+/ab
