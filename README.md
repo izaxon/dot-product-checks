@@ -284,6 +284,9 @@ Conditions and caveats:
 
 Start with the Swedish research notes. They separate model assumptions, numerical evidence and mathematical claims.
 
+**Back to the double slit, 21 December 2026** · [Svenskt beslut](docs/sector-result.md) · [Review draft (PDF)](docs/sector-paper.pdf) · [Proofs](docs/sector-paper.md) · [Prior work and limits](docs/sector-audit.md).
+A switching network needs a common two-colouring for exact continuous signed responses to all real two-site inputs under the stated assumptions. In a separate adaptive test, one perfectly bipartite graph still loses 46.02% of its field's squared norm under the original one-real-amplitude projection. Run `python experiments/elastic/witness.py` to verify the example with Python alone.
+
 - [Grundhypotesen och vad som skulle tala emot den](docs/foundation.md)
 - [Granskning av förstudierna och försök 04–23](docs/evidence-audit.md)
 - [Litteraturgenomgång med 48 arbeten](docs/related-work.md)
